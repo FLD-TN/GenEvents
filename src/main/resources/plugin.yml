@@ -8,6 +8,10 @@ depend: [GenCore, GenClans]
 softdepend: [PlaceholderAPI]
 
 commands:
+  duel:
+    description: Duel a player (1v1, own gear, optional wager)
+    usage: /duel <player> [wager] | /duel accept|deny <player>
+    aliases: [duels]
   genevents:
     description: Quản trị sự kiện GenPvP
     usage: /ge help

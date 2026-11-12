@@ -40,6 +40,32 @@ public final class Payouts {
         return (w - 1) / weeksPerPayout() + 1;
     }
 
+    /** When a period is paid (epoch ms): the start of the week after its last week. */
+    public long payoutTime(int period) {
+        int lastWeek = Math.min(seasonWeeks(), period * weeksPerPayout());
+        return com.dex.gencore.api.GenMenuApi.weekStart(lastWeek + 1);
+    }
+
+    /** Winners recorded when a period was paid: clan name (& codes) and points, best first. */
+    public java.util.List<java.util.Map.Entry<String, Long>> winners(int period) {
+        java.util.List<java.util.Map.Entry<String, Long>> out = new java.util.ArrayList<>();
+        String v = plugin.points().kv("payout-winners:" + period);
+        if (v == null || v.isEmpty()) return out;
+        for (String part : v.split("")) {
+            String[] kv = part.split("", 2);
+            try {
+                out.add(java.util.Map.entry(kv[0], kv.length > 1 ? Long.parseLong(kv[1]) : 0L));
+            } catch (NumberFormatException ignored) {
+                // skip
+            }
+        }
+        return out;
+    }
+
+    public boolean paid(int period) {
+        return "1".equals(plugin.points().kv("paid:" + period));
+    }
+
     public int lastPeriod() {
         return period(seasonWeeks());
     }
@@ -62,6 +88,13 @@ public final class Payouts {
         List<Points.Entry> ranking = plugin.points().top(period, cumulative, top);
         String base = last && cfg().has("payout.final-ranks") ? "payout.final-ranks." : "payout.ranks.";
         plugin.messages().broadcast(last ? "payout-final" : "payout", "period", period);
+        plugin.points().kv("payout-at:" + period, String.valueOf(System.currentTimeMillis()));
+        StringBuilder winners = new StringBuilder();
+        for (Points.Entry e : ranking) {
+            if (winners.length() > 0) winners.append('');
+            winners.append(plugin.clanName(e.clan())).append('').append(e.points());
+        }
+        plugin.points().kv("payout-winners:" + period, winners.toString());
         int rank = 0;
         for (Points.Entry e : ranking) {
             rank++;

@@ -1,113 +1,262 @@
-# GenEvents - gui.yml: chữ của tab Sự kiện, Bảng điểm và bossbar.
+# GenEvents - gui.yml: tab Games & Events, Duels, Team Top, Team Payouts và bossbar.
+# Bố cục Pika, chữ tạm tiếng Anh (sửa tự do).
 
 bossbar:
   # %name% %clan% %progress% %need% %left%
-  capture: '%name% &7- %clan% &f%progress%/%need% giây &7(còn %left%)'
-  timed: '%name% &7(còn %left%)'
+  capture: '%name% &7- %clan% &f%progress%/%need%s &7(%left% left)'
+  timed: '%name% &7(%left% left)'
 
 buffs:
-  damage_dealt: '+% sát thương gây ra'
-  damage_taken: '-% sát thương nhận vào'
-  gen_money: 'Nhân tiền máy'
-  gapple: 'Táo vàng phù phép'
-  none: 'Không có'
+  damage_dealt: '+% Damage dealt'
+  damage_taken: '-% Damage taken from enemies'
+  gen_money: 'Generator money multiplier'
+  gapple: 'Enchanted Golden Apple'
+  none: 'None'
 
 tabs:
   events:
-    title: 'Sự kiện'
+    title: 'Games & Events'
     material: NETHERITE_SWORD
-    name: '&#FF8A8ASự kiện'
+    name: '&#FF5555Arena Events'
     # %koth% %stronghold%
     lore:
-      - '&#BFC7D5KOTH, Stronghold, Outpost, Boss'
+      - '&fCapture objectives and contest the'
+      - '&fbattlefield for elite loot.'
       - ''
-      - '&#FFD166Thông tin:'
-      - '&7• KOTH tiếp theo: &f%koth%'
-      - '&7• Stronghold tiếp theo: &f%stronghold%'
+      - '&#FF5555Next KoTH: &f%koth%'
+      - '&#FF5555Next Stronghold: &f%stronghold%'
       - ''
-      - '&8[&#7CFC9AChuột trái để mở&8]'
-  top:
-    title: 'Bảng điểm'
-    material: GOLDEN_HELMET
-    name: '&#FFD166Bảng điểm'
+      - '&#FF6EC7Features:'
+      - '&#FFD24C• &fKoTH Events'
+      - '&#FFD24C• &fOutposts'
+      - '&#FFD24C• &fStronghold Events'
+      - '&#FFD24C• &fWarzone & Treasure'
+      - ''
+      - '&eClick to open games & events'
+  duels:
+    title: 'Duels'
+    material: IRON_SWORD
+    name: '&#55FFFFDuels'
+    # %arenas%
     lore:
-      - '&#BFC7D5Điểm Weekly Top của các clan'
+      - '&fChallenge players to 1v1 duels'
+      - '&facross a variety of arenas.'
       - ''
-      - '&8[&#7CFC9AChuột trái để mở&8]'
+      - '&#55FFFFFree Arenas: &f%arenas%'
+      - ''
+      - '&#FF6EC7Features:'
+      - '&#FFD24C• &fChallenge any player'
+      - '&#FFD24C• &fMultiple arenas'
+      - '&#FFD24C• &fWager duels &7(/duel <player> <amount>)'
+      - ''
+      - '&eClick to open duels'
+  team-top:
+    title: 'Team Top'
+    material: GOLDEN_HELMET
+    name: '&#FFD24CTeam Top'
+    lore:
+      - '&fCompete for leaderboard dominance'
+      - '&fbased on events, kills, and control.'
+      - ''
+      - '&#FF6EC7Features:'
+      - '&#FFD24C• &fView team rankings'
+      - '&#FFD24C• &fWeekly point system'
+      - ''
+      - '&eClick to view team top'
+  team-payouts:
+    title: 'Team Payouts'
+    material: EMERALD
+    name: '&#55FF55Team Payouts'
+    lore:
+      - '&fThe best teams of every payout'
+      - '&fperiod win prizes.'
+      - ''
+      - '&#FF6EC7Features:'
+      - '&#FFD24C• &fPayout dates & countdown'
+      - '&#FFD24C• &fPrizes & past winners'
+      - '&#FFD24C• &fFinal season payout'
+      - ''
+      - '&eClick to view payouts'
 
 events:
-  none: '&7Chưa có lịch'
-  no-owner: '&7Chưa ai chiếm'
+  none: '&7Not scheduled'
+  no-owner: '&7Nobody'
   # %next%
   koth:
     material: GOLDEN_HELMET
-    name: '&#FFD166KOTH'
+    name: '&#FFD24CKoTH'
     lore:
-      - '&#BFC7D5Giữ vùng một mình đủ thời gian'
+      - '&fCapture this KoTH during active times'
+      - '&fto earn rewards and team points.'
       - ''
-      - '&7• Lần tới: &f%next%'
+      - '&#FF6EC7KoTH Info:'
+      - '&#FFD24C• &fNext: &e%next%'
   stronghold:
     material: NETHERITE_CHESTPLATE
-    name: '&#FF8A8AStronghold'
+    name: '&#FF5555Stronghold'
     lore:
-      - '&#BFC7D5Chiếm và giữ Stronghold'
+      - '&fTake and hold the Stronghold.'
       - ''
-      - '&7• Lần tới: &f%next%'
+      - '&#FF6EC7Stronghold Info:'
+      - '&#FFD24C• &fNext: &e%next%'
   warzone:
     material: IRON_SWORD
-    name: '&#C3A6FFWarzone'
+    name: '&#B57BFFWarzone'
     lore:
-      - '&#BFC7D5Clan hạ gục nhiều nhất trong vùng thắng'
+      - '&fThe team with the most kills in the'
+      - '&fzone wins.'
       - ''
-      - '&7• Lần tới: &f%next%'
+      - '&#FF6EC7Warzone Info:'
+      - '&#FFD24C• &fNext: &e%next%'
   treasure:
     material: BLAZE_ROD
     name: '&#FFB86BTreasure Room'
     lore:
-      - '&#BFC7D5Đứng một mình trong phòng để nhận thưởng'
+      - '&fStand alone in the room to collect'
+      - '&frewards.'
       - ''
-      - '&7• Lần tới: &f%next%'
+      - '&#FF6EC7Treasure Info:'
+      - '&#FFD24C• &fNext: &e%next%'
   # %name% %clan% %progress% %left%
   running:
     material: BLAZE_POWDER
-    name: '&#7CFC9AĐang diễn ra: %name%'
+    name: '&a%name% &7(Active)'
     lore:
-      - '&7• Đang chiếm: %clan%'
-      - '&7• Tiến độ: &f%progress% giây'
-      - '&7• Còn: &f%left%'
+      - '&#FF6EC7Status:'
+      - '&#FFD24C• &fContested By: %clan%'
+      - '&#FFD24C• &fCapture Time: &e%progress%s'
+      - '&#FFD24C• &fEnds In: &e%left%'
   # %name% %clan% %buff% %value%
   outpost:
     material: BEACON
     name: '%name%'
     lore:
-      - '&#BFC7D5Outpost'
+      - '&7Outpost'
       - ''
-      - '&7• Chủ: %clan%'
-      - '&7• Buff: &f%buff% &7(%value%)'
+      - '&#FF6EC7Outpost Info:'
+      - '&#FFD24C• &fLast Captured By: %clan%'
+      - '&#FFD24C• &fReward: &e%buff% &7(%value%)'
 
-top:
-  # %clan% %period% %points% %total%
+duels:
+  no-wager: 'no wager'
+  request-name: '&a%player% wants to duel!'
+  # %wager%
+  request-lore:
+    - '&7Wager: &a%wager%'
+    - ''
+    - '&eLeft Click to accept'
+    - '&cRight Click to deny'
+  player-name: '&e%player%'
+  # %won% %fought%
+  player-lore:
+    - '&7Duels Won: &f%won%&7/&f%fought%'
+    - ''
+    - '&eClick to send a duel request'
+    - '&7Wager: /duel %player% <amount>'
+  player-busy:
+    - '&7Duels Won: &f%won%&7/&f%fought%'
+    - ''
+    - '&cIn a duel right now'
+  # %arenas% %total% %won% %fought% %rate% %min%
+  info:
+    material: BOOK
+    name: '&#55FFFFDuel Information'
+    lore:
+      - '&fFight with your own gear. Nobody'
+      - '&floses items in a duel.'
+      - ''
+      - '&#FF6EC7Arenas:'
+      - '&#FFD24C• &fFree: %arenas%/%total%'
+      - '&#FF6EC7Your Duels:'
+      - '&#FFD24C• &fWon: %won%'
+      - '&#FFD24C• &fFought: %fought%'
+      - '&#FFD24C• &fWin Rate: %rate%%'
+      - ''
+      - '&7/duel <player> [wager]'
+
+team-top:
+  no-description: '&7"The default Team description! :)"'
+  # %place% %points% %description%
+  entry-lore:
+    - '&7%description%'
+    - ''
+    - '&#FF6EC7Leaderboard:'
+    - '&#FFD24C• &fPlace: &e#%place%'
+    - '&#FFD24C• &fPoints: &#FF6EC7%points%'
+    - ''
+    - '&#FF6EC7Members:'
+  member: '&#FFD24C• &f%player%'
+  empty:
+    material: BARRIER
+    name: '&cNo team has points yet'
+    lore: []
+  # %koth% %stronghold% %warzone% %outpost% %boss% %level%
+  points:
+    material: GOLDEN_SWORD
+    name: '&#FFD24CWeekly Point System'
+    lore:
+      - '&fEarn points through PvP and event'
+      - '&fobjectives.'
+      - ''
+      - '&#FF6EC7Actions & Points:'
+      - '&#FFD24C• &fWin KoTH: &#FF6EC7+%koth% Points'
+      - '&#FFD24C• &fHold Outpost (1m): &#FF6EC7+%outpost% Point'
+      - '&#FFD24C• &fWin Stronghold: &#FF6EC7+%stronghold% Points'
+      - '&#FFD24C• &fWin Warzone: &#FF6EC7+%warzone% Points'
+      - '&#FFD24C• &fKill Boss: &#FF6EC7+%boss% Points'
+      - '&#FFD24C• &fLevel Up: &#FF6EC7+%level% Points'
+  # %clan% %place% %points% %total% %period%
   mine:
     material: WHITE_BANNER
     name: '%clan%'
     lore:
-      - '&#FFD166Thông tin:'
-      - '&7• Điểm đợt %period%: &e%points%'
-      - '&7• Điểm cả mùa: &e%total%'
-  # %period%
-  period-head:
-    material: CLOCK
-    name: '&#FFD166Đợt payout %period%'
-    lore: []
-  season-head:
-    material: NETHER_STAR
-    name: '&#FFD166Cả mùa'
-    lore: []
-  period-line:
-    name: '&f#%rank% %clan%'
+      - '&#FF6EC7Your Team:'
+      - '&#FFD24C• &fPlace: &e%place%'
+      - '&#FFD24C• &fPoints (payout %period%): &#FF6EC7%points%'
+      - '&#FFD24C• &fSeason Points: &#FF6EC7%total%'
+  mine-none:
+    material: GRAY_BANNER
+    name: '&7No team'
     lore:
-      - '&7• Điểm: &e%points%'
-  season-line:
-    name: '&f#%rank% %clan%'
-    lore:
-      - '&7• Điểm: &e%points%'
+      - '&fJoin or create a team to compete.'
+
+payouts:
+  date-format: 'dd/MM/yy'
+  name: '&#55FF55Payout #%period%'
+  places:
+    1: '1st Place'
+    2: '2nd Place'
+    3: '3rd Place'
+  # %period% %date% %left%
+  past-top:
+    - '&fThis payout already happened'
+    - '&fon %date%.'
+    - ''
+  next-top:
+    - '&fThis payout will happen on %date%.'
+    - '&fMake sure to be ready!'
+    - ''
+  final-top:
+    - '&fThis payout will happen on %date%.'
+    - ''
+    - '&fThis is a &aspecial final payout &fwhich'
+    - '&fis based on total points earned by'
+    - '&fa team across this whole season!'
+    - ''
+  prize-top:
+    - '&#FF6EC7Competition Prize:'
+  prize-line: '&#FFD24C• &f%place%: %prize%'
+  winners-top:
+    - ''
+    - '&#FF6EC7Payout Winners:'
+  standing-top:
+    - ''
+    - '&#FF6EC7Current Standing:'
+  winner-line: '&#FFD24C• &f%place% %clan%&f: &#FF6EC7%points% Points'
+  past-bottom:
+    - ''
+    - '&cThis payout has happened already!'
+  next-bottom:
+    - ''
+    - '&cThere are only &e%left% &cleft until'
+    - '&cthis payout happens.'

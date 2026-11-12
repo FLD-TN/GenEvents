@@ -5,6 +5,8 @@ timezone: 'Asia/Ho_Chi_Minh'
 # Nhóm menu tổng (GenCore menu.yml) chứa tab Sự kiện và Bảng điểm
 menu:
   group: combat
+  # Nhóm chứa tab Team Top và Team Payouts
+  team-group: team
 # Số phút mặc định khi /ge start không ghi thời gian
 default-minutes: 15
 
@@ -60,6 +62,16 @@ payout:
   week-multiplier: {}
   # Clan giải tán thì mất điểm
   forget-disbanded: true
+  # Chữ hiện trong tab Team Payouts cho từng hạng (chỉ hiển thị)
+  display:
+    ranks:
+      1: '&e500 Xu &7each member'
+      2: '&e250 Xu &7each member'
+      3: '&e125 Xu &7each member'
+    final-ranks:
+      1: '&e2.000 Xu &7each member'
+      2: '&e1.000 Xu &7each member'
+      3: '&e500 Xu &7each member'
   # Thưởng mỗi hạng: member-commands (%player% %clan% %rank% %points% %period%), clan-commands
   # Ví dụ phát Xu (PlayerPoints) cho từng thành viên: member-commands: ['points give %player% 500']
   ranks:
@@ -92,3 +104,15 @@ map-gens: {}
 #    interval-seconds: 10
 #    amount: 4
 #    max-items: 64
+
+# Duels (/duel <người> [tiền cược]). Arena tạo bằng /duel admin create <id>, /duel admin setspawn <id> 1|2.
+# Đánh bằng đồ của mình, không ai mất đồ. Cược trừ của cả 2 khi bắt đầu, người thắng nhận hết. Hết giờ = hoà (hoàn tiền).
+duels:
+  request-seconds: 60
+  max-minutes: 5
+  min-wager: 0
+  broadcast-from: 1000000
+  return-seconds: 3
+  # Lệnh được dùng khi đang đấu (không có dấu /)
+  allowed-commands: [msg, r, tell]
+

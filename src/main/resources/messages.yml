@@ -25,3 +25,30 @@ payout-final: '&#FFD166(!) Chốt điểm cuối mùa (cộng cả mùa):'
 # %rank% %clan% %points%
 payout-line: '&7  #%rank% %clan% &7- &e%points% điểm'
 no-prefix: [payout-line]
+
+# ---- 0.2.0: duels
+no-permission: '&#FF6B6B✘ Bạn không có quyền'
+duel-usage: '&#FFD166/duel <người> [tiền cược] &7- thách đấu; &#FFD166/duel accept|deny <người>'
+duel-self: '&#FF6B6B✘ Không thể tự đấu với mình'
+duel-busy: '&#FF6B6B✘ Một trong hai người đang đấu'
+# %min%
+duel-bad-wager: '&#FF6B6B✘ Cược tối thiểu %min%'
+# %amount%
+duel-no-money: '&#FF6B6B✘ Không đủ tiền cược (%amount%)'
+# %player%
+duel-offline: '&#FF6B6B✘ %player% không online'
+# %player% %wager%
+duel-sent: '&#7CFC9A✔ Đã gửi lời thách đấu tới %player% &7(cược: %wager%)'
+# %player% %wager% %seconds%
+duel-received: '&#FFD166(!) &f%player% &#FFD166thách đấu bạn &7(cược: %wager%) &#FFD166- /duel accept %player% &7(%seconds% giây)'
+duel-no-request: '&#FF6B6B✘ %player% không thách đấu bạn (hoặc đã hết hạn)'
+duel-no-arena: '&#FF6B6B✘ Hết arena trống, thử lại sau 30 giây'
+duel-denied: '&#FF6B6B✘ %player% đã từ chối'
+duel-denied-you: '&7Đã từ chối %player%'
+duel-start: '&#7CFC9A✔ Bắt đầu đấu với %player%! Không ai mất đồ.'
+# %a% %b% %wager%
+duel-start-broadcast: '&#FFD166(Duel) &f%a% &#FFD166vs &f%b% &7(cược %wager%)'
+# %winner% %loser% %wager%
+duel-won: '&#FFD166(Duel) &f%winner% &#FFD166đã thắng &f%loser% &7(%wager%)'
+duel-draw: '&#FFD166(Duel) Hết giờ, hoà - hoàn tiền cược'
+duel-no-commands: '&#FF6B6B✘ Không dùng lệnh khi đang đấu'

@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "com.dex"
-version = "0.1.0"
+version = "0.2.0"
 
 repositories {
     mavenLocal()
@@ -30,13 +30,13 @@ dependencies {
     compileOnly(paperApi)
     // GenClans API (clans, allies) and GenCore API (menu tabs, week, income boosts)
     compileOnly("com.dex:genclans-api:0.1.0")
-    compileOnly("com.dex:gencore:0.2.0")
+    compileOnly("com.dex:gencore:0.3.0")
     compileOnly("com.github.MilkBowl:VaultAPI:1.7") { isTransitive = false }
     compileOnly("me.clip:placeholderapi:2.11.6")
 
     testImplementation(paperApi)
     testImplementation("com.dex:genclans-api:0.1.0")
-    testImplementation("com.dex:gencore:0.2.0")
+    testImplementation("com.dex:gencore:0.3.0")
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

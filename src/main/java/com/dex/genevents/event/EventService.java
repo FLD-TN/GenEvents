@@ -42,6 +42,8 @@ public final class EventService {
         int progress;
         int treasureTick;
         final Map<UUID, Integer> kills = new HashMap<>();
+        /** Players who stood in the zone while it ran (profile stats). */
+        final Set<UUID> participants = new HashSet<>();
         final BossBar bar;
 
         Running(Zones.Zone zone, long endsAt, BossBar bar) {
@@ -230,6 +232,15 @@ public final class EventService {
                 }
             }
         }
+        String statType = z.type() == Zones.Type.STRONGHOLD ? "stronghold" : z.type() == Zones.Type.KOTH ? "koth"
+                : z.type() == Zones.Type.WARZONE ? "warzone" : null;
+        if (statType != null) {
+            for (UUID p : r.participants) {
+                com.dex.gencore.api.GenMenuApi.addStat(p, statType + "-joined", 1);
+                UUID c = plugin.clanOf(p);
+                if (winner != null && winner.equals(c)) com.dex.gencore.api.GenMenuApi.addStat(p, statType + "-won", 1);
+            }
+        }
         if (winner == null) {
             plugin.messages().broadcast("event-end-none", "name", z.name());
             return;
@@ -250,6 +261,9 @@ public final class EventService {
             if (now >= r.endsAt) {
                 stop(r.zone.id(), null);
                 continue;
+            }
+            if (r.zone.type() != Zones.Type.TREASURE) {
+                for (Player p : r.zone.players()) r.participants.add(p.getUniqueId());
             }
             switch (r.zone.type()) {
                 case KOTH, STRONGHOLD -> capture(r);
@@ -360,7 +374,18 @@ public final class EventService {
         return out;
     }
 
+    /** Seconds players spent holding / capturing outposts, written to the stats every minute. */
+    private final Map<UUID, Integer> outpostSeconds = new HashMap<>();
+
+    public void flushStats() {
+        for (Map.Entry<UUID, Integer> e : outpostSeconds.entrySet()) {
+            com.dex.gencore.api.GenMenuApi.addStat(e.getKey(), "outpost-seconds", e.getValue());
+        }
+        outpostSeconds.clear();
+    }
+
     private void outposts() {
+        if (seconds % 60 == 0) flushStats();
         int need = cfg().integer("capture-seconds.outpost", 60);
         boolean minute = seconds % 60 == 0;
         for (Zones.Zone z : plugin.zones().of(Zones.Type.OUTPOST)) {
@@ -387,6 +412,12 @@ public final class EventService {
                 }
             } else if (clans.isEmpty()) {
                 outpostCapture.remove(z.id());
+            }
+            for (Player p : z.players()) {
+                UUID c = plugin.clanOf(p.getUniqueId());
+                if (c != null && clans.size() == 1 && c.equals(clans.iterator().next())) {
+                    outpostSeconds.merge(p.getUniqueId(), 1, Integer::sum);
+                }
             }
             if (owner != null && minute) {
                 long pts = cfg().longValue("points.outpost-per-minute", 0);
@@ -443,6 +474,11 @@ public final class EventService {
     }
 
     public void stopAll() {
+        try {
+            flushStats();
+        } catch (Throwable ignored) {
+            // GenCore already gone
+        }
         for (Running r : running.values()) r.bar.removeAll();
         running.clear();
     }

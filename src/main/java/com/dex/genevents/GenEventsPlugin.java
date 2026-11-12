@@ -9,7 +9,8 @@ import com.dex.genclans.api.ClanService;
 import com.dex.genevents.event.EventService;
 import com.dex.genevents.event.MapGens;
 import com.dex.genevents.menu.EventsTab;
-import com.dex.genevents.menu.TopTab;
+import com.dex.genevents.menu.PayoutsTab;
+import com.dex.genevents.menu.TeamTopTab;
 import com.dex.genevents.points.Payouts;
 import com.dex.genevents.points.Points;
 import com.dex.genevents.zone.Zones;
@@ -26,6 +27,7 @@ import java.util.logging.Level;
 /** GenPvP events: KOTH, Stronghold, Outposts, Warzone, Treasure, map generators, Weekly Top points and payouts. */
 public final class GenEventsPlugin extends JavaPlugin {
 
+    private com.dex.genevents.duel.Duels duels;
     private volatile Cfg cfg;
     private volatile Cfg gui;
     private volatile Messages messages;
@@ -62,6 +64,13 @@ public final class GenEventsPlugin extends JavaPlugin {
         events.loadOutposts();
 
         getServer().getPluginManager().registerEvents(new EventListener(this), this);
+        duels = new com.dex.genevents.duel.Duels(this);
+        getServer().getPluginManager().registerEvents(duels, this);
+        PluginCommand dc = getCommand("duel");
+        if (dc != null) {
+            dc.setExecutor(duels);
+            dc.setTabCompleter(duels);
+        }
         PluginCommand c = getCommand("genevents");
         if (c != null) {
             GeCommand cmd = new GeCommand(this);
@@ -71,10 +80,13 @@ public final class GenEventsPlugin extends JavaPlugin {
         getServer().getScheduler().runTaskTimer(this, () -> {
             events.tick();
             mapGens.tick();
+            duels.tick();
         }, 20L, 20L);
 
         GenMenuApi.registerTab(cfg.str("menu.group", "combat"), new EventsTab(this));
-        GenMenuApi.registerTab(cfg.str("menu.group", "combat"), new TopTab(this));
+        GenMenuApi.registerTab(cfg.str("menu.group", "combat"), duels.tab());
+        GenMenuApi.registerTab(cfg.str("menu.team-group", "team"), new TeamTopTab(this));
+        GenMenuApi.registerTab(cfg.str("menu.team-group", "team"), new PayoutsTab(this));
         GenMenuApi.addIncomeBoost(p -> events.buff(p.getUniqueId(), Zones.Buff.GEN_MONEY));
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             try {
@@ -91,11 +103,11 @@ public final class GenEventsPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         try {
-            GenMenuApi.unregisterTab("events");
-            GenMenuApi.unregisterTab("top");
+            for (String id : List.of("events", "duels", "team-top", "team-payouts")) GenMenuApi.unregisterTab(id);
         } catch (Throwable ignored) {
             // GenCore already gone
         }
+        if (duels != null) duels.stopAll();
         if (events != null) events.stopAll();
         if (papi != null) {
             try {
@@ -124,6 +136,15 @@ public final class GenEventsPlugin extends JavaPlugin {
 
     public boolean isClan(UUID id) {
         return clans.clan(id).isPresent();
+    }
+
+    public String clanDescription(UUID clan) {
+        return clans.clan(clan).map(Clan::description).filter(d -> !d.isBlank())
+                .orElse(gui.str("team-top.no-description", "The default Team description! :)"));
+    }
+
+    public com.dex.genevents.duel.Duels duels() {
+        return duels;
     }
 
     public String clanName(UUID clan) {
