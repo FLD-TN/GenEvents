@@ -76,7 +76,7 @@ public final class TeamTopTab implements MenuTab {
             for (UUID member : plugin.members(e.clan())) {
                 if (shown++ >= 8) break;
                 String n = Bukkit.getOfflinePlayer(member).getName();
-                lore.add(Text.fill(gui().str("team-top.member", "&#FFD24C● &f%player%"), "player", n == null ? "?" : n));
+                lore.add(Text.fill(gui().str("team-top.member", "&#FFD24C&l•&r&#FFD24C &f%player%"), "player", n == null ? "?" : n));
             }
             pane.content(i, Icons.of(m, plugin.clanName(e.clan()), lore), null);
         }
