@@ -82,7 +82,7 @@ public final class PayoutsTab implements MenuTab {
             String base = fin && plugin.cfg().has("payout.display.final-ranks") ? "payout.display.final-ranks."
                     : "payout.display.ranks.";
             for (int rank = 1; rank <= top; rank++) {
-                lore.add(Text.fill(gui().str("payouts.prize-line", "&#FFD24C&l•&r&#FFD24C &f%place%: %prize%"),
+                lore.add(Text.fill(gui().str("payouts.prize-line", "&#FFD24C⬩ &f%place%: %prize%"),
                         "place", gui().str("payouts.places." + rank, "#" + rank),
                         "prize", plugin.cfg().str(base + rank, "-")));
             }
@@ -91,7 +91,7 @@ public final class PayoutsTab implements MenuTab {
                 int rank = 0;
                 for (Map.Entry<String, Long> w : plugin.payouts().winners(period)) {
                     rank++;
-                    lore.add(Text.fill(gui().str("payouts.winner-line", "&#FFD24C&l•&r&#FFD24C &f%place% %clan%: &#FF6EC7%points% Points"),
+                    lore.add(Text.fill(gui().str("payouts.winner-line", "&#FFD24C⬩ &f%place% %clan%: &#FF6EC7%points% Points"),
                             "place", gui().str("payouts.places." + rank, "#" + rank), "clan", w.getKey(),
                             "points", Numbers.grouped(w.getValue())));
                 }
@@ -103,7 +103,7 @@ public final class PayoutsTab implements MenuTab {
                     int rank = 0;
                     for (Points.Entry e : now) {
                         rank++;
-                        lore.add(Text.fill(gui().str("payouts.winner-line", "&#FFD24C&l•&r&#FFD24C &f%place% %clan%: &#FF6EC7%points% Points"),
+                        lore.add(Text.fill(gui().str("payouts.winner-line", "&#FFD24C⬩ &f%place% %clan%: &#FF6EC7%points% Points"),
                                 "place", gui().str("payouts.places." + rank, "#" + rank), "clan", plugin.clanName(e.clan()),
                                 "points", Numbers.grouped(e.points())));
                     }
