@@ -468,10 +468,10 @@ team-menu:
       7: [20, 21, 22, 23, 24, 25, 26]
     payout:
       material: EMERALD
-    # Đợt cuối mùa: Pika dùng head vương miện - đặt material: PLAYER_HEAD và texture: '<base64 Value>'
+    # Đợt cuối mùa: head vương miện (Pika)
     final:
-      material: ENDER_CHEST
-      texture: ''
+      material: PLAYER_HEAD
+      texture: 'eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOTFiMGE1YmJjNjk3YzBjNDJhNmNmMWI5YzRjNDQzNWIwNzMyMmZjZTViYjI3ZDgyYjY5MzA4NDNlNWFiN2EwOSJ9fX0='
     name-past: '&#61CF36Payout #%period%'
     name-next: '&#E8CF3DPayout #%period%'
     places:
