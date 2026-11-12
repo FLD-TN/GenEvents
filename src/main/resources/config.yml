@@ -42,9 +42,11 @@ rewards:
     member-commands: []
     clan-commands: []
 
-# Treasure room: người đứng MỘT MÌNH trong vùng nhận lệnh này mỗi reward-seconds giây
+# Treasure Zone: mọi người đứng trong vùng nhận lệnh này mỗi reward-seconds giây (Pika).
+# alone-only: true = chỉ khi một mình trong vùng
 treasure:
   reward-seconds: 30
+  alone-only: false
   commands:
     - 'give %player% blaze_rod 1'
 
@@ -116,3 +118,17 @@ duels:
   # Lệnh được dùng khi đang đấu (không có dấu /)
   allowed-commands: [msg, r, tell]
 
+
+# Chat Games (Games & Events, ô 51): mỗi interval-minutes phút có 1 trò trong chat, ai trả lời đúng trước nhận thưởng.
+# types: guess-number (đoán số 1..guess-max), unscramble (xếp lại chữ), math (tính), type (gõ lại chữ)
+chat-games:
+  enabled: true
+  interval-minutes: 10
+  answer-seconds: 60
+  min-players: 2
+  guess-max: 100
+  types: [guess-number, unscramble, math, type]
+  words: [generator, turret, outpost, stronghold, diamond, netherite, protection, treasure, bounty, souls]
+  reward-text: '$1.000.000 Money'
+  reward-commands:
+    - 'eco give %player% 1000000'

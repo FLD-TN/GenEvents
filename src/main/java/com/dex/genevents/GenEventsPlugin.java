@@ -28,6 +28,7 @@ import java.util.logging.Level;
 public final class GenEventsPlugin extends JavaPlugin {
 
     private com.dex.genevents.duel.Duels duels;
+    private com.dex.genevents.event.ChatGames chatGames;
     private volatile Cfg cfg;
     private volatile Cfg gui;
     private volatile Messages messages;
@@ -64,6 +65,8 @@ public final class GenEventsPlugin extends JavaPlugin {
         events.loadOutposts();
 
         getServer().getPluginManager().registerEvents(new EventListener(this), this);
+        chatGames = new com.dex.genevents.event.ChatGames(this);
+        getServer().getPluginManager().registerEvents(chatGames, this);
         duels = new com.dex.genevents.duel.Duels(this);
         getServer().getPluginManager().registerEvents(duels, this);
         PluginCommand dc = getCommand("duel");
@@ -81,6 +84,7 @@ public final class GenEventsPlugin extends JavaPlugin {
             events.tick();
             mapGens.tick();
             duels.tick();
+            chatGames.tick();
         }, 20L, 20L);
 
         GenMenuApi.registerTab(cfg.str("menu.group", "combat"), new EventsTab(this));
@@ -141,6 +145,10 @@ public final class GenEventsPlugin extends JavaPlugin {
     public String clanDescription(UUID clan) {
         return clans.clan(clan).map(Clan::description).filter(d -> !d.isBlank())
                 .orElse(gui.str("team-top.no-description", "The default Team description! :)"));
+    }
+
+    public com.dex.genevents.event.ChatGames chatGames() {
+        return chatGames;
     }
 
     public com.dex.genevents.duel.Duels duels() {

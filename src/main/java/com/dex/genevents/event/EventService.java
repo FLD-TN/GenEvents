@@ -332,14 +332,16 @@ public final class EventService {
 
     private void treasure(Running r) {
         List<Player> in = r.zone.players();
-        if (in.size() != 1) return;
         int every = cfg().integer("treasure.reward-seconds", 30);
         if (++r.treasureTick % every != 0) return;
-        Player p = in.get(0);
-        for (String c : cfg().list("treasure.commands")) {
-            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), Text.fill(c, "player", p.getName()));
+        // Pika: everyone standing in the zone (alone-only: true = only a player alone in it)
+        if (cfg().bool("treasure.alone-only", false) && in.size() != 1) return;
+        for (Player p : in) {
+            for (String c : cfg().list("treasure.commands")) {
+                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), Text.fill(c, "player", p.getName()));
+            }
+            plugin.messages().send(p, "treasure-reward");
         }
-        plugin.messages().send(p, "treasure-reward");
     }
 
     private void bar(Running r) {

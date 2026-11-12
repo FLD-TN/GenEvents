@@ -52,3 +52,11 @@ duel-start-broadcast: '&#FFD166(Duel) &f%a% &#FFD166vs &f%b% &7(cược %wager%)
 duel-won: '&#FFD166(Duel) &f%winner% &#FFD166đã thắng &f%loser% &7(%wager%)'
 duel-draw: '&#FFD166(Duel) Hết giờ, hoà - hoàn tiền cược'
 duel-no-commands: '&#FF6B6B✘ Không dùng lệnh khi đang đấu'
+
+# ---- chat games: %question% %reward% %seconds% / %player% %answer%
+chatgame-guess-number: '&#55FFFF(Chat Games) &fĐoán số từ 1 đến %question%! Gõ số vào chat &7(%seconds% giây, thưởng %reward%)'
+chatgame-unscramble: '&#55FFFF(Chat Games) &fXếp lại chữ: &e%question% &7(%seconds% giây, thưởng %reward%)'
+chatgame-math: '&#55FFFF(Chat Games) &fTính: &e%question% = ? &7(%seconds% giây, thưởng %reward%)'
+chatgame-type: '&#55FFFF(Chat Games) &fGõ nhanh: &e%question% &7(%seconds% giây, thưởng %reward%)'
+chatgame-won: '&#55FFFF(Chat Games) &a%player% &fthắng sau %seconds% giây! Đáp án: &e%answer% &7(+%reward%)'
+chatgame-timeout: '&#55FFFF(Chat Games) &7Hết giờ, không ai trả lời đúng. Đáp án: &e%answer%'

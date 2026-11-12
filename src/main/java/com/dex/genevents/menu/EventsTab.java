@@ -81,6 +81,7 @@ public final class EventsTab implements MenuTab {
                 case "koth", "stronghold", "warzone", "treasure" -> timed(c, type);
                 case "boss" -> boss(c);
                 case "schedule" -> schedule(c);
+                case "chatgames" -> chatGames(c);
                 default -> c.list("lore");
             };
             ItemStack base = c.has("texture") && !c.str("texture", "").isBlank()
@@ -145,6 +146,7 @@ public final class EventsTab implements MenuTab {
         List<String> lore = new ArrayList<>(c.list("description"));
         lore.addAll(Text.fill(gui().list("games." + type + "-lore"), ph));
         lore.addAll(loot(c));
+        for (String d : c.list("drops")) lore.add(d);
         lore.addAll(Text.fill(gui().list("games." + type + "-click"), "name", Text.plain(c.str("name", ""))));
         return lore;
     }
@@ -174,6 +176,16 @@ public final class EventsTab implements MenuTab {
         List<String> lore = new ArrayList<>(Text.fill(gui().list("games.boss-top"), ph));
         for (String d : c.list("drops")) lore.add(Text.fill(gui().str("games.drop-line", "&#FFD24C• %line%"), "line", d));
         lore.addAll(Text.fill(gui().list("games.boss-bottom"), ph));
+        return lore;
+    }
+
+    private List<String> chatGames(Cfg c) {
+        var g = plugin.chatGames();
+        List<String> lore = new ArrayList<>(c.list("description"));
+        lore.addAll(Text.fill(gui().list("games.chatgames-lore"),
+                "type", gui().str("games.chatgame-types." + g.nextType(), g.nextType()),
+                "next", g.running() ? gui().str("games.running-now", "&aRunning now") : WeekClock.duration(g.untilNext()),
+                "reward", plugin.cfg().str("chat-games.reward-text", "$1.000.000")));
         return lore;
     }
 

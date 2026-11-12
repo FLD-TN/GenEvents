@@ -160,14 +160,27 @@ games:
     - '&#FFD24C» &eRight Click to preview rewards'
   treasure-lore:
     - ''
-    - '&#FFAA00Event Status'
-    - '&7• &fActive: %status%'
-    - '&7• &fNext Event: &e%next%'
-    - '&7• &fEnds In: &e%left%'
+    - '&#55FFFFOpens In'
+    - '&#55FFFF• &f%next%'
     - ''
-  treasure-click:
-    - '&#FFD24C» &eLeft Click to warp to the Treasure Room'
-    - '&#FFD24C» &eRight Click to preview rewards'
+    - '&#7CFC00Drops'
+  treasure-click: []
+  chatgame-types:
+    guess-number: 'Guess the number'
+    unscramble: 'Unscramble the word'
+    math: 'Solve the sum'
+    type: 'Type the word'
+  # %type% %next% %reward%
+  chatgames-lore:
+    - ''
+    - '&#55FFFFNext Game'
+    - '&#55FFFF• &fType: %type%'
+    - '&#55FFFF• &fStarts In: &e%next%'
+    - ''
+    - '&#7CFC00Rewards'
+    - '&#7CFC00• &a%reward%'
+    - ''
+    - '&7Type fast, think faster!'
   loot-top:
     - '&#7CFC00Possible Loot'
   loot-line: '&7• &f%line%'
@@ -295,148 +308,28 @@ games:
         elytra: { material: ELYTRA, name: '&bElytra', lore: ['&725%'] }
         souls: { material: NETHER_STAR, name: '&d25 Souls', lore: ['&7100%'] }
         bag: { material: BUNDLE, name: '&cBoss Loot Bag', lore: ['&7100%'] }
-    # Ô 49 và 51: chưa có tooltip Pika, tạm dùng Treasure Room và lịch sự kiện
     treasure:
       slot: 49
       type: treasure
       zone: treasure
       material: GOLD_BLOCK
-      name: '&#FFAA00Treasure Room'
-      warp: 'warp treasure'
+      name: '&#FFD24CTreasure Zone'
       description:
         - ''
-        - '&fStand alone in the room to collect'
-        - '&frewards while it is open.'
-      loot: ['Blaze Rods']
-    schedule:
-      slot: 51
-      type: schedule
-      material: OAK_SIGN
-      name: '&#FFD24CEvent Schedule'
-      lore:
-        - '&fNext events:'
+        - '&fFight inside the &#FFD24CTreasure Zone &fto earn'
+        - '&fhuge rewards.'
         - ''
-
-duels:
-  no-wager: 'no wager'
-  request-name: '&a%player% wants to duel!'
-  # %wager%
-  request-lore:
-    - '&7Wager: &a%wager%'
-    - ''
-    - '&eLeft Click to accept'
-    - '&cRight Click to deny'
-  player-name: '&e%player%'
-  # %won% %fought%
-  player-lore:
-    - '&7Duels Won: &f%won%&7/&f%fought%'
-    - ''
-    - '&eClick to send a duel request'
-    - '&7Wager: /duel %player% <amount>'
-  player-busy:
-    - '&7Duels Won: &f%won%&7/&f%fought%'
-    - ''
-    - '&cIn a duel right now'
-  # %arenas% %total% %won% %fought% %rate% %min%
-  info:
-    material: BOOK
-    name: '&#55FFFFDuel Information'
-    lore:
-      - '&fFight with your own gear. Nobody'
-      - '&floses items in a duel.'
-      - ''
-      - '&#FF6EC7Arenas:'
-      - '&#FFD24C• &fFree: %arenas%/%total%'
-      - '&#FF6EC7Your Duels:'
-      - '&#FFD24C• &fWon: %won%'
-      - '&#FFD24C• &fFought: %fought%'
-      - '&#FFD24C• &fWin Rate: %rate%%'
-      - ''
-      - '&7/duel <player> [wager]'
-
-team-top:
-  no-description: '&7"The default Team description! :)"'
-  # %place% %points% %description%
-  entry-lore:
-    - '&7%description%'
-    - ''
-    - '&#FF6EC7Leaderboard:'
-    - '&#FFD24C• &fPlace: &e#%place%'
-    - '&#FFD24C• &fPoints: &#FF6EC7%points%'
-    - ''
-    - '&#FF6EC7Members:'
-  member: '&#FFD24C• &f%player%'
-  empty:
-    material: BARRIER
-    name: '&cNo team has points yet'
-    lore: []
-  # %koth% %stronghold% %warzone% %outpost% %boss% %level%
-  points:
-    material: GOLDEN_SWORD
-    name: '&#FFD24CWeekly Point System'
-    lore:
-      - '&fEarn points through PvP and event'
-      - '&fobjectives.'
-      - ''
-      - '&#FF6EC7Actions & Points:'
-      - '&#FFD24C• &fWin KoTH: &#FF6EC7+%koth% Points'
-      - '&#FFD24C• &fHold Outpost (1m): &#FF6EC7+%outpost% Point'
-      - '&#FFD24C• &fWin Stronghold: &#FF6EC7+%stronghold% Points'
-      - '&#FFD24C• &fWin Warzone: &#FF6EC7+%warzone% Points'
-      - '&#FFD24C• &fKill Boss: &#FF6EC7+%boss% Points'
-      - '&#FFD24C• &fLevel Up: &#FF6EC7+%level% Points'
-  # %clan% %place% %points% %total% %period%
-  mine:
-    material: WHITE_BANNER
-    name: '%clan%'
-    lore:
-      - '&#FF6EC7Your Team:'
-      - '&#FFD24C• &fPlace: &e%place%'
-      - '&#FFD24C• &fPoints (payout %period%): &#FF6EC7%points%'
-      - '&#FFD24C• &fSeason Points: &#FF6EC7%total%'
-  mine-none:
-    material: GRAY_BANNER
-    name: '&7No team'
-    lore:
-      - '&fJoin or create a team to compete.'
-
-payouts:
-  date-format: 'dd/MM/yy'
-  name: '&#55FF55Payout #%period%'
-  places:
-    1: '1st Place'
-    2: '2nd Place'
-    3: '3rd Place'
-  # %period% %date% %left%
-  past-top:
-    - '&fThis payout already happened'
-    - '&fon %date%.'
-    - ''
-  next-top:
-    - '&fThis payout will happen on %date%.'
-    - '&fMake sure to be ready!'
-    - ''
-  final-top:
-    - '&fThis payout will happen on %date%.'
-    - ''
-    - '&fThis is a &aspecial final payout &fwhich'
-    - '&fis based on total points earned by'
-    - '&fa team across this whole season!'
-    - ''
-  prize-top:
-    - '&#FF6EC7Competition Prize:'
-  prize-line: '&#FFD24C• &f%place%: %prize%'
-  winners-top:
-    - ''
-    - '&#FF6EC7Payout Winners:'
-  standing-top:
-    - ''
-    - '&#FF6EC7Current Standing:'
-  winner-line: '&#FFD24C• &f%place% %clan%&f: &#FF6EC7%points% Points'
-  past-bottom:
-    - ''
-    - '&cThis payout has happened already!'
-  next-bottom:
-    - ''
-    - '&cThere are only &e%left% &cleft until'
-    - '&cthis payout happens.'
+        - '&fEvery &#FFD24C30 seconds &fyou stand in one of the'
+        - '&ftreasure zones, you get a special'
+        - '&fBlaze Rod drop!'
+      drops:
+        - '&#7CFC00• &fBlaze Rod &a$10.000.000'
+    chat-games:
+      slot: 51
+      type: chatgames
+      material: OAK_SIGN
+      name: '&#55FFFFChat Games'
+      description:
+        - ''
+        - '&fPlay rotating &#FFD24Cchat games &fright in'
+        - '&fchat. Answer first to win rewards.'
