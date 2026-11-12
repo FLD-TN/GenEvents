@@ -284,6 +284,15 @@ public final class EventService {
             plugin.messages().broadcast("event-end-none", "name", z.name());
             return;
         }
+        // Profile > Team: Event Wins
+        String ew = com.dex.gencore.api.GenMenuApi.profile(winner, "event-wins");
+        long wins = 0;
+        try {
+            wins = ew == null ? 0 : Long.parseLong(ew.trim());
+        } catch (NumberFormatException ignored) {
+            // 0
+        }
+        com.dex.gencore.api.GenMenuApi.profile(winner, "event-wins", wins + 1);
         long pts = cfg().longValue("points." + type, 0);
         if (pts > 0) plugin.addPoints(winner, pts, type + " " + z.id());
         plugin.messages().broadcast("event-won", "name", z.name(), "clan", plugin.clanName(winner),
