@@ -1,0 +1,19 @@
+name: GenEvents
+version: '${version}'
+main: com.dex.genevents.GenEventsPlugin
+api-version: '1.21'
+author: Dex
+description: GenPvP events - KOTH, Stronghold, Outposts, Warzone, Treasure, map generators, Weekly Top points and payouts
+depend: [GenCore, GenClans]
+softdepend: [PlaceholderAPI]
+
+commands:
+  genevents:
+    description: Quản trị sự kiện GenPvP
+    usage: /ge help
+    aliases: [ge]
+
+permissions:
+  genevents.admin:
+    description: /ge
+    default: op

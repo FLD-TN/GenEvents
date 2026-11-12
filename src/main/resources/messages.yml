@@ -1,0 +1,27 @@
+# GenEvents - messages.yml
+prefix: '&8(&#FF8A8ASự kiện&8) '
+
+# %name% %minutes%
+event-start-koth: '&#FFD166(!) KOTH %name% &#FFD166bắt đầu, kéo dài &f%minutes% phút'
+event-start-stronghold: '&#FF8A8A(!) Stronghold %name% &#FF8A8Ađã mở, kéo dài &f%minutes% phút'
+event-start-warzone: '&#C3A6FF(!) Warzone %name% &#C3A6FFbắt đầu, clan hạ gục nhiều nhất sẽ thắng'
+event-start-treasure: '&#FFB86B(!) Treasure Room %name% &#FFB86Bđã mở trong &f%minutes% phút'
+# %name% %clan%
+event-capturing: '&#BFC7D5%clan% &#BFC7D5đang chiếm %name%'
+# %name% %clan% %points%
+event-won: '&#7CFC9A✔ %clan% &#7CFC9Ađã thắng %name% &7(+%points% điểm)'
+event-end-none: '&#BFC7D5%name% &#BFC7D5kết thúc, không clan nào thắng'
+treasure-reward: '&#7CFC9A✔ Nhận phần thưởng Treasure Room'
+
+# %name% %clan%
+outpost-captured: '&#7FDBFF(!) %clan% &#7FDBFFđã chiếm outpost %name%'
+# %name% %progress% %need%
+outpost-capturing: '&#7FDBFFĐang chiếm %name% &f%progress%/%need% giây'
+outpost-gapple: '&#7CFC9A✔ Nhận táo vàng phù phép từ %name%'
+
+# %period%
+payout: '&#FFD166(!) Chốt điểm đợt %period%:'
+payout-final: '&#FFD166(!) Chốt điểm cuối mùa (cộng cả mùa):'
+# %rank% %clan% %points%
+payout-line: '&7  #%rank% %clan% &7- &e%points% điểm'
+no-prefix: [payout-line]

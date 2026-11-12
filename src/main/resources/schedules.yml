@@ -1,0 +1,38 @@
+# GenEvents - schedules.yml: lịch sự kiện (giờ theo timezone trong config.yml).
+# type: START = bắt đầu sự kiện trên vùng 'zone' trong 'minutes' phút; COMMANDS = chỉ chạy 'commands' (boss...)
+# days: để trống = mọi ngày; hoặc [MONDAY, TUESDAY, ..., SUNDAY]
+# commands: lệnh console chạy lúc bắt đầu (cả với START), ví dụ gọi boss MythicMobs
+# Pika: KOTH 6 lần / ngày, Stronghold 1 lần / ngày (cuối tuần 3 lần), Treasure mỗi 3 giờ (15 phút).
+schedules:
+  koth:
+    type: START
+    zone: koth
+    times: ['10:00', '13:00', '16:00', '19:00', '21:00', '23:00']
+    minutes: 20
+  stronghold-weekday:
+    type: START
+    zone: stronghold
+    times: ['20:00']
+    days: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY]
+    minutes: 30
+  stronghold-weekend:
+    type: START
+    zone: stronghold
+    times: ['14:00', '18:00', '21:00']
+    days: [SATURDAY, SUNDAY]
+    minutes: 30
+  treasure:
+    type: START
+    zone: treasure
+    times: ['00:00', '03:00', '06:00', '09:00', '12:00', '15:00', '18:00', '21:00']
+    minutes: 15
+  warzone:
+    type: START
+    zone: warzone
+    times: ['22:00']
+    minutes: 20
+  dragon-boss:
+    type: COMMANDS
+    times: ['10:00', '14:00']
+    commands: []
+    #  - 'mm mobs spawn DragonBoss 1 genpvp_events,0,80,0'

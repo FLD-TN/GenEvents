@@ -1,0 +1,113 @@
+# GenEvents - gui.yml: chữ của tab Sự kiện, Bảng điểm và bossbar.
+
+bossbar:
+  # %name% %clan% %progress% %need% %left%
+  capture: '%name% &7- %clan% &f%progress%/%need% giây &7(còn %left%)'
+  timed: '%name% &7(còn %left%)'
+
+buffs:
+  damage_dealt: '+% sát thương gây ra'
+  damage_taken: '-% sát thương nhận vào'
+  gen_money: 'Nhân tiền máy'
+  gapple: 'Táo vàng phù phép'
+  none: 'Không có'
+
+tabs:
+  events:
+    title: 'Sự kiện'
+    material: NETHERITE_SWORD
+    name: '&#FF8A8ASự kiện'
+    # %koth% %stronghold%
+    lore:
+      - '&#BFC7D5KOTH, Stronghold, Outpost, Boss'
+      - ''
+      - '&#FFD166Thông tin:'
+      - '&7• KOTH tiếp theo: &f%koth%'
+      - '&7• Stronghold tiếp theo: &f%stronghold%'
+      - ''
+      - '&8[&#7CFC9AChuột trái để mở&8]'
+  top:
+    title: 'Bảng điểm'
+    material: GOLDEN_HELMET
+    name: '&#FFD166Bảng điểm'
+    lore:
+      - '&#BFC7D5Điểm Weekly Top của các clan'
+      - ''
+      - '&8[&#7CFC9AChuột trái để mở&8]'
+
+events:
+  none: '&7Chưa có lịch'
+  no-owner: '&7Chưa ai chiếm'
+  # %next%
+  koth:
+    material: GOLDEN_HELMET
+    name: '&#FFD166KOTH'
+    lore:
+      - '&#BFC7D5Giữ vùng một mình đủ thời gian'
+      - ''
+      - '&7• Lần tới: &f%next%'
+  stronghold:
+    material: NETHERITE_CHESTPLATE
+    name: '&#FF8A8AStronghold'
+    lore:
+      - '&#BFC7D5Chiếm và giữ Stronghold'
+      - ''
+      - '&7• Lần tới: &f%next%'
+  warzone:
+    material: IRON_SWORD
+    name: '&#C3A6FFWarzone'
+    lore:
+      - '&#BFC7D5Clan hạ gục nhiều nhất trong vùng thắng'
+      - ''
+      - '&7• Lần tới: &f%next%'
+  treasure:
+    material: BLAZE_ROD
+    name: '&#FFB86BTreasure Room'
+    lore:
+      - '&#BFC7D5Đứng một mình trong phòng để nhận thưởng'
+      - ''
+      - '&7• Lần tới: &f%next%'
+  # %name% %clan% %progress% %left%
+  running:
+    material: BLAZE_POWDER
+    name: '&#7CFC9AĐang diễn ra: %name%'
+    lore:
+      - '&7• Đang chiếm: %clan%'
+      - '&7• Tiến độ: &f%progress% giây'
+      - '&7• Còn: &f%left%'
+  # %name% %clan% %buff% %value%
+  outpost:
+    material: BEACON
+    name: '%name%'
+    lore:
+      - '&#BFC7D5Outpost'
+      - ''
+      - '&7• Chủ: %clan%'
+      - '&7• Buff: &f%buff% &7(%value%)'
+
+top:
+  # %clan% %period% %points% %total%
+  mine:
+    material: WHITE_BANNER
+    name: '%clan%'
+    lore:
+      - '&#FFD166Thông tin:'
+      - '&7• Điểm đợt %period%: &e%points%'
+      - '&7• Điểm cả mùa: &e%total%'
+  # %period%
+  period-head:
+    material: CLOCK
+    name: '&#FFD166Đợt payout %period%'
+    lore: []
+  season-head:
+    material: NETHER_STAR
+    name: '&#FFD166Cả mùa'
+    lore: []
+  period-line:
+    name: '&f#%rank% %clan%'
+    lore:
+      - '&7• Điểm: &e%points%'
+  season-line:
+    name: '&f#%rank% %clan%'
+    lore:
+      - '&7• Điểm: &e%points%'

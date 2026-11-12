@@ -1,0 +1,16 @@
+.gradle/
+build/
+*.iml
+.idea/
+out/
+
+examples/*/.gradle/
+.snapshot-*/
+
+# Không đưa lên repo public: jar bên thứ ba, file diff, ghi chú nội bộ
+libs/
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.diff
+*SPEC*.md
+__pycache__/

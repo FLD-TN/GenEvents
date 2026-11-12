@@ -1,0 +1,93 @@
+# GenEvents - config.yml. Vùng sự kiện tạo bằng lệnh (/ge pos1, /ge pos2, /ge zone create), lưu ở zones.yml.
+# Lịch chạy ở schedules.yml. /ge reload để nạp lại.
+
+timezone: 'Asia/Ho_Chi_Minh'
+# Nhóm menu tổng (GenCore menu.yml) chứa tab Sự kiện và Bảng điểm
+menu:
+  group: combat
+# Số phút mặc định khi /ge start không ghi thời gian
+default-minutes: 15
+
+# Giây đứng một mình trong vùng để chiếm (vùng có 2 clan trở lên = tạm dừng; người khác vào một mình = tính lại từ 0)
+capture-seconds:
+  koth: 180
+  stronghold: 300
+  outpost: 60
+
+# Điểm Weekly Top (điểm clan, tính theo đợt payout)
+points:
+  koth: 100
+  stronghold: 150
+  warzone: 100
+  # Mỗi phút clan giữ 1 outpost
+  outpost-per-minute: 1
+  # Mỗi kill (Pika đã bỏ điểm kill từ 01/2026)
+  kill: 0
+  # Boss: cho MythicMobs chạy lệnh khi boss chết: 'ge points <caster.killer.name> 100 boss'
+  # Lên level: GenLevel chạy 'ge points %player% <số> level'
+
+# Phần thưởng khi thắng. member-commands chạy cho từng thành viên (%player%), clan-commands chạy 1 lần (%clan%)
+# %event% = tên vùng
+rewards:
+  online-only: true
+  koth:
+    member-commands: []
+    clan-commands: []
+  stronghold:
+    member-commands: []
+    clan-commands: []
+  warzone:
+    member-commands: []
+    clan-commands: []
+
+# Treasure room: người đứng MỘT MÌNH trong vùng nhận lệnh này mỗi reward-seconds giây
+treasure:
+  reward-seconds: 30
+  commands:
+    - 'give %player% blaze_rod 1'
+
+outposts:
+  # Sang tuần mới thì mọi outpost về không chủ
+  reset-weekly: false
+
+# Payout: chốt điểm mỗi weeks-per-payout tuần. Đợt cuối (tuần season-weeks) cộng điểm cả mùa khi final-cumulative.
+payout:
+  season-weeks: 6
+  weeks-per-payout: 2
+  final-cumulative: true
+  top: 3
+  # Nhân điểm theo tuần (Pika lúc ra mắt: mỗi tuần x1.5). Tuần không ghi = x1
+  week-multiplier: {}
+  # Clan giải tán thì mất điểm
+  forget-disbanded: true
+  # Thưởng mỗi hạng: member-commands (%player% %clan% %rank% %points% %period%), clan-commands
+  ranks:
+    1:
+      member-commands: []
+      clan-commands: []
+    2:
+      member-commands: []
+      clan-commands: []
+    3:
+      member-commands: []
+      clan-commands: []
+  # Thưởng riêng đợt cuối mùa (bỏ đi thì dùng ranks)
+  final-ranks:
+    1:
+      member-commands: []
+    2:
+      member-commands: []
+    3:
+      member-commands: []
+
+# Máy có sẵn ở map sự kiện, không ai sở hữu: rơi đồ máy cho ai nhặt được. generator = id trong generators.yml của GenCore
+map-gens: {}
+#  center-1:
+#    world: genpvp_events
+#    x: 100.5
+#    y: 70
+#    z: 100.5
+#    generator: nether_star
+#    interval-seconds: 10
+#    amount: 4
+#    max-items: 64
