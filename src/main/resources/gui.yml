@@ -333,3 +333,177 @@ games:
         - ''
         - '&fPlay rotating &#FFD24Cchat games &fright in'
         - '&fchat. Answer first to win rewards.'
+
+# ------------------------------------------------------------------ Team Top + Team Payouts (bố cục + màu Pika)
+# Thay cho các mục cũ tabs.team-top, tabs.team-payouts, team-top, payouts (không còn dùng).
+team-menu:
+  none: 'None'
+  tabs:
+    top:
+      title: 'Team Top'
+      material: GOLD_NUGGET
+      name: '&#FFA800Team Top'
+      lore:
+        - ''
+        - '&fCompete for leaderboard dominance'
+        - '&fbased on souls, kills, and control.'
+        - ''
+        - '&#FFA800Features:'
+        - '&#FFA800⬩ &fView team rankings'
+        - '&#FFA800⬩ &fContribution breakdowns'
+        - ''
+        - '&#FFD24C▸ &eClick to view team top'
+    payouts:
+      title: 'Team Payouts'
+      material: EMERALD
+      name: '&#40D45ATeam Payouts'
+      lore:
+        - ''
+        - '&fView scheduled payouts and bonuses'
+        - '&fbased on team performance.'
+        - ''
+        - '&#40D45AFeatures:'
+        - '&#40D45A⬩ &fSee payout schedule & tiers'
+        - '&#40D45A⬩ &fTrack contribution multipliers'
+        - '&#40D45A⬩ &fClaim eligible payouts'
+        - ''
+        - '&#FFD24C▸ &eClick to open payouts'
+
+  # Team Top: ô 12-16, 21-25, 30-34 (15 team / trang), mũi tên ô 26 sang trang, ô 20 quay lại
+  top:
+    max-teams: 30
+    wrap: 30
+    name: '&#55D8FF%clan%'
+    # mô tả clan, mỗi dòng (%line%)
+    description: '&#ADA7AE%line%'
+    # %place% %points%
+    entry-lore:
+      - ''
+      - '&#FADD5DLeaderboard'
+      - '&#FADD5D⬩ &fPlace: &#E04848#%place%'
+      - '&#FADD5D⬩ &fPoints: &#FF6EC7✦ %points%'
+    member: '  &f⬩ %player%'
+    entry-click:
+      - ''
+      - '&#FFD24C▸ &eClick view Team Information'
+    empty:
+      material: BARRIER
+      name: '&#FF7575No teams yet'
+      lore:
+        - '&fEarn points to enter the Team Top!'
+    next:
+      material: ARROW
+      name: '&aNext Page'
+      lore: []
+    previous:
+      material: ARROW
+      name: '&aPrevious Page'
+      lore: []
+
+  # Head của chính mình (Team Top ô 50, Team Payouts ô 49). %clan% %leader% %vices% %place% %points%
+  your-team:
+    name: '&#55D8FFYour Team'
+    lore:
+      - ''
+      - '&#FADD5DLeadership'
+      - '&#FADD5D⬩ &fTeam: [%clan%]'
+      - '&#FADD5D⬩ &fLeader: &#FFA800%leader%'
+      - '&#FADD5D⬩ &fCo-Leaders: %vices%'
+      - ''
+      - '&#B4F85ALeaderboard'
+      - '&#B4F85A⬩ &fPosition: &#E04848#%place%'
+      - '&#B4F85A⬩ &fPoints: &#FF6EC7✦ %points%'
+      - ''
+      - '&#FFD24C▸ &eClick to view other members'
+    no-team:
+      - ''
+      - '&fYou are not in a team.'
+      - ''
+      - '&#FFD24C▸ &eClick to create or join one'
+
+  # Team Top ô 52. %koth% %outpost% %stronghold% %warzone% %boss% %level%
+  weekly-points:
+    material: GOLDEN_SWORD
+    name: '&#FADD5DWeekly Point System'
+    lore:
+      - ''
+      - '&fEarn points through PvP and'
+      - '&fevent objectives.'
+      - ''
+      - '&#FADD5DActions & Points'
+      - '&#FADD5D⬩ &fWin KoTH: &#FF6EC7✦ +%koth% Points'
+      - '&#FADD5D⬩ &fHold Outpost (1m): &#FF6EC7✦ +%outpost% Point'
+      - '&#FADD5D⬩ &fWin Stronghold: &#FF6EC7✦ +%stronghold% Points'
+      - '&#FADD5D⬩ &fWin Warzone: &#FF6EC7✦ +%warzone% Points'
+      - '&#FADD5D⬩ &fKill Boss: &#FF6EC7✦ +%boss% Points'
+      - '&#FADD5D⬩ &fLevel Up: &#FF6EC7✦ +%level% Points'
+  # Team Payouts ô 51
+  points:
+    material: GOLDEN_SWORD
+    name: '&#FADD5DPoint System'
+    lore:
+      - ''
+      - '&fEarn points through PvP and'
+      - '&fevent objectives.'
+      - ''
+      - '&#FADD5DActions & Points'
+      - '&#FADD5D⬩ &fWin KoTH: &#FF6EC7✦ +%koth% Points'
+      - '&#FADD5D⬩ &fHold Outpost (1m): &#FF6EC7✦ +%outpost% Point'
+      - '&#FADD5D⬩ &fWin Stronghold: &#FF6EC7✦ +%stronghold% Points'
+      - '&#FADD5D⬩ &fWin Warzone: &#FF6EC7✦ +%warzone% Points'
+      - '&#FADD5D⬩ &fKill Boss: &#FF6EC7✦ +%boss% Points'
+      - '&#FADD5D⬩ &fLevel Up: &#FF6EC7✦ +%level% Points'
+
+  # Team Payouts: %period% %date% %left%
+  payouts:
+    date-format: 'dd/MM/yy'
+    # ô theo số đợt payout của mùa (Pika 3 đợt: 21 23 25; 4 đợt: 21 22 24 25)
+    slots:
+      1: [23]
+      2: [22, 24]
+      3: [21, 23, 25]
+      4: [21, 22, 24, 25]
+      5: [21, 22, 23, 24, 25]
+      6: [20, 21, 22, 24, 25, 26]
+      7: [20, 21, 22, 23, 24, 25, 26]
+    payout:
+      material: EMERALD
+    # Đợt cuối mùa: Pika dùng head vương miện - đặt material: PLAYER_HEAD và texture: '<base64 Value>'
+    final:
+      material: ENDER_CHEST
+      texture: ''
+    name-past: '&#61CF36Payout #%period%'
+    name-next: '&#E8CF3DPayout #%period%'
+    places:
+      1: '&#F3C7461st Place'
+      2: '&#BCBFC32nd Place'
+      3: '&#CBB77B3rd Place'
+    past-top:
+      - ''
+      - '&7This payout already happened'
+      - '&7on %date%.'
+    next-top:
+      - ''
+      - '&fThis payout will happen on &#E8CF3D%date%&f!'
+      - '&fMake sure to be ready!'
+    final-text:
+      - ''
+      - '&fThis is a &#D99CFFspecial final payout &fwhich'
+      - '&fis based on &#D99CFFtotal points earned &fby'
+      - '&fa team across this whole season!'
+    prize-top:
+      - ''
+      - '&#73D16CCompetition Prize:'
+    # %place% %prize% (chữ giải ở payout.display của config.yml)
+    prize-line: ' %place% &7▸ &#8CE299%prize%'
+    winners-top:
+      - ''
+      - '&#FADD5DPayout Winners:'
+    winner-line: '&7⬩ %place% &f%clan%: &#FF6EC7✦ %points% Points'
+    past-bottom:
+      - ''
+      - '&#73D16CThis payout has happened already!'
+    next-bottom:
+      - ''
+      - '&#FF7575There are only &#E8CF3D%left% &#FF7575left'
+      - '&#FF7575until this payout happens.'

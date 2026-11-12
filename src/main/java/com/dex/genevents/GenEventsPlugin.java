@@ -91,6 +91,14 @@ public final class GenEventsPlugin extends JavaPlugin {
         GenMenuApi.registerTab(cfg.str("menu.group", "combat"), duels.tab());
         GenMenuApi.registerTab(cfg.str("menu.team-group", "team"), new TeamTopTab(this));
         GenMenuApi.registerTab(cfg.str("menu.team-group", "team"), new PayoutsTab(this));
+        // Team Overview of GenClans: points + place of the Weekly Top
+        GenMenuApi.teamStanding(clan -> {
+            int period = payouts.period(GenMenuApi.week());
+            List<com.dex.genevents.points.Points.Entry> top = points.top(period, false, 100000);
+            long place = 0;
+            for (int i = 0; i < top.size(); i++) if (top.get(i).clan().equals(clan)) place = i + 1;
+            return new long[]{points.of(period, clan), place};
+        });
         GenMenuApi.addIncomeBoost(p -> events.buff(p.getUniqueId(), Zones.Buff.GEN_MONEY));
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             try {
@@ -108,6 +116,7 @@ public final class GenEventsPlugin extends JavaPlugin {
     public void onDisable() {
         try {
             for (String id : List.of("events", "duels", "team-top", "team-payouts")) GenMenuApi.unregisterTab(id);
+            GenMenuApi.teamStanding((java.util.function.Function<UUID, long[]>) null);
         } catch (Throwable ignored) {
             // GenCore already gone
         }
@@ -153,6 +162,10 @@ public final class GenEventsPlugin extends JavaPlugin {
 
     public com.dex.genevents.duel.Duels duels() {
         return duels;
+    }
+
+    public java.util.Optional<Clan> clan(UUID id) {
+        return id == null ? java.util.Optional.empty() : clans.clan(id).map(c -> (Clan) c);
     }
 
     public String clanName(UUID clan) {

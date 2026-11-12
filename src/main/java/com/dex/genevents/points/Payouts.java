@@ -97,6 +97,17 @@ public final class Payouts {
         plugin.points().kv("payout-winners:" + period, winners.toString());
         int rank = 0;
         for (Points.Entry e : ranking) {
+            // Team Overview "Trophies": one per payout placing
+            String t = com.dex.gencore.api.GenMenuApi.profile(e.clan(), "trophies");
+            long trophies = 0;
+            try {
+                trophies = t == null ? 0 : Long.parseLong(t.trim());
+            } catch (NumberFormatException ignored) {
+                // 0
+            }
+            com.dex.gencore.api.GenMenuApi.profile(e.clan(), "trophies", trophies + 1);
+        }
+        for (Points.Entry e : ranking) {
             rank++;
             String clanName = plugin.clanName(e.clan());
             plugin.messages().broadcast("payout-line", "rank", rank, "clan", clanName, "points", e.points());

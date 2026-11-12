@@ -6,11 +6,12 @@ import com.dex.gencore.gui.Icons;
 import com.dex.gencore.menu.MenuTab;
 import com.dex.gencore.util.Numbers;
 import com.dex.gencore.util.Text;
+import com.dex.genclans.api.Clan;
 import com.dex.genevents.GenEventsPlugin;
 import com.dex.genevents.points.Points;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
@@ -18,12 +19,13 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * {@code team-top} (Pika "Team Top"): every clan ranked by the Weekly Top points of this payout period, 28 per
- * page (gold, iron and copper blocks for the podium), with the Weekly Point System and the player's own team.
+ * {@code team-top} (Pika "Team Top"): the teams of the Weekly Top of this payout period, 15 per page on slots
+ * 12-16, 21-25, 30-34 (top 30 = 2 pages); the arrow on 26 turns the page (back arrow on 20). 50 = Your Team,
+ * 52 = Weekly Point System. A click on a team shows it in Team Members ({@code /clan info <team>}).
  */
 public final class TeamTopTab implements MenuTab {
 
-    private static final int PER_PAGE = 28;
+    private static final int[] SLOTS = {12, 13, 14, 15, 16, 21, 22, 23, 24, 25, 30, 31, 32, 33, 34};
 
     private final GenEventsPlugin plugin;
 
@@ -35,9 +37,15 @@ public final class TeamTopTab implements MenuTab {
         return plugin.gui();
     }
 
+    private int period() {
+        return plugin.payouts().period(GenMenuApi.week());
+    }
+
     private List<Points.Entry> ranking() {
-        int period = plugin.payouts().period(GenMenuApi.week());
-        return plugin.points().top(period, false, 1000);
+        int max = Math.max(1, gui().integer("team-menu.top.max-teams", 30));
+        List<Points.Entry> out = new ArrayList<>();
+        for (Points.Entry e : plugin.points().top(period(), false, max)) if (plugin.isClan(e.clan())) out.add(e);
+        return out;
     }
 
     @Override
@@ -47,56 +55,74 @@ public final class TeamTopTab implements MenuTab {
 
     @Override
     public ItemStack icon(Player viewer) {
-        return Icons.of(gui(), "tabs.team-top", Material.GOLDEN_HELMET);
+        return Icons.of(gui(), "team-menu.tabs.top", Material.GOLD_NUGGET);
     }
 
     @Override
     public String title(Player viewer) {
-        return gui().str("tabs.team-top.title", "Team Top");
+        return gui().str("team-menu.tabs.top.title", "Team Top");
     }
 
     @Override
     public int pages(Player viewer) {
-        return Math.max(1, (ranking().size() + PER_PAGE - 1) / PER_PAGE);
+        return Math.max(1, (ranking().size() + SLOTS.length - 1) / SLOTS.length);
+    }
+
+    @Override
+    public boolean framePaging(Player viewer) {
+        return false;
     }
 
     @Override
     public void render(Player viewer, int page, Pane pane) {
         List<Points.Entry> all = ranking();
-        for (int i = 0; i < PER_PAGE; i++) {
-            int index = page * PER_PAGE + i;
+        int pages = Math.max(1, (all.size() + SLOTS.length - 1) / SLOTS.length);
+        for (int i = 0; i < SLOTS.length; i++) {
+            int index = page * SLOTS.length + i;
             if (index >= all.size()) break;
             Points.Entry e = all.get(index);
-            int place = index + 1;
-            Material m = place == 1 ? Material.GOLD_BLOCK : place == 2 ? Material.IRON_BLOCK
-                    : place == 3 ? Material.COPPER_BLOCK : Material.WHITE_BANNER;
-            List<String> lore = new ArrayList<>(Text.fill(gui().list("team-top.entry-lore"), "place", place,
-                    "points", Numbers.grouped(e.points()), "description", description(e.clan())));
-            int shown = 0;
-            for (UUID member : plugin.members(e.clan())) {
-                if (shown++ >= 8) break;
-                String n = Bukkit.getOfflinePlayer(member).getName();
-                lore.add(Text.fill(gui().str("team-top.member", "&#FFD24C⬩ &f%player%"), "player", n == null ? "?" : n));
+            Clan c = plugin.clan(e.clan()).orElse(null);
+            if (c == null) continue;
+            List<String> lore = new ArrayList<>();
+            for (String line : wrap(plugin.clanDescription(e.clan()), gui().integer("team-menu.top.wrap", 30))) {
+                lore.add(Text.fill(gui().str("team-menu.top.description", "&#ADA7AE%line%"), "line", line));
             }
-            pane.content(i, Icons.of(m, plugin.clanName(e.clan()), lore), null);
+            lore.addAll(Text.fill(gui().list("team-menu.top.entry-lore"), "place", Numbers.grouped(index + 1),
+                    "points", Numbers.grouped(e.points())));
+            for (UUID member : c.members()) {
+                lore.add(Text.fill(gui().str("team-menu.top.member", "  &f⬩ %player%"), "player", TeamItems.name(member)));
+            }
+            lore.addAll(gui().list("team-menu.top.entry-click"));
+            String key = c.key();
+            pane.slot(SLOTS[i], TeamItems.head(c.leader(), Text.fill(gui().str("team-menu.top.name", "&#55D8FF%clan%"),
+                    "clan", c.plainName()), lore), click -> {
+                if (click == ClickType.LEFT) viewer.performCommand("clan info " + key);
+            });
         }
-        if (all.isEmpty()) pane.content(17, Icons.of(gui(), "team-top.empty", Material.BARRIER), null);
-        Cfg c = plugin.cfg();
-        pane.footer(0, Icons.of(gui(), "team-top.points", Material.GOLDEN_SWORD,
-                "koth", c.longValue("points.koth", 0), "stronghold", c.longValue("points.stronghold", 0),
-                "warzone", c.longValue("points.warzone", 0), "outpost", c.longValue("points.outpost-per-minute", 0),
-                "boss", c.longValue("points.boss", 100), "level", c.longValue("points.level", 5)), null);
-        UUID mine = plugin.clanOf(viewer.getUniqueId());
-        int period = plugin.payouts().period(GenMenuApi.week());
-        int place = 0;
-        for (int i = 0; i < all.size(); i++) if (all.get(i).clan().equals(mine)) place = i + 1;
-        pane.footer(1, Icons.of(gui(), mine == null ? "team-top.mine-none" : "team-top.mine", Material.WHITE_BANNER,
-                "clan", mine == null ? "-" : plugin.clanName(mine), "place", place == 0 ? "-" : "#" + place,
-                "points", mine == null ? 0 : Numbers.grouped(plugin.points().of(period, mine)),
-                "total", mine == null ? 0 : Numbers.grouped(plugin.points().total(mine, period)), "period", period), null);
+        if (all.isEmpty()) pane.slot(23, Icons.of(gui(), "team-menu.top.empty", Material.BARRIER), null);
+        if (page + 1 < pages) {
+            pane.slot(26, Icons.of(gui(), "team-menu.top.next", Material.ARROW), click -> pane.page(page + 1));
+        }
+        if (page > 0) {
+            pane.slot(20, Icons.of(gui(), "team-menu.top.previous", Material.ARROW), click -> pane.page(page - 1));
+        }
+        pane.slot(50, TeamItems.yourTeam(plugin, viewer, all, period()), click -> pane.openTab("team-members"));
+        pane.slot(52, TeamItems.points(plugin, "team-menu.weekly-points"), null);
     }
 
-    private String description(UUID clan) {
-        return plugin.clanDescription(clan);
+    /** Splits a description into lines of about {@code width} characters (colour codes kept). */
+    static List<String> wrap(String text, int width) {
+        List<String> out = new ArrayList<>();
+        StringBuilder line = new StringBuilder();
+        for (String word : text.split(" ")) {
+            if (line.length() > 0 && Text.plain(line + " " + word).length() > width) {
+                out.add(line.toString());
+                line.setLength(0);
+            }
+            if (line.length() > 0) line.append(' ');
+            line.append(word);
+        }
+        if (line.length() > 0) out.add(line.toString());
+        return out;
     }
 }
