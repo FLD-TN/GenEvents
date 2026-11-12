@@ -570,7 +570,7 @@ public final class Duels implements Listener, TabExecutor {
         System.arraycopy(ph, 0, all, 2, ph.length);
         ItemStack head = Icons.of(Material.PLAYER_HEAD, Text.fill(name, all), Text.fill(lore, all));
         if (head.getItemMeta() instanceof SkullMeta sm) {
-            sm.setOwningPlayer(p);
+            com.dex.gencore.util.Heads.owner(sm, p.getUniqueId(), p.getName());
             head.setItemMeta(sm);
         }
         return head;
