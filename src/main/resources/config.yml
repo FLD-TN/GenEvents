@@ -27,7 +27,7 @@ points:
   # Lên level: GenLevel chạy 'ge points %player% <số> level'
 
 # Phần thưởng khi thắng. member-commands chạy cho từng thành viên (%player%), clan-commands chạy 1 lần (%clan%)
-# %event% = tên vùng
+# %event% = tên vùng. Ví dụ Xu: member-commands: ['points give %player% 50']
 rewards:
   online-only: true
   koth:
@@ -61,6 +61,7 @@ payout:
   # Clan giải tán thì mất điểm
   forget-disbanded: true
   # Thưởng mỗi hạng: member-commands (%player% %clan% %rank% %points% %period%), clan-commands
+  # Ví dụ phát Xu (PlayerPoints) cho từng thành viên: member-commands: ['points give %player% 500']
   ranks:
     1:
       member-commands: []
