@@ -36,3 +36,8 @@ schedules:
     times: ['10:00', '14:00']
     commands: []
     #  - 'mm mobs spawn DragonBoss 1 genpvp_events,0,80,0'
+  venom-boss:
+    type: COMMANDS
+    times: ['12:00', '18:00']
+    commands: []
+    #  - 'mm mobs spawn VenomBoss 1 genpvp_events,-5,84,-24'

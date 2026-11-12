@@ -149,6 +149,45 @@ public final class EventService {
         return best;
     }
 
+    /** Next start of a zone (its START schedules), {@code -1} when not scheduled. */
+    public long untilNextZone(String zoneId) {
+        long best = -1;
+        for (Schedule s : schedules) {
+            if (!s.zone().equals(zoneId) || !s.type().equals("START")) continue;
+            long ms = untilNext(s);
+            if (ms >= 0 && (best < 0 || ms < best)) best = ms;
+        }
+        return best;
+    }
+
+    /** Next run of a schedule by id (bosses), {@code -1} when unknown. */
+    public long untilNextSchedule(String id) {
+        for (Schedule s : schedules) if (s.id().equals(id)) return untilNext(s);
+        return -1;
+    }
+
+    /** The clan capturing an outpost right now, {@code null} when nobody. */
+    public UUID outpostCapturer(String id) {
+        Object[] cap = outpostCapture.get(id);
+        return cap == null ? null : (UUID) cap[0];
+    }
+
+    /** Seconds the capturer has stood on an outpost. */
+    public int outpostCaptureSeconds(String id) {
+        Object[] cap = outpostCapture.get(id);
+        return cap == null ? 0 : (int) cap[1];
+    }
+
+    /** When the owner captured an outpost (epoch ms), {@code 0} when unknown. */
+    public long outpostCapturedAt(String id) {
+        try {
+            String v = plugin.points().kv("outpost-at:" + id);
+            return v == null ? 0 : Long.parseLong(v);
+        } catch (NumberFormatException ex) {
+            return 0;
+        }
+    }
+
     /** Next start of any schedule of a zone type (for the menu / placeholders). */
     public long untilNextOf(Zones.Type type) {
         long best = -1;
@@ -402,6 +441,7 @@ public final class EventService {
                         outpostCapture.remove(z.id());
                         outpostOwner.put(z.id(), only);
                         plugin.points().kv("outpost:" + z.id(), only.toString());
+                        plugin.points().kv("outpost-at:" + z.id(), String.valueOf(System.currentTimeMillis()));
                         plugin.messages().broadcast("outpost-captured", "name", z.name(), "clan", plugin.clanName(only));
                     } else {
                         for (Player p : z.players()) {

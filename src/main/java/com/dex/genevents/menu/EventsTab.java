@@ -1,19 +1,36 @@
 package com.dex.genevents.menu;
 
+import com.dex.gencore.api.GenMenuApi;
 import com.dex.gencore.config.Cfg;
+import com.dex.gencore.feature.ItemSpec;
+import com.dex.gencore.gui.Gui;
 import com.dex.gencore.gui.Icons;
 import com.dex.gencore.menu.MenuTab;
 import com.dex.gencore.season.WeekClock;
+import com.dex.gencore.util.Heads;
+import com.dex.gencore.util.Numbers;
+import com.dex.gencore.util.Text;
 import com.dex.genevents.GenEventsPlugin;
 import com.dex.genevents.event.EventService;
 import com.dex.genevents.zone.Zones;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
-/** {@code events} (Chiến đấu group): running events, the next KOTH / Stronghold / Warzone / Treasure, outposts. */
+/**
+ * {@code events} (Pika "Games &amp; Events"): every item of {@code gui.yml games.items} at its slot - outposts
+ * (state, capture progress, owner, time held, location, reward), KoTH / Stronghold / Warzone / Treasure (status,
+ * next start, loot; left click warps, right click previews the loot), bosses (health, next spawn of their
+ * schedule, drops, location; click previews the loot bag) and plain information items.
+ */
 public final class EventsTab implements MenuTab {
 
     private final GenEventsPlugin plugin;
@@ -26,11 +43,6 @@ public final class EventsTab implements MenuTab {
         return plugin.gui();
     }
 
-    private String next(Zones.Type type) {
-        long ms = plugin.events().untilNextOf(type);
-        return ms < 0 ? gui().str("events.none", "&7Chưa có lịch") : WeekClock.duration(ms);
-    }
-
     @Override
     public String id() {
         return "events";
@@ -38,37 +50,176 @@ public final class EventsTab implements MenuTab {
 
     @Override
     public ItemStack icon(Player viewer) {
-        return Icons.of(gui(), "tabs.events", Material.NETHERITE_SWORD, "koth", next(Zones.Type.KOTH),
-                "stronghold", next(Zones.Type.STRONGHOLD));
+        return Icons.of(gui(), "tabs.events", Material.NETHERITE_SWORD, "koth", next(plugin.events().untilNextOf(Zones.Type.KOTH)),
+                "stronghold", next(plugin.events().untilNextOf(Zones.Type.STRONGHOLD)));
     }
 
     @Override
     public String title(Player viewer) {
-        return gui().str("tabs.events.title", "Sự kiện");
+        return gui().str("tabs.events.title", "Games & Events");
+    }
+
+    private String next(long ms) {
+        return ms < 0 ? gui().str("games.not-scheduled", "&7Not scheduled") : WeekClock.duration(ms);
+    }
+
+    private static String clock(long ms) {
+        long s = Math.max(0, ms / 1000);
+        return String.format("%02d:%02d:%02d", s / 3600, (s / 60) % 60, s % 60);
     }
 
     @Override
     public void render(Player viewer, int page, Pane pane) {
-        int i = 0;
+        Cfg items = gui().section("games.items");
+        if (items == null) return;
+        for (String key : items.keys()) {
+            Cfg c = items.section(key);
+            if (c == null || !c.has("slot")) continue;
+            String type = c.str("type", "info").toLowerCase(Locale.ROOT);
+            List<String> lore = switch (type) {
+                case "outpost" -> outpost(c);
+                case "koth", "stronghold", "warzone", "treasure" -> timed(c, type);
+                case "boss" -> boss(c);
+                case "schedule" -> schedule(c);
+                default -> c.list("lore");
+            };
+            ItemStack base = c.has("texture") && !c.str("texture", "").isBlank()
+                    ? Heads.head(c.str("texture", ""), ItemSpec.material(c.str("material", "PLAYER_HEAD"), Material.PLAYER_HEAD))
+                    : new ItemStack(ItemSpec.material(c.str("material", "PAPER"), Material.PAPER));
+            ItemStack icon = Icons.withLore(base, c.str("name", key), lore);
+            pane.slot(c.integer("slot", 0), icon, click -> click(viewer, c, type, click));
+        }
+    }
+
+    private void click(Player p, Cfg c, String type, ClickType click) {
+        boolean preview = type.equals("boss") || click == ClickType.RIGHT;
+        if (preview && c.section("preview") != null) {
+            new Preview(p, c).open();
+            return;
+        }
+        String warp = c.str("warp", "");
+        if (click == ClickType.LEFT && !warp.isBlank()) {
+            p.closeInventory();
+            Bukkit.dispatchCommand(p, warp);
+        }
+    }
+
+    // ------------------------------------------------------------------ lore of each type
+
+    private List<String> outpost(Cfg c) {
+        Zones.Zone z = plugin.zones().get(c.str("zone", ""));
+        if (z == null) return Text.fill(gui().list("games.missing-zone"), "zone", c.str("zone", ""));
+        EventService ev = plugin.events();
+        UUID owner = ev.outpostOwner(z.id());
+        UUID capper = ev.outpostCapturer(z.id());
+        int need = plugin.cfg().integer("capture-seconds.outpost", 60);
+        int progress = owner != null && capper == null ? 100
+                : (int) Math.min(100, ev.outpostCaptureSeconds(z.id()) * 100L / Math.max(1, need));
+        String state = owner != null ? "capped" : capper != null ? "capturing" : "neutral";
+        long at = ev.outpostCapturedAt(z.id());
+        Location l = z.center();
+        String nobody = gui().str("games.nobody", "&cNobody");
+        Object[] ph = {"state", gui().str("games.states." + state, state), "progress", progress,
+                "capper", capper != null ? plugin.clanName(capper) : owner != null ? plugin.clanName(owner) : nobody,
+                "owner", owner == null ? nobody : plugin.clanName(owner),
+                "held", owner == null || at <= 0 ? "-" : clock(System.currentTimeMillis() - at),
+                "x", l == null ? "?" : l.getBlockX(), "z", l == null ? "?" : l.getBlockZ(), "warp", c.str("warp-text", ""),
+                "reward", Text.fill(gui().str("games.rewards." + z.buff().name().toLowerCase(Locale.ROOT), "%value%"),
+                "value", Numbers.format(z.buffValue()))};
+        return Text.fill(gui().list("games.outpost-lore"), ph);
+    }
+
+    private List<String> timed(Cfg c, String type) {
+        Zones.Zone z = plugin.zones().get(c.str("zone", ""));
+        if (z == null) return Text.fill(gui().list("games.missing-zone"), "zone", c.str("zone", ""));
+        EventService.Running r = plugin.events().running().get(z.id());
+        int need = plugin.cfg().integer("capture-seconds." + type, 180);
+        Location l = z.center();
+        Object[] ph = {"status", gui().str(r == null ? "games.inactive" : "games.active", r == null ? "Not Active" : "Active"),
+                "capture", r == null ? "-" : r.progress() + "/" + need + "s",
+                "contested", r == null || r.capper() == null ? gui().str("games.nobody", "&cNobody") : plugin.clanName(r.capper()),
+                "percent", r == null ? 0 : Math.min(100, r.progress() * 100 / Math.max(1, need)),
+                "x", l == null ? "?" : l.getBlockX(), "z", l == null ? "?" : l.getBlockZ(),
+                "next", r != null ? gui().str("games.running-now", "&aRunning now") : next(plugin.events().untilNextZone(z.id())),
+                "left", r == null ? "-" : WeekClock.duration(Math.max(0, r.endsAt() - System.currentTimeMillis()))};
+        List<String> lore = new ArrayList<>(c.list("description"));
+        lore.addAll(Text.fill(gui().list("games." + type + "-lore"), ph));
+        lore.addAll(loot(c));
+        lore.addAll(Text.fill(gui().list("games." + type + "-click"), "name", Text.plain(c.str("name", ""))));
+        return lore;
+    }
+
+    private List<String> loot(Cfg c) {
+        List<String> out = new ArrayList<>();
+        if (c.list("loot").isEmpty()) return out;
+        out.addAll(gui().list("games.loot-top"));
+        for (String line : c.list("loot")) out.add(Text.fill(gui().str("games.loot-line", "&#FFD24C• &f%line%"), "line", line));
+        out.add("");
+        return out;
+    }
+
+    private List<String> boss(Cfg c) {
+        String hp = c.str("health-placeholder", "");
+        String health = "0";
+        if (!hp.isBlank() && Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
+            try {
+                health = me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(null, hp);
+            } catch (Throwable ignored) {
+                // PlaceholderAPI gone
+            }
+        }
+        Object[] ph = {"health", health, "max", Numbers.grouped(c.longValue("max-health", 2000)),
+                "next", next(plugin.events().untilNextSchedule(c.str("schedule", ""))),
+                "location", c.str("location", "-")};
+        List<String> lore = new ArrayList<>(Text.fill(gui().list("games.boss-top"), ph));
+        for (String d : c.list("drops")) lore.add(Text.fill(gui().str("games.drop-line", "&#FFD24C• %line%"), "line", d));
+        lore.addAll(Text.fill(gui().list("games.boss-bottom"), ph));
+        return lore;
+    }
+
+    private List<String> schedule(Cfg c) {
+        List<String> lore = new ArrayList<>(c.list("lore"));
         for (Zones.Type t : new Zones.Type[]{Zones.Type.KOTH, Zones.Type.STRONGHOLD, Zones.Type.WARZONE, Zones.Type.TREASURE}) {
-            String key = t.name().toLowerCase();
-            pane.content(i++, Icons.of(gui(), "events." + key, Material.CLOCK, "next", next(t)), null);
+            lore.add(Text.fill(gui().str("games.schedule-line", "&#FFD24C• &f%type%: &e%next%"),
+                    "type", gui().str("games.types." + t.name().toLowerCase(Locale.ROOT), t.name()),
+                    "next", next(plugin.events().untilNextOf(t))));
         }
-        int slot = 7;
-        for (EventService.Running r : plugin.events().running().values()) {
-            if (slot >= 14) break;
-            pane.content(slot++, Icons.of(gui(), "events.running", Material.BLAZE_POWDER, "name", r.zone().name(),
-                    "clan", r.capper() == null ? "-" : plugin.clanName(r.capper()), "progress", r.progress(),
-                    "left", WeekClock.duration(Math.max(0, r.endsAt() - System.currentTimeMillis()))), null);
+        return lore;
+    }
+
+    // ------------------------------------------------------------------ loot preview
+
+    /** {@code preview} of an item: the possible loot, read only; the arrow goes back to the menu. */
+    private final class Preview extends Gui {
+        private final Cfg item;
+
+        Preview(Player viewer, Cfg item) {
+            super(viewer);
+            this.item = item;
         }
-        slot = 14;
-        for (Zones.Zone z : plugin.zones().of(Zones.Type.OUTPOST)) {
-            if (slot >= 28) break;
-            UUID owner = plugin.events().outpostOwner(z.id());
-            pane.content(slot++, Icons.of(gui(), "events.outpost", Material.BEACON, "name", z.name(),
-                    "clan", owner == null ? gui().str("events.no-owner", "&7Chưa ai chiếm") : plugin.clanName(owner),
-                    "buff", gui().str("buffs." + z.buff().name().toLowerCase(), z.buff().name()),
-                    "value", com.dex.gencore.util.Numbers.format(z.buffValue())), null);
+
+        @Override
+        protected int rows() {
+            return 6;
+        }
+
+        @Override
+        protected String title() {
+            return Text.fill(gui().str("games.preview-title", "%name% Rewards"), "name", Text.plain(item.str("name", "")));
+        }
+
+        @Override
+        protected void draw() {
+            Cfg p = item.section("preview");
+            int i = 0;
+            if (p != null) {
+                for (String id : p.keys()) {
+                    if (i >= 45) break;
+                    ItemStack it = ItemSpec.make(p.section(id));
+                    if (it != null) set(i++, it, null);
+                }
+            }
+            set(49, Icons.of(gui(), "games.preview-back", Material.ARROW), click -> GenMenuApi.openTab(viewer, "events"));
         }
     }
 }

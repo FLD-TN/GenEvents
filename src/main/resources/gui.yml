@@ -35,7 +35,7 @@ tabs:
       - '&eClick to open games & events'
   duels:
     title: 'Duels'
-    material: IRON_SWORD
+    material: GOLDEN_SWORD
     name: '&#55FFFFDuels'
     # %arenas%
     lore:
@@ -78,64 +78,244 @@ tabs:
       - ''
       - '&eClick to view payouts'
 
-events:
-  none: '&7Not scheduled'
-  no-owner: '&7Nobody'
-  # %next%
-  koth:
-    material: GOLDEN_HELMET
-    name: '&#FFD24CKoTH'
-    lore:
-      - '&fCapture this KoTH during active times'
-      - '&fto earn rewards and team points.'
-      - ''
-      - '&#FF6EC7KoTH Info:'
-      - '&#FFD24C• &fNext: &e%next%'
-  stronghold:
-    material: NETHERITE_CHESTPLATE
-    name: '&#FF5555Stronghold'
-    lore:
-      - '&fTake and hold the Stronghold.'
-      - ''
-      - '&#FF6EC7Stronghold Info:'
-      - '&#FFD24C• &fNext: &e%next%'
-  warzone:
-    material: IRON_SWORD
-    name: '&#B57BFFWarzone'
-    lore:
-      - '&fThe team with the most kills in the'
-      - '&fzone wins.'
-      - ''
-      - '&#FF6EC7Warzone Info:'
-      - '&#FFD24C• &fNext: &e%next%'
-  treasure:
-    material: BLAZE_ROD
-    name: '&#FFB86BTreasure Room'
-    lore:
-      - '&fStand alone in the room to collect'
-      - '&frewards.'
-      - ''
-      - '&#FF6EC7Treasure Info:'
-      - '&#FFD24C• &fNext: &e%next%'
-  # %name% %clan% %progress% %left%
-  running:
-    material: BLAZE_POWDER
-    name: '&a%name% &7(Active)'
-    lore:
-      - '&#FF6EC7Status:'
-      - '&#FFD24C• &fContested By: %clan%'
-      - '&#FFD24C• &fCapture Time: &e%progress%s'
-      - '&#FFD24C• &fEnds In: &e%left%'
-  # %name% %clan% %buff% %value%
-  outpost:
-    material: BEACON
-    name: '%name%'
-    lore:
-      - '&7Outpost'
-      - ''
-      - '&#FF6EC7Outpost Info:'
-      - '&#FFD24C• &fLast Captured By: %clan%'
-      - '&#FFD24C• &fReward: &e%buff% &7(%value%)'
+
+# Combat > Games & Events. Mỗi item: slot (0-53), type, name, material (hoặc texture = base64 đầu người chơi).
+# type: outpost / koth / stronghold / warzone / treasure (zone = id vùng của /ge zone), boss (schedule = id lịch
+# trong schedules.yml), schedule (lịch các sự kiện), info (chỉ lore). warp = lệnh chạy khi chuột trái.
+# preview = các món hiện khi chuột phải (boss: bấm là xem), mỗi món: material, amount, name, lore.
+# Vùng / lịch chưa tạo thì item ghi "Missing zone". Icon và tên chỉ là gần giống ảnh Pika, sửa tự do.
+games:
+  not-scheduled: '&7Not scheduled'
+  running-now: '&aRunning now'
+  nobody: '&cNobody'
+  active: '&aActive'
+  inactive: '&cNot Active'
+  missing-zone:
+    - '&cMissing zone: %zone%'
+    - '&7Create it with /ge zone create'
+  states:
+    capped: '&aCAPPED'
+    capturing: '&eCAPTURING'
+    neutral: '&7NEUTRAL'
+  # %value% = buff-value của vùng
+  rewards:
+    damage_dealt: '&a+%value%% &fIncreased damage to enemies'
+    damage_taken: '&c-%value%% &fDamage taken from enemies'
+    gen_money: '&a%value%x &fGenerator money output'
+    gapple: '&a+1 &dEnchanted Golden Apple &fevery &e%value% minutes'
+    none: '&7None'
+  types:
+    koth: 'KoTH'
+    stronghold: 'Stronghold'
+    warzone: 'Warzone'
+    treasure: 'Treasure Room'
+  # %state% %progress% %capper% %owner% %held% %x% %z% %warp% %reward%
+  outpost-lore:
+    - ''
+    - '&#FFAA00Status:'
+    - ' &fState: %state%'
+    - ' &fCapture Progress: &a%progress%%'
+    - ''
+    - ' &fCurrently Being Capped By: &b%capper%'
+    - ' &fLast Captured By: &a%owner%'
+    - ' &fTime Held: &e%held%'
+    - ''
+    - '&#55FFFFLocation:'
+    - ' &eX: %x% &7| &eZ: %z% &f%warp%'
+    - ''
+    - '&#FFAA00Rewards:'
+    - ' %reward%'
+  # %status% %capture% %contested% %percent% %x% %z% %next% %left%
+  koth-lore:
+    - ''
+    - '&#7CFC00KoTH Info'
+    - '&7• &fStatus: %status%'
+    - '&7• &fCapture Time: &e%capture%'
+    - '&7• &fContested By: %contested% &7(%percent%%)'
+    - ''
+    - '&#7CFC00Coordinates'
+    - '&7• &fLocation: &eX: %x%, Z: %z%'
+    - '&7• &fStarts in: &e%next%'
+    - ''
+  koth-click:
+    - '&#FFD24C» &eLeft Click to warp to KoTH'
+    - '&#FFD24C» &eRight Click to preview rewards'
+  stronghold-lore:
+    - ''
+    - '&#B57BFFEvent Status'
+    - '&7• &fActive: %status%'
+    - '&7• &fNext Event: &e%next%'
+    - ''
+  stronghold-click:
+    - '&#FFD24C» &eLeft Click to warp to Stronghold'
+    - '&#FFD24C» &eRight Click to preview rewards'
+  warzone-lore:
+    - ''
+    - '&#FF5555Event Status'
+    - '&7• &fActive: %status%'
+    - '&7• &fNext Event: &e%next%'
+    - ''
+  warzone-click:
+    - '&#FFD24C» &eLeft Click to warp to Warzone'
+    - '&#FFD24C» &eRight Click to preview rewards'
+  treasure-lore:
+    - ''
+    - '&#FFAA00Event Status'
+    - '&7• &fActive: %status%'
+    - '&7• &fNext Event: &e%next%'
+    - '&7• &fEnds In: &e%left%'
+    - ''
+  treasure-click:
+    - '&#FFD24C» &eLeft Click to warp to the Treasure Room'
+    - '&#FFD24C» &eRight Click to preview rewards'
+  loot-top:
+    - '&#7CFC00Possible Loot'
+  loot-line: '&7• &f%line%'
+  # %health% %max% %next% %location%
+  boss-top:
+    - ''
+    - '&#FFB0FFBoss Information:'
+    - ' &fHealth: &c❤ %health%/%max%'
+    - ' &fNext Spawn: &e%next%'
+    - ' &fBoss Drops:'
+  drop-line: ' &7• %line%'
+  boss-bottom:
+    - ''
+    - ' &fBoss Location:'
+    - ' &7• &e%location%'
+    - ''
+    - '&#FFD24C» &eClick to view boss loot bag rewards'
+  schedule-line: '&#FFD24C• &f%type%: &e%next%'
+  preview-title: '%name% Rewards'
+  preview-back:
+    material: ARROW
+    name: '&aBack'
+    lore: []
+  items:
+    watcher-outpost:
+      slot: 12
+      type: outpost
+      zone: watcher
+      material: ENDER_EYE
+      name: '&#55FFFFWatcher Outpost'
+      warp: 'warp outpost'
+      warp-text: '/warp outpost'
+    abyss-outpost:
+      slot: 13
+      type: outpost
+      zone: abyss
+      material: CRYING_OBSIDIAN
+      name: '&#C77DFFAbyss Outpost'
+      warp: 'warp outpost'
+      warp-text: '/warp outpost'
+    dragon-outpost:
+      slot: 15
+      type: outpost
+      zone: dragon
+      material: GILDED_BLACKSTONE
+      name: '&#7FB2D9Dragon Outpost'
+      warp: 'warp outpost'
+      warp-text: '/warp outpost'
+    crystal-outpost:
+      slot: 16
+      type: outpost
+      zone: crystal
+      material: PINK_GLAZED_TERRACOTTA
+      name: '&#7FB2D9Crystal Outpost'
+      warp: 'warp outpost'
+      warp-text: '/warp outpost'
+    gate-koth:
+      slot: 30
+      type: koth
+      zone: koth
+      material: CARVED_PUMPKIN
+      name: '&#7CFC00Gate KoTH'
+      warp: 'warp koth'
+      description:
+        - ''
+        - '&fCapture this KoTH while it is active'
+        - '&fto win a &eKoTH Loot Box &fin the Warzone.'
+        - '&fStay alive and grab the loot first!'
+      loot: ['Crate Keys', 'Random Totem', 'Equipment']
+      preview:
+        keys: { material: TRIPWIRE_HOOK, name: '&eCrate Keys' }
+        totem: { material: TOTEM_OF_UNDYING, name: '&6Random Totem' }
+        gear: { material: DIAMOND_CHESTPLATE, name: '&bEquipment' }
+    stronghold:
+      slot: 31
+      type: stronghold
+      zone: stronghold
+      material: WITHER_SKELETON_SKULL
+      name: '&#B57BFFStronghold Overview'
+      warp: 'warp stronghold'
+      description:
+        - ''
+        - '&fFight for control of the &#B57BFFStronghold&f.'
+        - '&fWin it to secure &bStronghold Loot Boxes'
+        - '&ffull of high-tier rewards.'
+      loot: ['Crate Keys', 'Random Totem', 'Equipment']
+      preview:
+        keys: { material: TRIPWIRE_HOOK, name: '&eCrate Keys' }
+        totem: { material: TOTEM_OF_UNDYING, name: '&6Random Totem' }
+        gear: { material: NETHERITE_CHESTPLATE, name: '&bEquipment' }
+    dragon-boss:
+      slot: 33
+      type: boss
+      schedule: dragon-boss
+      material: DRAGON_HEAD
+      name: '&#FFB0FFDragon Boss'
+      # Máu boss lấy bằng PlaceholderAPI (MythicMobs...), trống = 0
+      health-placeholder: ''
+      max-health: 2000
+      location: '49, 82, -72 (/warp outpost)'
+      drops:
+        - '&bTotem Of Undying &f25%'
+        - '&d25 Souls &f100%'
+        - '&cBoss Loot Bag &f100%'
+        - '&bOffline Generator Upgrade &fTop 1'
+      preview:
+        totem: { material: TOTEM_OF_UNDYING, name: '&bTotem Of Undying', lore: ['&725%'] }
+        souls: { material: NETHER_STAR, name: '&d25 Souls', lore: ['&7100%'] }
+        bag: { material: BUNDLE, name: '&cBoss Loot Bag', lore: ['&7100%'] }
+    venom-boss:
+      slot: 34
+      type: boss
+      schedule: venom-boss
+      material: WITHER_SKELETON_SKULL
+      name: '&#9E9E9EVenom Boss'
+      health-placeholder: ''
+      max-health: 2000
+      location: '-5, 84, -24 (/warp outpost)'
+      drops:
+        - '&bElytra &f25%'
+        - '&d25 Souls &f100%'
+        - '&cBoss Loot Bag &f100%'
+        - '&bOffline Generator Upgrade &fTop 1'
+      preview:
+        elytra: { material: ELYTRA, name: '&bElytra', lore: ['&725%'] }
+        souls: { material: NETHER_STAR, name: '&d25 Souls', lore: ['&7100%'] }
+        bag: { material: BUNDLE, name: '&cBoss Loot Bag', lore: ['&7100%'] }
+    # Ô 49 và 51: chưa có tooltip Pika, tạm dùng Treasure Room và lịch sự kiện
+    treasure:
+      slot: 49
+      type: treasure
+      zone: treasure
+      material: GOLD_BLOCK
+      name: '&#FFAA00Treasure Room'
+      warp: 'warp treasure'
+      description:
+        - ''
+        - '&fStand alone in the room to collect'
+        - '&frewards while it is open.'
+      loot: ['Blaze Rods']
+    schedule:
+      slot: 51
+      type: schedule
+      material: OAK_SIGN
+      name: '&#FFD24CEvent Schedule'
+      lore:
+        - '&fNext events:'
+        - ''
 
 duels:
   no-wager: 'no wager'
