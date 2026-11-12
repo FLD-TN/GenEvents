@@ -27,10 +27,10 @@ tabs:
       - '&#FF5555Next Stronghold: &f%stronghold%'
       - ''
       - '&#FF6EC7Features:'
-      - '&#FFD24C• &fKoTH Events'
-      - '&#FFD24C• &fOutposts'
-      - '&#FFD24C• &fStronghold Events'
-      - '&#FFD24C• &fWarzone & Treasure'
+      - '&#FFD24C● &fKoTH Events'
+      - '&#FFD24C● &fOutposts'
+      - '&#FFD24C● &fStronghold Events'
+      - '&#FFD24C● &fWarzone & Treasure'
       - ''
       - '&eClick to open games & events'
   duels:
@@ -45,9 +45,9 @@ tabs:
       - '&#55FFFFFree Arenas: &f%arenas%'
       - ''
       - '&#FF6EC7Features:'
-      - '&#FFD24C• &fChallenge any player'
-      - '&#FFD24C• &fMultiple arenas'
-      - '&#FFD24C• &fWager duels &7(/duel <player> <amount>)'
+      - '&#FFD24C● &fChallenge any player'
+      - '&#FFD24C● &fMultiple arenas'
+      - '&#FFD24C● &fWager duels &7(/duel <player> <amount>)'
       - ''
       - '&eClick to open duels'
   team-top:
@@ -59,8 +59,8 @@ tabs:
       - '&fbased on events, kills, and control.'
       - ''
       - '&#FF6EC7Features:'
-      - '&#FFD24C• &fView team rankings'
-      - '&#FFD24C• &fWeekly point system'
+      - '&#FFD24C● &fView team rankings'
+      - '&#FFD24C● &fWeekly point system'
       - ''
       - '&eClick to view team top'
   team-payouts:
@@ -72,9 +72,9 @@ tabs:
       - '&fperiod win prizes.'
       - ''
       - '&#FF6EC7Features:'
-      - '&#FFD24C• &fPayout dates & countdown'
-      - '&#FFD24C• &fPrizes & past winners'
-      - '&#FFD24C• &fFinal season payout'
+      - '&#FFD24C● &fPayout dates & countdown'
+      - '&#FFD24C● &fPrizes & past winners'
+      - '&#FFD24C● &fFinal season payout'
       - ''
       - '&eClick to view payouts'
 
@@ -129,13 +129,13 @@ games:
   koth-lore:
     - ''
     - '&#7CFC00KoTH Info'
-    - '&7• &fStatus: %status%'
-    - '&7• &fCapture Time: &e%capture%'
-    - '&7• &fContested By: %contested% &7(%percent%%)'
+    - '&7● &fStatus: %status%'
+    - '&7● &fCapture Time: &e%capture%'
+    - '&7● &fContested By: %contested% &7(%percent%%)'
     - ''
     - '&#7CFC00Coordinates'
-    - '&7• &fLocation: &eX: %x%, Z: %z%'
-    - '&7• &fStarts in: &e%next%'
+    - '&7● &fLocation: &eX: %x%, Z: %z%'
+    - '&7● &fStarts in: &e%next%'
     - ''
   koth-click:
     - '&#FFD24C» &eLeft Click to warp to KoTH'
@@ -143,8 +143,8 @@ games:
   stronghold-lore:
     - ''
     - '&#B57BFFEvent Status'
-    - '&7• &fActive: %status%'
-    - '&7• &fNext Event: &e%next%'
+    - '&7● &fActive: %status%'
+    - '&7● &fNext Event: &e%next%'
     - ''
   stronghold-click:
     - '&#FFD24C» &eLeft Click to warp to Stronghold'
@@ -152,8 +152,8 @@ games:
   warzone-lore:
     - ''
     - '&#FF5555Event Status'
-    - '&7• &fActive: %status%'
-    - '&7• &fNext Event: &e%next%'
+    - '&7● &fActive: %status%'
+    - '&7● &fNext Event: &e%next%'
     - ''
   warzone-click:
     - '&#FFD24C» &eLeft Click to warp to Warzone'
@@ -161,7 +161,7 @@ games:
   treasure-lore:
     - ''
     - '&#55FFFFOpens In'
-    - '&#55FFFF• &f%next%'
+    - '&#55FFFF● &f%next%'
     - ''
     - '&#7CFC00Drops'
   treasure-click: []
@@ -174,16 +174,16 @@ games:
   chatgames-lore:
     - ''
     - '&#55FFFFNext Game'
-    - '&#55FFFF• &fType: %type%'
-    - '&#55FFFF• &fStarts In: &e%next%'
+    - '&#55FFFF● &fType: %type%'
+    - '&#55FFFF● &fStarts In: &e%next%'
     - ''
     - '&#7CFC00Rewards'
-    - '&#7CFC00• &a%reward%'
+    - '&#7CFC00● &a%reward%'
     - ''
     - '&7Type fast, think faster!'
   loot-top:
     - '&#7CFC00Possible Loot'
-  loot-line: '&7• &f%line%'
+  loot-line: '&7● &f%line%'
   # %health% %max% %next% %location%
   boss-top:
     - ''
@@ -191,14 +191,14 @@ games:
     - ' &fHealth: &c❤ %health%/%max%'
     - ' &fNext Spawn: &e%next%'
     - ' &fBoss Drops:'
-  drop-line: ' &7• %line%'
+  drop-line: ' &7● %line%'
   boss-bottom:
     - ''
     - ' &fBoss Location:'
-    - ' &7• &e%location%'
+    - ' &7● &e%location%'
     - ''
     - '&#FFD24C» &eClick to view boss loot bag rewards'
-  schedule-line: '&#FFD24C• &f%type%: &e%next%'
+  schedule-line: '&#FFD24C● &f%type%: &e%next%'
   preview-title: '%name% Rewards'
   preview-back:
     material: ARROW
@@ -323,7 +323,7 @@ games:
         - '&ftreasure zones, you get a special'
         - '&fBlaze Rod drop!'
       drops:
-        - '&#7CFC00• &fBlaze Rod &a$10.000.000'
+        - '&#7CFC00● &fBlaze Rod &a$10.000.000'
     chat-games:
       slot: 51
       type: chatgames
