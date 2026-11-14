@@ -113,6 +113,7 @@ public final class GenEventsPlugin extends JavaPlugin {
         if (events != null) events.stopAll();
         if (papi != null) {
             try {
+                ((PapiHook) papi).stopCache();
                 ((PapiHook) papi).unregister();
             } catch (Throwable ignored) {
                 // PlaceholderAPI already gone

@@ -51,6 +51,11 @@ public final class EventListener implements Listener {
         if (plugin.cfg().bool("outposts.reset-weekly", false)) plugin.events().resetOutposts();
     }
 
+    @EventHandler
+    public void onQuit(org.bukkit.event.player.PlayerQuitEvent event) {
+        plugin.events().quit(event.getPlayer().getUniqueId());
+    }
+
     @EventHandler(priority = EventPriority.MONITOR)
     public void onDisband(ClanDisbandEvent event) {
         plugin.events().forget(event.clan().uuid());

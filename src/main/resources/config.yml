@@ -56,6 +56,9 @@ outposts:
 
 # Payout: chốt điểm mỗi weeks-per-payout tuần. Đợt cuối (tuần season-weeks) cộng điểm cả mùa khi final-cumulative.
 payout:
+  # Thành viên vào clan chưa đủ bấy nhiêu giờ lúc trả thưởng thì không nhận phần thưởng thành viên (chống nhảy clan
+  # ăn payout). 0 = tắt. Mọi lần trả ghi vào plugins/GenEvents/payouts.log; trả lại 1 đợt: /ge payout <đợt> force
+  min-member-hours: 24
   season-weeks: 6
   weeks-per-payout: 2
   final-cumulative: true

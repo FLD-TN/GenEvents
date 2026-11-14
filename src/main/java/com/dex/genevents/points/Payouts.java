@@ -79,9 +79,18 @@ public final class Payouts {
 
     /** Pays a period now (also {@code /ge payout <period>}); false when already paid. */
     public boolean pay(int period) {
+        return pay(period, false);
+    }
+
+    /**
+     * {@code force}: pays again a period already paid ({@code /ge payout <period> force}, staff fixing a payout that
+     * went wrong). Every payout is written to {@code payouts.log}.
+     */
+    public boolean pay(int period, boolean force) {
         String key = "paid:" + period;
-        if ("1".equals(plugin.points().kv(key))) return false;
+        if (!force && "1".equals(plugin.points().kv(key))) return false;
         plugin.points().kv(key, "1");
+        log("period " + period + (force ? " (forced again)" : ""));
         boolean last = period >= lastPeriod();
         boolean cumulative = last && cfg().bool("payout.final-cumulative", true);
         int top = Math.max(1, cfg().integer("payout.top", 3));
@@ -115,9 +124,19 @@ public final class Payouts {
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), Text.fill(c, "clan", Text.plain(clanName),
                         "rank", rank, "points", e.points(), "period", period));
             }
+            long minMs = (long) (cfg().num("payout.min-member-hours", 24) * 3_600_000L);
+            long paidAt = System.currentTimeMillis();
             for (UUID m : plugin.members(e.clan())) {
                 OfflinePlayer op = Bukkit.getOfflinePlayer(m);
                 if (op.getName() == null) continue;
+                // joined just before the payout (clan hopping): no member reward this time
+                long joined = com.dex.gencore.api.GenMenuApi.clanJoinedAt(m);
+                if (minMs > 0 && joined > 0 && paidAt - joined < minMs) {
+                    log("  #" + rank + " " + Text.plain(clanName) + ": " + op.getName() + " skipped (member for less than "
+                            + cfg().num("payout.min-member-hours", 24) + "h)");
+                    continue;
+                }
+                log("  #" + rank + " " + Text.plain(clanName) + " (" + e.points() + " points): " + op.getName());
                 for (String c : cfg().list(base + rank + ".member-commands")) {
                     Bukkit.dispatchCommand(Bukkit.getConsoleSender(), Text.fill(c, "player", op.getName(),
                             "clan", Text.plain(clanName), "rank", rank, "points", e.points(), "period", period));
@@ -127,5 +146,18 @@ public final class Payouts {
         plugin.getLogger().info("Payout of period " + period + (cumulative ? " (season total)" : "") + ": "
                 + ranking.size() + " clan(s)");
         return true;
+    }
+
+    /** plugins/GenEvents/payouts.log: who got what and when (complaints, repaying a payout that went wrong). */
+    private void log(String line) {
+        java.io.File f = new java.io.File(plugin.getDataFolder(), "payouts.log");
+        String stamp = java.time.LocalDateTime.now().withNano(0).toString().replace('T', ' ');
+        try {
+            java.nio.file.Files.writeString(f.toPath(), stamp + " " + line + System.lineSeparator(),
+                    java.nio.charset.StandardCharsets.UTF_8, java.nio.file.StandardOpenOption.CREATE,
+                    java.nio.file.StandardOpenOption.APPEND);
+        } catch (java.io.IOException ex) {
+            plugin.getLogger().warning("Could not write payouts.log: " + ex.getMessage());
+        }
     }
 }

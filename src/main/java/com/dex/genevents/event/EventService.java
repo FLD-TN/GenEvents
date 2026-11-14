@@ -329,6 +329,8 @@ public final class EventService {
         int need = cfg().integer("capture-seconds." + r.zone.type().name().toLowerCase(Locale.ROOT), 180);
         if (clans.size() == 1) {
             UUID only = clans.iterator().next();
+            // a player without a clan blocks the zone but never captures it (like outposts)
+            if (!plugin.isClan(only)) return;
             if (!only.equals(r.capper)) {
                 r.capper = only;
                 r.progress = 0;
@@ -522,6 +524,12 @@ public final class EventService {
     public void resetOutposts() {
         for (String id : outpostOwner.keySet()) plugin.points().kv("outpost:" + id, "");
         outpostOwner.clear();
+    }
+
+    /** A player left: their gapple timers go. */
+    public void quit(UUID player) {
+        String suffix = ":" + player;
+        lastGapple.keySet().removeIf(k -> k.endsWith(suffix));
     }
 
     public void stopAll() {

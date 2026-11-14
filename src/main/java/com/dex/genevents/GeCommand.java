@@ -74,8 +74,9 @@ public final class GeCommand implements TabExecutor {
             case "points" -> points(s, a);
             case "payout" -> {
                 int period = a.length > 1 ? parse(a[1], 0) : plugin.payouts().period(GenMenuApi.week());
-                say(s, plugin.payouts().pay(period) ? "&#7CFC9A✔ Đã trả thưởng đợt " + period
-                        : "&#FF6B6B✘ Đợt " + period + " đã trả rồi");
+                boolean force = a.length > 2 && a[2].equalsIgnoreCase("force");
+                say(s, plugin.payouts().pay(period, force) ? "&#7CFC9A✔ Đã trả thưởng đợt " + period
+                        : "&#FF6B6B✘ Đợt " + period + " đã trả rồi (trả lại: /ge payout " + period + " force)");
             }
             case "reload" -> {
                 plugin.reload();
