@@ -25,7 +25,10 @@ import java.util.UUID;
  */
 public final class TeamTopTab implements MenuTab {
 
-    private static final int[] SLOTS = {12, 13, 14, 15, 16, 21, 22, 23, 24, 25, 30, 31, 32, 33, 34};
+    /** team-menu.top.layout (content 5 x 7): O teams, < > pages. */
+    private com.dex.gencore.gui.Layout layout() {
+        return com.dex.gencore.gui.Layout.tab(gui(), "team-menu.top");
+    }
 
     private final GenEventsPlugin plugin;
 
@@ -65,7 +68,8 @@ public final class TeamTopTab implements MenuTab {
 
     @Override
     public int pages(Player viewer) {
-        return Math.max(1, (ranking().size() + SLOTS.length - 1) / SLOTS.length);
+        int per = Math.max(1, layout().count('O'));
+        return Math.max(1, (ranking().size() + per - 1) / per);
     }
 
     @Override
@@ -76,7 +80,9 @@ public final class TeamTopTab implements MenuTab {
     @Override
     public void render(Player viewer, int page, Pane pane) {
         List<Points.Entry> all = ranking();
-        int pages = Math.max(1, (all.size() + SLOTS.length - 1) / SLOTS.length);
+        var lay = layout();
+        int[] SLOTS = lay.virtualAll('O');
+        int pages = Math.max(1, (all.size() + Math.max(1, SLOTS.length) - 1) / Math.max(1, SLOTS.length));
         for (int i = 0; i < SLOTS.length; i++) {
             int index = page * SLOTS.length + i;
             if (index >= all.size()) break;
@@ -99,12 +105,12 @@ public final class TeamTopTab implements MenuTab {
                 if (click == ClickType.LEFT) viewer.performCommand("clan info " + key);
             });
         }
-        if (all.isEmpty()) pane.slot(23, Icons.of(gui(), "team-menu.top.empty", Material.BARRIER), null);
+        if (all.isEmpty()) pane.slot(com.dex.gencore.gui.Layout.virtual(lay.middle('O')), Icons.of(gui(), "team-menu.top.empty", Material.BARRIER), null);
         if (page + 1 < pages) {
-            pane.slot(26, Icons.of(gui(), "team-menu.top.next", Material.ARROW), click -> pane.page(page + 1));
+            pane.slot(com.dex.gencore.gui.Layout.virtual(lay.slot('>')), Icons.of(gui(), "team-menu.top.next", Material.ARROW), click -> pane.page(page + 1));
         }
         if (page > 0) {
-            pane.slot(20, Icons.of(gui(), "team-menu.top.previous", Material.ARROW), click -> pane.page(page - 1));
+            pane.slot(com.dex.gencore.gui.Layout.virtual(lay.slot('<')), Icons.of(gui(), "team-menu.top.previous", Material.ARROW), click -> pane.page(page - 1));
         }
         pane.slot(50, TeamItems.yourTeam(plugin, viewer, all, period()), click -> pane.openTab("team-members"));
         pane.slot(52, TeamItems.points(plugin, "team-menu.weekly-points"), null);

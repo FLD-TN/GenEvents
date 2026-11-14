@@ -212,7 +212,7 @@ public final class EventsTab implements MenuTab {
 
         @Override
         protected int rows() {
-            return 6;
+            return com.dex.gencore.gui.Layout.menu(gui(), "games.preview").rows(6);
         }
 
         @Override
@@ -223,15 +223,17 @@ public final class EventsTab implements MenuTab {
         @Override
         protected void draw() {
             Cfg p = item.section("preview");
+            var l = com.dex.gencore.gui.Layout.menu(gui(), "games.preview");
+            int[] cells = l.all('O');
             int i = 0;
             if (p != null) {
                 for (String id : p.keys()) {
-                    if (i >= 45) break;
+                    if (i >= cells.length) break;
                     ItemStack it = ItemSpec.make(p.section(id));
-                    if (it != null) set(i++, it, null);
+                    if (it != null) set(cells[i++], it, null);
                 }
             }
-            set(49, Icons.of(gui(), "games.preview-back", Material.ARROW), click -> GenMenuApi.openTab(viewer, "events"));
+            set(l.slot('B'), Icons.of(gui(), "games.preview-back", Material.ARROW), click -> GenMenuApi.openTab(viewer, "events"));
         }
     }
 }

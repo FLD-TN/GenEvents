@@ -68,6 +68,15 @@ tabs:
 # preview = các món hiện khi chuột phải (boss: bấm là xem), mỗi món: material, amount, name, lore.
 # Vùng / lịch chưa tạo thì item ghi "Missing zone". Icon và tên chỉ là gần giống ảnh Pika, sửa tự do.
 games:
+  preview:
+    # Xem phần thưởng sự kiện: O = món, B quay lại
+    layout:
+      - 'OOOOOOOOO'
+      - 'OOOOOOOOO'
+      - 'OOOOOOOOO'
+      - 'OOOOOOOOO'
+      - 'OOOOOOOOO'
+      - '....B....'
   not-scheduled: '&7Not scheduled'
   running-now: '&aRunning now'
   nobody: '&cNobody'
@@ -355,6 +364,13 @@ team-menu:
 
   # Team Top: ô 12-16, 21-25, 30-34 (15 team / trang), mũi tên ô 26 sang trang, ô 20 quay lại
   top:
+    # Tab Team Top: O = team, < > trang
+    layout:
+      - '.......'
+      - '.OOOOO.'
+      - '<OOOOO>'
+      - '.OOOOO.'
+      - '.......'
     max-teams: 30
     wrap: 30
     name: '&#55D8FF%clan%'
