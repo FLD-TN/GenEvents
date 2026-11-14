@@ -148,9 +148,9 @@ public final class Payouts {
         return true;
     }
 
-    /** plugins/GenEvents/payouts.log: who got what and when (complaints, repaying a payout that went wrong). */
+    /** plugins/GenEvents/data/payouts.log: who got what and when (complaints, repaying a payout that went wrong). */
     private void log(String line) {
-        java.io.File f = new java.io.File(plugin.getDataFolder(), "payouts.log");
+        java.io.File f = plugin.dataFile("payouts.log");
         String stamp = java.time.LocalDateTime.now().withNano(0).toString().replace('T', ' ');
         try {
             java.nio.file.Files.writeString(f.toPath(), stamp + " " + line + System.lineSeparator(),
