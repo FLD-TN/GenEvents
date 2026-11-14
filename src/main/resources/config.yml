@@ -107,17 +107,6 @@ map-gens: {}
 #    amount: 4
 #    max-items: 64
 
-# Duels (/duel <người> [tiền cược]). Arena tạo bằng /duel admin create <id>, /duel admin setspawn <id> 1|2.
-# Đánh bằng đồ của mình, không ai mất đồ. Cược trừ của cả 2 khi bắt đầu, người thắng nhận hết. Hết giờ = hoà (hoàn tiền).
-duels:
-  request-seconds: 60
-  max-minutes: 5
-  min-wager: 0
-  broadcast-from: 1000000
-  return-seconds: 3
-  # Lệnh được dùng khi đang đấu (không có dấu /)
-  allowed-commands: [msg, r, tell]
-
 
 # Chat Games (Games & Events, ô 51): mỗi interval-minutes phút có 1 trò trong chat, ai trả lời đúng trước nhận thưởng.
 # types: guess-number (đoán số 1..guess-max), unscramble (xếp lại chữ), math (tính), type (gõ lại chữ)

@@ -27,7 +27,6 @@ import java.util.logging.Level;
 /** GenPvP events: KOTH, Stronghold, Outposts, Warzone, Treasure, map generators, Weekly Top points and payouts. */
 public final class GenEventsPlugin extends JavaPlugin {
 
-    private com.dex.genevents.duel.Duels duels;
     private com.dex.genevents.event.ChatGames chatGames;
     private volatile Cfg cfg;
     private volatile Cfg gui;
@@ -67,13 +66,6 @@ public final class GenEventsPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new EventListener(this), this);
         chatGames = new com.dex.genevents.event.ChatGames(this);
         getServer().getPluginManager().registerEvents(chatGames, this);
-        duels = new com.dex.genevents.duel.Duels(this);
-        getServer().getPluginManager().registerEvents(duels, this);
-        PluginCommand dc = getCommand("duel");
-        if (dc != null) {
-            dc.setExecutor(duels);
-            dc.setTabCompleter(duels);
-        }
         PluginCommand c = getCommand("genevents");
         if (c != null) {
             GeCommand cmd = new GeCommand(this);
@@ -83,12 +75,10 @@ public final class GenEventsPlugin extends JavaPlugin {
         getServer().getScheduler().runTaskTimer(this, () -> {
             events.tick();
             mapGens.tick();
-            duels.tick();
             chatGames.tick();
         }, 20L, 20L);
 
         GenMenuApi.registerTab(cfg.str("menu.group", "combat"), new EventsTab(this));
-        GenMenuApi.registerTab(cfg.str("menu.group", "combat"), duels.tab());
         GenMenuApi.registerTab(cfg.str("menu.team-group", "team"), new TeamTopTab(this));
         GenMenuApi.registerTab(cfg.str("menu.team-group", "team"), new PayoutsTab(this));
         // Team Overview of GenClans: points + place of the Weekly Top
@@ -115,12 +105,11 @@ public final class GenEventsPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         try {
-            for (String id : List.of("events", "duels", "team-top", "team-payouts")) GenMenuApi.unregisterTab(id);
+            for (String id : List.of("events", "team-top", "team-payouts")) GenMenuApi.unregisterTab(id);
             GenMenuApi.teamStanding((java.util.function.Function<UUID, long[]>) null);
         } catch (Throwable ignored) {
             // GenCore already gone
         }
-        if (duels != null) duels.stopAll();
         if (events != null) events.stopAll();
         if (papi != null) {
             try {
@@ -160,9 +149,6 @@ public final class GenEventsPlugin extends JavaPlugin {
         return chatGames;
     }
 
-    public com.dex.genevents.duel.Duels duels() {
-        return duels;
-    }
 
     public java.util.Optional<Clan> clan(UUID id) {
         return id == null ? java.util.Optional.empty() : clans.clan(id).map(c -> (Clan) c);

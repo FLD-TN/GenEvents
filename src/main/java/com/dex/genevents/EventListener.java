@@ -37,8 +37,6 @@ public final class EventListener implements Listener {
         Player victim = event.getEntity();
         Player killer = victim.getKiller();
         if (killer == null || killer.equals(victim)) return;
-        // duels (GenEvents) give no points
-        if (victim.hasMetadata("genpvp-duel")) return;
         plugin.events().kill(killer, victim);
         long pts = plugin.cfg().longValue("points.kill", 0);
         java.util.UUID clan = plugin.clanOf(killer.getUniqueId());

@@ -1,4 +1,4 @@
-# GenEvents - gui.yml: tab Games & Events, Duels, Team Top, Team Payouts và bossbar.
+# GenEvents - gui.yml: tab Games & Events, Team Top, Team Payouts và bossbar.
 # Bố cục Pika, chữ tạm tiếng Anh (sửa tự do).
 
 bossbar:
@@ -33,23 +33,6 @@ tabs:
       - '&#FFD24C⬩ &fWarzone & Treasure'
       - ''
       - '&eClick to open games & events'
-  duels:
-    title: 'Duels'
-    material: GOLDEN_SWORD
-    name: '&#55FFFFDuels'
-    # %arenas%
-    lore:
-      - '&fChallenge players to 1v1 duels'
-      - '&facross a variety of arenas.'
-      - ''
-      - '&#55FFFFFree Arenas: &f%arenas%'
-      - ''
-      - '&#FF6EC7Features:'
-      - '&#FFD24C⬩ &fChallenge any player'
-      - '&#FFD24C⬩ &fMultiple arenas'
-      - '&#FFD24C⬩ &fWager duels &7(/duel <player> <amount>)'
-      - ''
-      - '&eClick to open duels'
   team-top:
     title: 'Team Top'
     material: GOLDEN_HELMET
