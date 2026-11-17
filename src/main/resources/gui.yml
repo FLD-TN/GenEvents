@@ -9,7 +9,7 @@ bossbar:
 buffs:
   damage_dealt: '+% sát thương gây ra'
   damage_taken: '-% sát thương nhận từ kẻ địch'
-  gen_money: 'Hệ số tiền từ máy gens'
+  gen_money: 'Hệ số tiền từ Generators'
   gapple: 'Enchanted Golden Apple'
   none: 'Không có'
 
@@ -32,7 +32,7 @@ tabs:
       - '&#FFD24C⬩ &fSự kiện Stronghold'
       - '&#FFD24C⬩ &fWarzone & kho báu'
       - ''
-      - '&#FFD24C▸ &eChuột trái để mở'
+      - '&eChuột trái để mở'
   team-top:
     title: 'Top bang hội'
     material: GOLDEN_HELMET
@@ -45,7 +45,7 @@ tabs:
       - '&#FFD24C⬩ &fXem hạng các bang hội'
       - '&#FFD24C⬩ &fTính điểm theo tuần'
       - ''
-      - '&#FFD24C▸ &eChuột trái để xem'
+      - '&eChuột trái để xem'
   team-payouts:
     title: 'Giải thưởng bang hội'
     material: EMERALD
@@ -59,7 +59,7 @@ tabs:
       - '&#FFD24C⬩ &fGiải thưởng & người thắng trước'
       - '&#FFD24C⬩ &fĐợt thưởng cuối mùa'
       - ''
-      - '&#FFD24C▸ &eChuột trái để xem'
+      - '&eChuột trái để xem'
 
 
 # Combat > Games & Events. Mỗi item: slot (0-53), type, name, material (hoặc texture = base64 đầu người chơi).
@@ -93,7 +93,7 @@ games:
   rewards:
     damage_dealt: '&a+%value%% &fsát thương lên kẻ địch'
     damage_taken: '&c-%value%% &fsát thương nhận từ kẻ địch'
-    gen_money: '&a%value%x &ftiền từ máy gens'
+    gen_money: '&a%value%x &ftiền từ Generators'
     gapple: '&a+1 &dEnchanted Golden Apple &fmỗi &e%value% phút'
     none: '&7Không có'
   types:
@@ -130,8 +130,8 @@ games:
     - '&7⬩ &fBắt đầu sau: &e%next%'
     - ''
   koth-click:
-    - '&#FFD24C» &eChuột trái để tới KoTH'
-    - '&#FFD24C» &eChuột phải để xem quà'
+    - '&8[&#7CFC9AChuột trái để tới KoTH&8]'
+    - '&8[&#7FDBFFChuột phải để xem quà&8]'
   stronghold-lore:
     - ''
     - '&#B57BFFTrạng thái sự kiện'
@@ -139,8 +139,8 @@ games:
     - '&7⬩ &fLần tới: &e%next%'
     - ''
   stronghold-click:
-    - '&#FFD24C» &eChuột trái để tới Stronghold'
-    - '&#FFD24C» &eChuột phải để xem quà'
+    - '&8[&#7CFC9AChuột trái để tới Stronghold&8]'
+    - '&8[&#7FDBFFChuột phải để xem quà&8]'
   warzone-lore:
     - ''
     - '&#FF5555Trạng thái sự kiện'
@@ -148,8 +148,8 @@ games:
     - '&7⬩ &fLần tới: &e%next%'
     - ''
   warzone-click:
-    - '&#FFD24C» &eChuột trái để tới Warzone'
-    - '&#FFD24C» &eChuột phải để xem quà'
+    - '&8[&#7CFC9AChuột trái để tới Warzone&8]'
+    - '&8[&#7FDBFFChuột phải để xem quà&8]'
   treasure-lore:
     - ''
     - '&#55FFFFMở sau'
@@ -189,7 +189,7 @@ games:
     - ' &fVị trí boss:'
     - ' &7⬩ &e%location%'
     - ''
-    - '&#FFD24C» &eChuột trái để xem quà Boss Loot Bag'
+    - '&8[&#7CFC9AChuột trái để xem quà Boss Loot Bag&8]'
   schedule-line: '&#FFD24C⬩ &f%type%: &e%next%'
   preview-title: 'Quà %name%'
   preview-back:
@@ -345,7 +345,7 @@ team-menu:
         - '&#FFA800⬩ &fXem hạng các bang hội'
         - '&#FFA800⬩ &fChi tiết đóng góp'
         - ''
-        - '&#FFD24C▸ &eChuột trái để xem'
+        - '&8[&#7CFC9AChuột trái để xem&8]'
     payouts:
       title: 'Giải thưởng bang hội'
       material: EMERALD
@@ -360,7 +360,7 @@ team-menu:
         - '&#40D45A⬩ &fTheo dõi hệ số đóng góp'
         - '&#40D45A⬩ &fNhận thưởng đủ điều kiện'
         - ''
-        - '&#FFD24C▸ &eChuột trái để mở'
+        - '&8[&#7CFC9AChuột trái để mở&8]'
 
   # Team Top: ô 12-16, 21-25, 30-34 (15 team / trang), mũi tên ô 26 sang trang, ô 20 quay lại
   top:
@@ -385,7 +385,7 @@ team-menu:
     member: '  &f⬩ %player%'
     entry-click:
       - ''
-      - '&#FFD24C▸ &eChuột trái để xem thông tin bang hội'
+      - '&8[&#7CFC9AChuột trái để xem thông tin bang hội&8]'
     empty:
       material: BARRIER
       name: '&#FF7575Chưa có bang hội nào'
@@ -414,12 +414,12 @@ team-menu:
       - '&#B4F85A⬩ &fHạng: &#E04848#%place%'
       - '&#B4F85A⬩ &fĐiểm: &#FF6EC7%points%'
       - ''
-      - '&#FFD24C▸ &eChuột trái để xem thành viên'
+      - '&8[&#7CFC9AChuột trái để xem thành viên&8]'
     no-team:
       - ''
       - '&fBạn chưa có bang hội.'
       - ''
-      - '&#FFD24C▸ &eChuột trái để lập hoặc vào bang hội'
+      - '&8[&#7CFC9AChuột trái để lập hoặc vào bang hội&8]'
 
   # Team Top ô 52. %koth% %outpost% %stronghold% %warzone% %boss% %level%
   weekly-points:
@@ -436,7 +436,7 @@ team-menu:
       - '&#FADD5D⬩ &fThắng Stronghold: &#FF6EC7+%stronghold% điểm'
       - '&#FADD5D⬩ &fThắng Warzone: &#FF6EC7+%warzone% điểm'
       - '&#FADD5D⬩ &fHạ boss: &#FF6EC7+%boss% điểm'
-      - '&#FADD5D⬩ &fLên cấp: &#FF6EC7+%level% điểm'
+      - '&#FADD5D⬩ &fLên Level: &#FF6EC7+%level% điểm'
   # Team Payouts ô 51
   points:
     material: GOLDEN_SWORD
@@ -452,7 +452,7 @@ team-menu:
       - '&#FADD5D⬩ &fThắng Stronghold: &#FF6EC7+%stronghold% điểm'
       - '&#FADD5D⬩ &fThắng Warzone: &#FF6EC7+%warzone% điểm'
       - '&#FADD5D⬩ &fHạ boss: &#FF6EC7+%boss% điểm'
-      - '&#FADD5D⬩ &fLên cấp: &#FF6EC7+%level% điểm'
+      - '&#FADD5D⬩ &fLên Level: &#FF6EC7+%level% điểm'
 
   # Team Payouts: %period% %date% %left%
   payouts:
