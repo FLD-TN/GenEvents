@@ -1,0 +1,13 @@
+# Chữ mặc định của jar trước (tiếng Anh). Dòng nào trên server còn đúng chữ này thì dùng chữ mới của jar.
+payout:
+  display:
+    ranks:
+      1: '&e500 Xu &7each member'
+      2: '&e250 Xu &7each member'
+      3: '&e125 Xu &7each member'
+    final-ranks:
+      1: '&e2.000 Xu &7each member'
+      2: '&e1.000 Xu &7each member'
+      3: '&e500 Xu &7each member'
+chat-games:
+  reward-text: $1.000.000 Money

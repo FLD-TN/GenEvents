@@ -3,63 +3,63 @@
 
 bossbar:
   # %name% %clan% %progress% %need% %left%
-  capture: '%name% &7- %clan% &f%progress%/%need%s &7(%left% left)'
-  timed: '%name% &7(%left% left)'
+  capture: '%name% &7- %clan% &f%progress%/%need%s &7(còn %left%)'
+  timed: '%name% &7(còn %left%)'
 
 buffs:
-  damage_dealt: '+% Damage dealt'
-  damage_taken: '-% Damage taken from enemies'
-  gen_money: 'Generator money multiplier'
+  damage_dealt: '+% sát thương gây ra'
+  damage_taken: '-% sát thương nhận từ kẻ địch'
+  gen_money: 'Hệ số tiền từ máy gens'
   gapple: 'Enchanted Golden Apple'
-  none: 'None'
+  none: 'Không có'
 
 tabs:
   events:
-    title: 'Games & Events'
+    title: 'Sự kiện'
     material: NETHERITE_SWORD
-    name: '&#FF5555Arena Events'
+    name: '&#FF5555Sự kiện'
     # %koth% %stronghold%
     lore:
-      - '&fCapture objectives and contest the'
-      - '&fbattlefield for elite loot.'
+      - '&fChiếm mục tiêu, tranh đoạt'
+      - '&fchiến trường để lấy chiến lợi phẩm.'
       - ''
-      - '&#FF5555Next KoTH: &f%koth%'
-      - '&#FF5555Next Stronghold: &f%stronghold%'
+      - '&#FF5555KoTH tiếp theo: &f%koth%'
+      - '&#FF5555Stronghold tiếp theo: &f%stronghold%'
       - ''
-      - '&#FF6EC7Features:'
-      - '&#FFD24C⬩ &fKoTH Events'
-      - '&#FFD24C⬩ &fOutposts'
-      - '&#FFD24C⬩ &fStronghold Events'
-      - '&#FFD24C⬩ &fWarzone & Treasure'
+      - '&#FF6EC7Gồm có:'
+      - '&#FFD24C⬩ &fSự kiện KoTH'
+      - '&#FFD24C⬩ &fOutpost'
+      - '&#FFD24C⬩ &fSự kiện Stronghold'
+      - '&#FFD24C⬩ &fWarzone & kho báu'
       - ''
-      - '&eClick to open games & events'
+      - '&8[&#7CFC9AChuột trái để mở&8]'
   team-top:
-    title: 'Team Top'
+    title: 'Top bang hội'
     material: GOLDEN_HELMET
-    name: '&#FFD24CTeam Top'
+    name: '&#FFD24CTop bang hội'
     lore:
-      - '&fCompete for leaderboard dominance'
-      - '&fbased on events, kills, and control.'
+      - '&fTranh top bảng xếp hạng'
+      - '&fqua sự kiện, hạ gục và chiếm đóng.'
       - ''
-      - '&#FF6EC7Features:'
-      - '&#FFD24C⬩ &fView team rankings'
-      - '&#FFD24C⬩ &fWeekly point system'
+      - '&#FF6EC7Gồm có:'
+      - '&#FFD24C⬩ &fXem hạng các bang hội'
+      - '&#FFD24C⬩ &fTính điểm theo tuần'
       - ''
-      - '&eClick to view team top'
+      - '&8[&#7CFC9AChuột trái để xem&8]'
   team-payouts:
-    title: 'Team Payouts'
+    title: 'Giải thưởng bang hội'
     material: EMERALD
-    name: '&#55FF55Team Payouts'
+    name: '&#55FF55Giải thưởng bang hội'
     lore:
-      - '&fThe best teams of every payout'
-      - '&fperiod win prizes.'
+      - '&fCác bang hội mạnh nhất mỗi đợt'
+      - '&ftrao thưởng sẽ nhận giải.'
       - ''
-      - '&#FF6EC7Features:'
-      - '&#FFD24C⬩ &fPayout dates & countdown'
-      - '&#FFD24C⬩ &fPrizes & past winners'
-      - '&#FFD24C⬩ &fFinal season payout'
+      - '&#FF6EC7Gồm có:'
+      - '&#FFD24C⬩ &fNgày trao & đếm ngược'
+      - '&#FFD24C⬩ &fGiải thưởng & người thắng trước'
+      - '&#FFD24C⬩ &fĐợt thưởng cuối mùa'
       - ''
-      - '&eClick to view payouts'
+      - '&8[&#7CFC9AChuột trái để xem&8]'
 
 
 # Combat > Games & Events. Mỗi item: slot (0-53), type, name, material (hoặc texture = base64 đầu người chơi).
@@ -77,124 +77,124 @@ games:
       - 'OOOOOOOOO'
       - 'OOOOOOOOO'
       - '....B....'
-  not-scheduled: '&7Not scheduled'
-  running-now: '&aRunning now'
-  nobody: '&cNobody'
-  active: '&aActive'
-  inactive: '&cNot Active'
+  not-scheduled: '&7Chưa có lịch'
+  running-now: '&aĐang diễn ra'
+  nobody: '&cChưa có ai'
+  active: '&aĐang diễn ra'
+  inactive: '&cChưa diễn ra'
   missing-zone:
-    - '&cMissing zone: %zone%'
-    - '&7Create it with /ge zone create'
+    - '&cThiếu vùng: %zone%'
+    - '&7Tạo bằng /ge zone create'
   states:
-    capped: '&aCAPPED'
-    capturing: '&eCAPTURING'
-    neutral: '&7NEUTRAL'
+    capped: '&aĐÃ CHIẾM'
+    capturing: '&eĐANG CHIẾM'
+    neutral: '&7TRUNG LẬP'
   # %value% = buff-value của vùng
   rewards:
-    damage_dealt: '&a+%value%% &fIncreased damage to enemies'
-    damage_taken: '&c-%value%% &fDamage taken from enemies'
-    gen_money: '&a%value%x &fGenerator money output'
-    gapple: '&a+1 &dEnchanted Golden Apple &fevery &e%value% minutes'
-    none: '&7None'
+    damage_dealt: '&a+%value%% &fsát thương lên kẻ địch'
+    damage_taken: '&c-%value%% &fsát thương nhận từ kẻ địch'
+    gen_money: '&a%value%x &ftiền từ máy gens'
+    gapple: '&a+1 &dEnchanted Golden Apple &fmỗi &e%value% phút'
+    none: '&7Không có'
   types:
     koth: 'KoTH'
     stronghold: 'Stronghold'
     warzone: 'Warzone'
-    treasure: 'Treasure Room'
+    treasure: 'Phòng kho báu'
   # %state% %progress% %capper% %owner% %held% %x% %z% %warp% %reward%
   outpost-lore:
     - ''
-    - '&#FFAA00Status:'
-    - ' &fState: %state%'
-    - ' &fCapture Progress: &a%progress%%'
+    - '&#FFAA00Trạng thái:'
+    - ' &fTình trạng: %state%'
+    - ' &fTiến độ chiếm: &a%progress%%'
     - ''
-    - ' &fCurrently Being Capped By: &b%capper%'
-    - ' &fLast Captured By: &a%owner%'
-    - ' &fTime Held: &e%held%'
+    - ' &fĐang bị chiếm bởi: &b%capper%'
+    - ' &fNgười chiếm gần nhất: &a%owner%'
+    - ' &fĐã giữ: &e%held%'
     - ''
-    - '&#55FFFFLocation:'
+    - '&#55FFFFVị trí:'
     - ' &eX: %x% &7| &eZ: %z% &f%warp%'
     - ''
-    - '&#FFAA00Rewards:'
+    - '&#FFAA00Phần thưởng:'
     - ' %reward%'
   # %status% %capture% %contested% %percent% %x% %z% %next% %left%
   koth-lore:
     - ''
-    - '&#7CFC00KoTH Info'
-    - '&7⬩ &fStatus: %status%'
-    - '&7⬩ &fCapture Time: &e%capture%'
-    - '&7⬩ &fContested By: %contested% &7(%percent%%)'
+    - '&#7CFC00Thông tin KoTH'
+    - '&7⬩ &fTrạng thái: %status%'
+    - '&7⬩ &fThời gian chiếm: &e%capture%'
+    - '&7⬩ &fĐang tranh: %contested% &7(%percent%%)'
     - ''
-    - '&#7CFC00Coordinates'
-    - '&7⬩ &fLocation: &eX: %x%, Z: %z%'
-    - '&7⬩ &fStarts in: &e%next%'
+    - '&#7CFC00Toạ độ'
+    - '&7⬩ &fVị trí: &eX: %x%, Z: %z%'
+    - '&7⬩ &fBắt đầu sau: &e%next%'
     - ''
   koth-click:
-    - '&#FFD24C» &eLeft Click to warp to KoTH'
-    - '&#FFD24C» &eRight Click to preview rewards'
+    - '&8[&#7CFC9AChuột trái để tới KoTH&8]'
+    - '&8[&#7FDBFFChuột phải để xem quà&8]'
   stronghold-lore:
     - ''
-    - '&#B57BFFEvent Status'
-    - '&7⬩ &fActive: %status%'
-    - '&7⬩ &fNext Event: &e%next%'
+    - '&#B57BFFTrạng thái sự kiện'
+    - '&7⬩ &fĐang diễn ra: %status%'
+    - '&7⬩ &fLần tới: &e%next%'
     - ''
   stronghold-click:
-    - '&#FFD24C» &eLeft Click to warp to Stronghold'
-    - '&#FFD24C» &eRight Click to preview rewards'
+    - '&8[&#7CFC9AChuột trái để tới Stronghold&8]'
+    - '&8[&#7FDBFFChuột phải để xem quà&8]'
   warzone-lore:
     - ''
-    - '&#FF5555Event Status'
-    - '&7⬩ &fActive: %status%'
-    - '&7⬩ &fNext Event: &e%next%'
+    - '&#FF5555Trạng thái sự kiện'
+    - '&7⬩ &fĐang diễn ra: %status%'
+    - '&7⬩ &fLần tới: &e%next%'
     - ''
   warzone-click:
-    - '&#FFD24C» &eLeft Click to warp to Warzone'
-    - '&#FFD24C» &eRight Click to preview rewards'
+    - '&8[&#7CFC9AChuột trái để tới Warzone&8]'
+    - '&8[&#7FDBFFChuột phải để xem quà&8]'
   treasure-lore:
     - ''
-    - '&#55FFFFOpens In'
+    - '&#55FFFFMở sau'
     - '&#55FFFF⬩ &f%next%'
     - ''
-    - '&#7CFC00Drops'
+    - '&#7CFC00Vật phẩm rơi'
   treasure-click: []
   chatgame-types:
-    guess-number: 'Guess the number'
-    unscramble: 'Unscramble the word'
-    math: 'Solve the sum'
+    guess-number: 'Đoán số'
+    unscramble: 'Xếp lại chữ'
+    math: 'Giải phép tính'
     type: 'Type the word'
   # %type% %next% %reward%
   chatgames-lore:
     - ''
-    - '&#55FFFFNext Game'
-    - '&#55FFFF⬩ &fType: %type%'
-    - '&#55FFFF⬩ &fStarts In: &e%next%'
+    - '&#55FFFFTrò tiếp theo'
+    - '&#55FFFF⬩ &fLoại: %type%'
+    - '&#55FFFF⬩ &fBắt đầu sau: &e%next%'
     - ''
-    - '&#7CFC00Rewards'
+    - '&#7CFC00Phần thưởng'
     - '&#7CFC00⬩ &a%reward%'
     - ''
-    - '&7Type fast, think faster!'
+    - '&7Gõ nhanh, nghĩ nhanh hơn!'
   loot-top:
-    - '&#7CFC00Possible Loot'
+    - '&#7CFC00Quà có thể nhận'
   loot-line: '&7⬩ &f%line%'
   # %health% %max% %next% %location%
   boss-top:
     - ''
-    - '&#FFB0FFBoss Information:'
-    - ' &fHealth: &c❤ %health%/%max%'
-    - ' &fNext Spawn: &e%next%'
-    - ' &fBoss Drops:'
+    - '&#FFB0FFThông tin boss:'
+    - ' &fMáu: &c%health%/%max% ❤'
+    - ' &fXuất hiện sau: &e%next%'
+    - ' &fBoss rơi:'
   drop-line: ' &7⬩ %line%'
   boss-bottom:
     - ''
-    - ' &fBoss Location:'
+    - ' &fVị trí boss:'
     - ' &7⬩ &e%location%'
     - ''
-    - '&#FFD24C» &eClick to view boss loot bag rewards'
+    - '&8[&#7CFC9AChuột trái để xem quà Boss Loot Bag&8]'
   schedule-line: '&#FFD24C⬩ &f%type%: &e%next%'
-  preview-title: '%name% Rewards'
+  preview-title: 'Quà %name%'
   preview-back:
     material: ARROW
-    name: '&aBack'
+    name: '&aQuay lại'
     lore: []
   items:
     watcher-outpost:
@@ -238,31 +238,31 @@ games:
       warp: 'warp koth'
       description:
         - ''
-        - '&fCapture this KoTH while it is active'
-        - '&fto win a &eKoTH Loot Box &fin the Warzone.'
-        - '&fStay alive and grab the loot first!'
-      loot: ['Crate Keys', 'Random Totem', 'Equipment']
+        - '&fChiếm KoTH này khi đang diễn ra'
+        - '&fđể nhận &eKoTH Loot Box &fở Warzone.'
+        - '&fSống sót và lấy quà trước!'
+      loot: ['Key crate', 'Totem ngẫu nhiên', 'Trang bị']
       preview:
-        keys: { material: TRIPWIRE_HOOK, name: '&eCrate Keys' }
-        totem: { material: TOTEM_OF_UNDYING, name: '&6Random Totem' }
-        gear: { material: DIAMOND_CHESTPLATE, name: '&bEquipment' }
+        keys: { material: TRIPWIRE_HOOK, name: '&eKey crate' }
+        totem: { material: TOTEM_OF_UNDYING, name: '&6Totem ngẫu nhiên' }
+        gear: { material: DIAMOND_CHESTPLATE, name: '&bTrang bị' }
     stronghold:
       slot: 31
       type: stronghold
       zone: stronghold
       material: WITHER_SKELETON_SKULL
-      name: '&#B57BFFStronghold Overview'
+      name: '&#B57BFFStronghold'
       warp: 'warp stronghold'
       description:
         - ''
-        - '&fFight for control of the &#B57BFFStronghold&f.'
-        - '&fWin it to secure &bStronghold Loot Boxes'
-        - '&ffull of high-tier rewards.'
-      loot: ['Crate Keys', 'Random Totem', 'Equipment']
+        - '&fGiành quyền kiểm soát &#B57BFFStronghold&f.'
+        - '&fThắng để nhận &bStronghold Loot Box'
+        - '&fđầy quà cao cấp.'
+      loot: ['Key crate', 'Totem ngẫu nhiên', 'Trang bị']
       preview:
-        keys: { material: TRIPWIRE_HOOK, name: '&eCrate Keys' }
-        totem: { material: TOTEM_OF_UNDYING, name: '&6Random Totem' }
-        gear: { material: NETHERITE_CHESTPLATE, name: '&bEquipment' }
+        keys: { material: TRIPWIRE_HOOK, name: '&eKey crate' }
+        totem: { material: TOTEM_OF_UNDYING, name: '&6Totem ngẫu nhiên' }
+        gear: { material: NETHERITE_CHESTPLATE, name: '&bTrang bị' }
     dragon-boss:
       slot: 33
       type: boss
@@ -275,12 +275,12 @@ games:
       location: '49, 82, -72 (/warp outpost)'
       drops:
         - '&bTotem Of Undying &f25%'
-        - '&d25 Souls &f100%'
+        - '&d25 Soul &f100%'
         - '&cBoss Loot Bag &f100%'
         - '&bOffline Generator Upgrade &fTop 1'
       preview:
         totem: { material: TOTEM_OF_UNDYING, name: '&bTotem Of Undying', lore: ['&725%'] }
-        souls: { material: NETHER_STAR, name: '&d25 Souls', lore: ['&7100%'] }
+        souls: { material: NETHER_STAR, name: '&d25 Soul', lore: ['&7100%'] }
         bag: { material: BUNDLE, name: '&cBoss Loot Bag', lore: ['&7100%'] }
     venom-boss:
       slot: 34
@@ -293,74 +293,74 @@ games:
       location: '-5, 84, -24 (/warp outpost)'
       drops:
         - '&bElytra &f25%'
-        - '&d25 Souls &f100%'
+        - '&d25 Soul &f100%'
         - '&cBoss Loot Bag &f100%'
         - '&bOffline Generator Upgrade &fTop 1'
       preview:
         elytra: { material: ELYTRA, name: '&bElytra', lore: ['&725%'] }
-        souls: { material: NETHER_STAR, name: '&d25 Souls', lore: ['&7100%'] }
+        souls: { material: NETHER_STAR, name: '&d25 Soul', lore: ['&7100%'] }
         bag: { material: BUNDLE, name: '&cBoss Loot Bag', lore: ['&7100%'] }
     treasure:
       slot: 49
       type: treasure
       zone: treasure
       material: GOLD_BLOCK
-      name: '&#FFD24CTreasure Zone'
+      name: '&#FFD24CVùng kho báu'
       description:
         - ''
-        - '&fFight inside the &#FFD24CTreasure Zone &fto earn'
-        - '&fhuge rewards.'
+        - '&fChiến đấu trong &#FFD24CVùng kho báu &fđể nhận'
+        - '&fquà lớn.'
         - ''
-        - '&fEvery &#FFD24C30 seconds &fyou stand in one of the'
-        - '&ftreasure zones, you get a special'
-        - '&fBlaze Rod drop!'
+        - '&fCứ mỗi &#FFD24C30 giây &fđứng trong'
+        - '&fvùng kho báu, bạn nhận một'
+        - '&fBlaze Rod đặc biệt!'
       drops:
         - '&#7CFC00⬩ &fBlaze Rod &a$10.000.000'
     chat-games:
       slot: 51
       type: chatgames
       material: OAK_SIGN
-      name: '&#55FFFFChat Games'
+      name: '&#55FFFFTrò chơi chat'
       description:
         - ''
-        - '&fPlay rotating &#FFD24Cchat games &fright in'
-        - '&fchat. Answer first to win rewards.'
+        - '&fChơi &#FFD24Ctrò chơi chat &fngay'
+        - '&ftrong chat. Trả lời đầu tiên để nhận quà.'
 
 # ------------------------------------------------------------------ Team Top + Team Payouts (bố cục + màu Pika)
 # Thay cho các mục cũ tabs.team-top, tabs.team-payouts, team-top, payouts (không còn dùng).
 team-menu:
-  none: 'None'
+  none: 'Không có'
   tabs:
     top:
-      title: 'Team Top'
+      title: 'Top bang hội'
       material: PLAYER_HEAD
       texture: 'eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNWQzMDhhZTI3YjU4YjY5NjQ1NDk3ZjlkYTg2NTk3ZWRhOTQ3ZWFjZDEwYzI5ZTNkNGJiZjNiYzc2Y2ViMWVhYiJ9fX0='
-      name: '&#FFA800Team Top'
+      name: '&#FFA800Top bang hội'
       lore:
         - ''
-        - '&fCompete for leaderboard dominance'
-        - '&fbased on souls, kills, and control.'
+        - '&fTranh top bảng xếp hạng'
+        - '&fqua soul, hạ gục và chiếm đóng.'
         - ''
-        - '&#FFA800Features:'
-        - '&#FFA800⬩ &fView team rankings'
-        - '&#FFA800⬩ &fContribution breakdowns'
+        - '&#FFA800Gồm có:'
+        - '&#FFA800⬩ &fXem hạng các bang hội'
+        - '&#FFA800⬩ &fChi tiết đóng góp'
         - ''
-        - '&#FFD24C▸ &eClick to view team top'
+        - '&8[&#7CFC9AChuột trái để xem&8]'
     payouts:
-      title: 'Team Payouts'
+      title: 'Giải thưởng bang hội'
       material: EMERALD
-      name: '&#40D45ATeam Payouts'
+      name: '&#40D45AGiải thưởng bang hội'
       lore:
         - ''
-        - '&fView scheduled payouts and bonuses'
-        - '&fbased on team performance.'
+        - '&fXem lịch trao thưởng và thưởng thêm'
+        - '&ftheo thành tích bang hội.'
         - ''
-        - '&#40D45AFeatures:'
-        - '&#40D45A⬩ &fSee payout schedule & tiers'
-        - '&#40D45A⬩ &fTrack contribution multipliers'
-        - '&#40D45A⬩ &fClaim eligible payouts'
+        - '&#40D45AGồm có:'
+        - '&#40D45A⬩ &fLịch trao & các mức thưởng'
+        - '&#40D45A⬩ &fTheo dõi hệ số đóng góp'
+        - '&#40D45A⬩ &fNhận thưởng đủ điều kiện'
         - ''
-        - '&#FFD24C▸ &eClick to open payouts'
+        - '&8[&#7CFC9AChuột trái để mở&8]'
 
   # Team Top: ô 12-16, 21-25, 30-34 (15 team / trang), mũi tên ô 26 sang trang, ô 20 quay lại
   top:
@@ -379,80 +379,80 @@ team-menu:
     # %place% %points%
     entry-lore:
       - ''
-      - '&#FADD5DLeaderboard'
-      - '&#FADD5D⬩ &fPlace: &#E04848#%place%'
-      - '&#FADD5D⬩ &fPoints: &#FF6EC7✦ %points%'
+      - '&#FADD5DBảng xếp hạng'
+      - '&#FADD5D⬩ &fHạng: &#E04848#%place%'
+      - '&#FADD5D⬩ &fĐiểm: &#FF6EC7%points%'
     member: '  &f⬩ %player%'
     entry-click:
       - ''
-      - '&#FFD24C▸ &eClick view Team Information'
+      - '&8[&#7CFC9AChuột trái để xem thông tin bang hội&8]'
     empty:
       material: BARRIER
-      name: '&#FF7575No teams yet'
+      name: '&#FF7575Chưa có bang hội nào'
       lore:
-        - '&fEarn points to enter the Team Top!'
+        - '&fKiếm điểm để vào Top bang hội!'
     next:
       material: ARROW
-      name: '&aNext Page'
+      name: '&aTrang sau'
       lore: []
     previous:
       material: ARROW
-      name: '&aPrevious Page'
+      name: '&aTrang trước'
       lore: []
 
   # Head của chính mình (Team Top ô 50, Team Payouts ô 49). %clan% %leader% %vices% %place% %points%
   your-team:
-    name: '&#55D8FFYour Team'
+    name: '&#55D8FFBang hội của bạn'
     lore:
       - ''
-      - '&#FADD5DLeadership'
-      - '&#FADD5D⬩ &fTeam: [%clan%]'
-      - '&#FADD5D⬩ &fLeader: &#FFA800%leader%'
-      - '&#FADD5D⬩ &fCo-Leaders: %vices%'
+      - '&#FADD5DBan lãnh đạo'
+      - '&#FADD5D⬩ &fBang hội: [%clan%]'
+      - '&#FADD5D⬩ &fBang chủ: &#FFA800%leader%'
+      - '&#FADD5D⬩ &fPhó bang: %vices%'
       - ''
-      - '&#B4F85ALeaderboard'
-      - '&#B4F85A⬩ &fPosition: &#E04848#%place%'
-      - '&#B4F85A⬩ &fPoints: &#FF6EC7✦ %points%'
+      - '&#B4F85ABảng xếp hạng'
+      - '&#B4F85A⬩ &fHạng: &#E04848#%place%'
+      - '&#B4F85A⬩ &fĐiểm: &#FF6EC7%points%'
       - ''
-      - '&#FFD24C▸ &eClick to view other members'
+      - '&8[&#7CFC9AChuột trái để xem thành viên&8]'
     no-team:
       - ''
-      - '&fYou are not in a team.'
+      - '&fBạn chưa có bang hội.'
       - ''
-      - '&#FFD24C▸ &eClick to create or join one'
+      - '&8[&#7CFC9AChuột trái để lập hoặc vào bang hội&8]'
 
   # Team Top ô 52. %koth% %outpost% %stronghold% %warzone% %boss% %level%
   weekly-points:
     material: GOLDEN_SWORD
-    name: '&#FADD5DWeekly Point System'
+    name: '&#FADD5DĐiểm theo tuần'
     lore:
       - ''
-      - '&fEarn points through PvP and'
-      - '&fevent objectives.'
+      - '&fKiếm điểm qua PvP và'
+      - '&fmục tiêu sự kiện.'
       - ''
-      - '&#FADD5DActions & Points'
-      - '&#FADD5D⬩ &fWin KoTH: &#FF6EC7✦ +%koth% Points'
-      - '&#FADD5D⬩ &fHold Outpost (1m): &#FF6EC7✦ +%outpost% Point'
-      - '&#FADD5D⬩ &fWin Stronghold: &#FF6EC7✦ +%stronghold% Points'
-      - '&#FADD5D⬩ &fWin Warzone: &#FF6EC7✦ +%warzone% Points'
-      - '&#FADD5D⬩ &fKill Boss: &#FF6EC7✦ +%boss% Points'
-      - '&#FADD5D⬩ &fLevel Up: &#FF6EC7✦ +%level% Points'
+      - '&#FADD5DHoạt động & điểm'
+      - '&#FADD5D⬩ &fThắng KoTH: &#FF6EC7+%koth% điểm'
+      - '&#FADD5D⬩ &fGiữ Outpost (1 phút): &#FF6EC7+%outpost% điểm'
+      - '&#FADD5D⬩ &fThắng Stronghold: &#FF6EC7+%stronghold% điểm'
+      - '&#FADD5D⬩ &fThắng Warzone: &#FF6EC7+%warzone% điểm'
+      - '&#FADD5D⬩ &fHạ boss: &#FF6EC7+%boss% điểm'
+      - '&#FADD5D⬩ &fLên cấp: &#FF6EC7+%level% điểm'
   # Team Payouts ô 51
   points:
     material: GOLDEN_SWORD
-    name: '&#FADD5DPoint System'
+    name: '&#FADD5DCách tính điểm'
     lore:
       - ''
-      - '&fEarn points through PvP and'
-      - '&fevent objectives.'
+      - '&fKiếm điểm qua PvP và'
+      - '&fmục tiêu sự kiện.'
       - ''
-      - '&#FADD5DActions & Points'
-      - '&#FADD5D⬩ &fWin KoTH: &#FF6EC7✦ +%koth% Points'
-      - '&#FADD5D⬩ &fHold Outpost (1m): &#FF6EC7✦ +%outpost% Point'
-      - '&#FADD5D⬩ &fWin Stronghold: &#FF6EC7✦ +%stronghold% Points'
-      - '&#FADD5D⬩ &fWin Warzone: &#FF6EC7✦ +%warzone% Points'
-      - '&#FADD5D⬩ &fKill Boss: &#FF6EC7✦ +%boss% Points'
-      - '&#FADD5D⬩ &fLevel Up: &#FF6EC7✦ +%level% Points'
+      - '&#FADD5DHoạt động & điểm'
+      - '&#FADD5D⬩ &fThắng KoTH: &#FF6EC7+%koth% điểm'
+      - '&#FADD5D⬩ &fGiữ Outpost (1 phút): &#FF6EC7+%outpost% điểm'
+      - '&#FADD5D⬩ &fThắng Stronghold: &#FF6EC7+%stronghold% điểm'
+      - '&#FADD5D⬩ &fThắng Warzone: &#FF6EC7+%warzone% điểm'
+      - '&#FADD5D⬩ &fHạ boss: &#FF6EC7+%boss% điểm'
+      - '&#FADD5D⬩ &fLên cấp: &#FF6EC7+%level% điểm'
 
   # Team Payouts: %period% %date% %left%
   payouts:
@@ -472,38 +472,38 @@ team-menu:
     final:
       material: PLAYER_HEAD
       texture: 'eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOTFiMGE1YmJjNjk3YzBjNDJhNmNmMWI5YzRjNDQzNWIwNzMyMmZjZTViYjI3ZDgyYjY5MzA4NDNlNWFiN2EwOSJ9fX0='
-    name-past: '&#61CF36Payout #%period%'
-    name-next: '&#E8CF3DPayout #%period%'
+    name-past: '&#61CF36Đợt thưởng #%period%'
+    name-next: '&#E8CF3DĐợt thưởng #%period%'
     places:
-      1: '&#F3C7461st Place'
-      2: '&#BCBFC32nd Place'
-      3: '&#CBB77B3rd Place'
+      1: '&#F3C746Hạng 1'
+      2: '&#BCBFC3Hạng 2'
+      3: '&#CBB77BHạng 3'
     past-top:
       - ''
-      - '&7This payout already happened'
+      - '&7Đợt thưởng này đã trao'
       - '&7on %date%.'
     next-top:
       - ''
-      - '&fThis payout will happen on &#E8CF3D%date%&f!'
-      - '&fMake sure to be ready!'
+      - '&fĐợt thưởng này trao vào &#E8CF3D%date%&f!'
+      - '&fHãy chuẩn bị sẵn sàng!'
     final-text:
       - ''
-      - '&fThis is a &#D99CFFspecial final payout &fwhich'
-      - '&fis based on &#D99CFFtotal points earned &fby'
-      - '&fa team across this whole season!'
+      - '&fĐây là &#D99CFFđợt thưởng cuối mùa &fđặc biệt,'
+      - '&ftính theo &#D99CFFtổng điểm &fbang hội'
+      - '&fkiếm được trong cả mùa!'
     prize-top:
       - ''
-      - '&#73D16CCompetition Prize:'
+      - '&#73D16CGiải thưởng:'
     # %place% %prize% (chữ giải ở payout.display của config.yml)
     prize-line: ' %place% &7▸ &#8CE299%prize%'
     winners-top:
       - ''
-      - '&#FADD5DPayout Winners:'
-    winner-line: '&7⬩ %place% &f%clan%: &#FF6EC7✦ %points% Points'
+      - '&#FADD5DBang hội thắng:'
+    winner-line: '&7⬩ %place% &f%clan%: &#FF6EC7%points% điểm'
     past-bottom:
       - ''
-      - '&#73D16CThis payout has happened already!'
+      - '&#73D16CĐợt thưởng này đã trao xong!'
     next-bottom:
       - ''
-      - '&#FF7575There are only &#E8CF3D%left% &#FF7575left'
-      - '&#FF7575until this payout happens.'
+      - '&#FF7575Chỉ còn &#E8CF3D%left%'
+      - '&#FF7575là tới đợt thưởng này.'

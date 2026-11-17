@@ -1,0 +1,355 @@
+# Chữ mặc định của jar trước (tiếng Anh). Dòng nào trên server còn đúng chữ này thì dùng chữ mới của jar.
+bossbar:
+  capture: '%name% &7- %clan% &f%progress%/%need%s &7(%left% left)'
+  timed: '%name% &7(%left% left)'
+buffs:
+  damage_dealt: +% Damage dealt
+  damage_taken: -% Damage taken from enemies
+  gen_money: Generator money multiplier
+  none: None
+tabs:
+  events:
+    title: Games & Events
+    name: '&#FF5555Arena Events'
+    lore:
+    - '&fCapture objectives and contest the'
+    - '&fbattlefield for elite loot.'
+    - ''
+    - '&#FF5555Next KoTH: &f%koth%'
+    - '&#FF5555Next Stronghold: &f%stronghold%'
+    - ''
+    - '&#FF6EC7Features:'
+    - '&#FFD24C⬩ &fKoTH Events'
+    - '&#FFD24C⬩ &fOutposts'
+    - '&#FFD24C⬩ &fStronghold Events'
+    - '&#FFD24C⬩ &fWarzone & Treasure'
+    - ''
+    - '&eClick to open games & events'
+  team-top:
+    title: Team Top
+    name: '&#FFD24CTeam Top'
+    lore:
+    - '&fCompete for leaderboard dominance'
+    - '&fbased on events, kills, and control.'
+    - ''
+    - '&#FF6EC7Features:'
+    - '&#FFD24C⬩ &fView team rankings'
+    - '&#FFD24C⬩ &fWeekly point system'
+    - ''
+    - '&eClick to view team top'
+  team-payouts:
+    title: Team Payouts
+    name: '&#55FF55Team Payouts'
+    lore:
+    - '&fThe best teams of every payout'
+    - '&fperiod win prizes.'
+    - ''
+    - '&#FF6EC7Features:'
+    - '&#FFD24C⬩ &fPayout dates & countdown'
+    - '&#FFD24C⬩ &fPrizes & past winners'
+    - '&#FFD24C⬩ &fFinal season payout'
+    - ''
+    - '&eClick to view payouts'
+games:
+  not-scheduled: '&7Not scheduled'
+  running-now: '&aRunning now'
+  nobody: '&cNobody'
+  active: '&aActive'
+  inactive: '&cNot Active'
+  missing-zone:
+  - '&cMissing zone: %zone%'
+  - '&7Create it with /ge zone create'
+  states:
+    capped: '&aCAPPED'
+    capturing: '&eCAPTURING'
+    neutral: '&7NEUTRAL'
+  rewards:
+    damage_dealt: '&a+%value%% &fIncreased damage to enemies'
+    damage_taken: '&c-%value%% &fDamage taken from enemies'
+    gen_money: '&a%value%x &fGenerator money output'
+    gapple: '&a+1 &dEnchanted Golden Apple &fevery &e%value% minutes'
+    none: '&7None'
+  types:
+    treasure: Treasure Room
+  outpost-lore:
+  - ''
+  - '&#FFAA00Status:'
+  - ' &fState: %state%'
+  - ' &fCapture Progress: &a%progress%%'
+  - ''
+  - ' &fCurrently Being Capped By: &b%capper%'
+  - ' &fLast Captured By: &a%owner%'
+  - ' &fTime Held: &e%held%'
+  - ''
+  - '&#55FFFFLocation:'
+  - ' &eX: %x% &7| &eZ: %z% &f%warp%'
+  - ''
+  - '&#FFAA00Rewards:'
+  - ' %reward%'
+  koth-lore:
+  - ''
+  - '&#7CFC00KoTH Info'
+  - '&7⬩ &fStatus: %status%'
+  - '&7⬩ &fCapture Time: &e%capture%'
+  - '&7⬩ &fContested By: %contested% &7(%percent%%)'
+  - ''
+  - '&#7CFC00Coordinates'
+  - '&7⬩ &fLocation: &eX: %x%, Z: %z%'
+  - '&7⬩ &fStarts in: &e%next%'
+  - ''
+  koth-click:
+  - '&#FFD24C» &eLeft Click to warp to KoTH'
+  - '&#FFD24C» &eRight Click to preview rewards'
+  stronghold-lore:
+  - ''
+  - '&#B57BFFEvent Status'
+  - '&7⬩ &fActive: %status%'
+  - '&7⬩ &fNext Event: &e%next%'
+  - ''
+  stronghold-click:
+  - '&#FFD24C» &eLeft Click to warp to Stronghold'
+  - '&#FFD24C» &eRight Click to preview rewards'
+  warzone-lore:
+  - ''
+  - '&#FF5555Event Status'
+  - '&7⬩ &fActive: %status%'
+  - '&7⬩ &fNext Event: &e%next%'
+  - ''
+  warzone-click:
+  - '&#FFD24C» &eLeft Click to warp to Warzone'
+  - '&#FFD24C» &eRight Click to preview rewards'
+  treasure-lore:
+  - ''
+  - '&#55FFFFOpens In'
+  - '&#55FFFF⬩ &f%next%'
+  - ''
+  - '&#7CFC00Drops'
+  chatgame-types:
+    guess-number: Guess the number
+    unscramble: Unscramble the word
+    math: Solve the sum
+  chatgames-lore:
+  - ''
+  - '&#55FFFFNext Game'
+  - '&#55FFFF⬩ &fType: %type%'
+  - '&#55FFFF⬩ &fStarts In: &e%next%'
+  - ''
+  - '&#7CFC00Rewards'
+  - '&#7CFC00⬩ &a%reward%'
+  - ''
+  - '&7Type fast, think faster!'
+  loot-top:
+  - '&#7CFC00Possible Loot'
+  boss-top:
+  - ''
+  - '&#FFB0FFBoss Information:'
+  - ' &fHealth: &c❤ %health%/%max%'
+  - ' &fNext Spawn: &e%next%'
+  - ' &fBoss Drops:'
+  boss-bottom:
+  - ''
+  - ' &fBoss Location:'
+  - ' &7⬩ &e%location%'
+  - ''
+  - '&#FFD24C» &eClick to view boss loot bag rewards'
+  preview-title: '%name% Rewards'
+  preview-back:
+    name: '&aBack'
+  items:
+    gate-koth:
+      description:
+      - ''
+      - '&fCapture this KoTH while it is active'
+      - '&fto win a &eKoTH Loot Box &fin the Warzone.'
+      - '&fStay alive and grab the loot first!'
+      loot:
+      - Crate Keys
+      - Random Totem
+      - Equipment
+      preview:
+        keys:
+          name: '&eCrate Keys'
+        totem:
+          name: '&6Random Totem'
+        gear:
+          name: '&bEquipment'
+    stronghold:
+      name: '&#B57BFFStronghold Overview'
+      description:
+      - ''
+      - '&fFight for control of the &#B57BFFStronghold&f.'
+      - '&fWin it to secure &bStronghold Loot Boxes'
+      - '&ffull of high-tier rewards.'
+      loot:
+      - Crate Keys
+      - Random Totem
+      - Equipment
+      preview:
+        keys:
+          name: '&eCrate Keys'
+        totem:
+          name: '&6Random Totem'
+        gear:
+          name: '&bEquipment'
+    dragon-boss:
+      drops:
+      - '&bTotem Of Undying &f25%'
+      - '&d25 Souls &f100%'
+      - '&cBoss Loot Bag &f100%'
+      - '&bOffline Generator Upgrade &fTop 1'
+      preview:
+        souls:
+          name: '&d25 Souls'
+    venom-boss:
+      drops:
+      - '&bElytra &f25%'
+      - '&d25 Souls &f100%'
+      - '&cBoss Loot Bag &f100%'
+      - '&bOffline Generator Upgrade &fTop 1'
+      preview:
+        souls:
+          name: '&d25 Souls'
+    treasure:
+      name: '&#FFD24CTreasure Zone'
+      description:
+      - ''
+      - '&fFight inside the &#FFD24CTreasure Zone &fto earn'
+      - '&fhuge rewards.'
+      - ''
+      - '&fEvery &#FFD24C30 seconds &fyou stand in one of the'
+      - '&ftreasure zones, you get a special'
+      - '&fBlaze Rod drop!'
+    chat-games:
+      name: '&#55FFFFChat Games'
+      description:
+      - ''
+      - '&fPlay rotating &#FFD24Cchat games &fright in'
+      - '&fchat. Answer first to win rewards.'
+team-menu:
+  none: None
+  tabs:
+    top:
+      title: Team Top
+      name: '&#FFA800Team Top'
+      lore:
+      - ''
+      - '&fCompete for leaderboard dominance'
+      - '&fbased on souls, kills, and control.'
+      - ''
+      - '&#FFA800Features:'
+      - '&#FFA800⬩ &fView team rankings'
+      - '&#FFA800⬩ &fContribution breakdowns'
+      - ''
+      - '&#FFD24C▸ &eClick to view team top'
+    payouts:
+      title: Team Payouts
+      name: '&#40D45ATeam Payouts'
+      lore:
+      - ''
+      - '&fView scheduled payouts and bonuses'
+      - '&fbased on team performance.'
+      - ''
+      - '&#40D45AFeatures:'
+      - '&#40D45A⬩ &fSee payout schedule & tiers'
+      - '&#40D45A⬩ &fTrack contribution multipliers'
+      - '&#40D45A⬩ &fClaim eligible payouts'
+      - ''
+      - '&#FFD24C▸ &eClick to open payouts'
+  top:
+    entry-lore:
+    - ''
+    - '&#FADD5DLeaderboard'
+    - '&#FADD5D⬩ &fPlace: &#E04848#%place%'
+    - '&#FADD5D⬩ &fPoints: &#FF6EC7✦ %points%'
+    entry-click:
+    - ''
+    - '&#FFD24C▸ &eClick view Team Information'
+    empty:
+      name: '&#FF7575No teams yet'
+      lore:
+      - '&fEarn points to enter the Team Top!'
+    next:
+      name: '&aNext Page'
+    previous:
+      name: '&aPrevious Page'
+  your-team:
+    name: '&#55D8FFYour Team'
+    lore:
+    - ''
+    - '&#FADD5DLeadership'
+    - '&#FADD5D⬩ &fTeam: [%clan%]'
+    - '&#FADD5D⬩ &fLeader: &#FFA800%leader%'
+    - '&#FADD5D⬩ &fCo-Leaders: %vices%'
+    - ''
+    - '&#B4F85ALeaderboard'
+    - '&#B4F85A⬩ &fPosition: &#E04848#%place%'
+    - '&#B4F85A⬩ &fPoints: &#FF6EC7✦ %points%'
+    - ''
+    - '&#FFD24C▸ &eClick to view other members'
+    no-team:
+    - ''
+    - '&fYou are not in a team.'
+    - ''
+    - '&#FFD24C▸ &eClick to create or join one'
+  weekly-points:
+    name: '&#FADD5DWeekly Point System'
+    lore:
+    - ''
+    - '&fEarn points through PvP and'
+    - '&fevent objectives.'
+    - ''
+    - '&#FADD5DActions & Points'
+    - '&#FADD5D⬩ &fWin KoTH: &#FF6EC7✦ +%koth% Points'
+    - '&#FADD5D⬩ &fHold Outpost (1m): &#FF6EC7✦ +%outpost% Point'
+    - '&#FADD5D⬩ &fWin Stronghold: &#FF6EC7✦ +%stronghold% Points'
+    - '&#FADD5D⬩ &fWin Warzone: &#FF6EC7✦ +%warzone% Points'
+    - '&#FADD5D⬩ &fKill Boss: &#FF6EC7✦ +%boss% Points'
+    - '&#FADD5D⬩ &fLevel Up: &#FF6EC7✦ +%level% Points'
+  points:
+    name: '&#FADD5DPoint System'
+    lore:
+    - ''
+    - '&fEarn points through PvP and'
+    - '&fevent objectives.'
+    - ''
+    - '&#FADD5DActions & Points'
+    - '&#FADD5D⬩ &fWin KoTH: &#FF6EC7✦ +%koth% Points'
+    - '&#FADD5D⬩ &fHold Outpost (1m): &#FF6EC7✦ +%outpost% Point'
+    - '&#FADD5D⬩ &fWin Stronghold: &#FF6EC7✦ +%stronghold% Points'
+    - '&#FADD5D⬩ &fWin Warzone: &#FF6EC7✦ +%warzone% Points'
+    - '&#FADD5D⬩ &fKill Boss: &#FF6EC7✦ +%boss% Points'
+    - '&#FADD5D⬩ &fLevel Up: &#FF6EC7✦ +%level% Points'
+  payouts:
+    name-past: '&#61CF36Payout #%period%'
+    name-next: '&#E8CF3DPayout #%period%'
+    places:
+      1: '&#F3C7461st Place'
+      2: '&#BCBFC32nd Place'
+      3: '&#CBB77B3rd Place'
+    past-top:
+    - ''
+    - '&7This payout already happened'
+    - '&7on %date%.'
+    next-top:
+    - ''
+    - '&fThis payout will happen on &#E8CF3D%date%&f!'
+    - '&fMake sure to be ready!'
+    final-text:
+    - ''
+    - '&fThis is a &#D99CFFspecial final payout &fwhich'
+    - '&fis based on &#D99CFFtotal points earned &fby'
+    - '&fa team across this whole season!'
+    prize-top:
+    - ''
+    - '&#73D16CCompetition Prize:'
+    winners-top:
+    - ''
+    - '&#FADD5DPayout Winners:'
+    winner-line: '&7⬩ %place% &f%clan%: &#FF6EC7✦ %points% Points'
+    past-bottom:
+    - ''
+    - '&#73D16CThis payout has happened already!'
+    next-bottom:
+    - ''
+    - '&#FF7575There are only &#E8CF3D%left% &#FF7575left'
+    - '&#FF7575until this payout happens.'

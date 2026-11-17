@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * {@code team-top} (Pika "Team Top"): the teams of the Weekly Top of this payout period, 15 per page on slots
+ * {@code team-top} (Pika "Top bang hội"): the teams of the Weekly Top of this payout period, 15 per page on slots
  * 12-16, 21-25, 30-34 (top 30 = 2 pages); the arrow on 26 turns the page (back arrow on 20). 50 = Your Team,
  * 52 = Weekly Point System. A click on a team shows it in Team Members ({@code /clan info <team>}).
  */
@@ -63,7 +63,7 @@ public final class TeamTopTab implements MenuTab {
 
     @Override
     public String title(Player viewer) {
-        return gui().str("team-menu.tabs.top.title", "Team Top");
+        return gui().str("team-menu.tabs.top.title", "Top bang hội");
     }
 
     @Override

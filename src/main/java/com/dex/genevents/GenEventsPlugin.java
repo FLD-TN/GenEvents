@@ -164,7 +164,7 @@ public final class GenEventsPlugin extends JavaPlugin {
 
     public String clanDescription(UUID clan) {
         return clans.clan(clan).map(Clan::description).filter(d -> !d.isBlank())
-                .orElse(gui.str("team-top.no-description", "The default Team description! :)"));
+                .orElse(gui.str("team-top.no-description", "Bang hội chưa có mô tả"));
     }
 
     public com.dex.genevents.event.ChatGames chatGames() {

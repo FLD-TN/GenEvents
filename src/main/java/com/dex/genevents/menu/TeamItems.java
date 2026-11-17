@@ -43,7 +43,7 @@ final class TeamItems {
     static String vices(Clan c, Cfg gui) {
         List<String> out = new ArrayList<>();
         for (UUID m : c.members()) if (c.roleOf(m) == ClanRole.VICE) out.add(name(m));
-        return out.isEmpty() ? gui.str("team-menu.none", "None") : String.join(", ", out);
+        return out.isEmpty() ? gui.str("team-menu.none", "Không có") : String.join(", ", out);
     }
 
     /** The viewer's own head with their team (Pika "Your Team"); click = Team Members. */
@@ -51,7 +51,7 @@ final class TeamItems {
         Cfg gui = plugin.gui();
         UUID mine = plugin.clanOf(viewer.getUniqueId());
         Clan c = plugin.clan(mine).orElse(null);
-        String title = gui.str("team-menu.your-team.name", "&#55D8FFYour Team");
+        String title = gui.str("team-menu.your-team.name", "&#55D8FFBang hội của bạn");
         if (c == null) return head(viewer.getUniqueId(), title, gui.list("team-menu.your-team.no-team"));
         int place = 0;
         for (int i = 0; i < ranking.size(); i++) if (ranking.get(i).clan().equals(mine)) place = i + 1;

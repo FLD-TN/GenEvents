@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * {@code team-payouts} (Pika "Team Payouts"): one item per payout of the season on row 2 (slots by the number of
+ * {@code team-payouts} (Pika "Giải thưởng bang hội"): one item per payout of the season on row 2 (slots by the number of
  * payouts, {@code team-menu.payouts.slots}). Past payouts show their date, prizes and winners; the next ones the
  * date, prizes and a countdown; the last one is the season-total payout (crown head). 49 = Your Team,
  * 51 = Point System.
@@ -49,7 +49,7 @@ public final class PayoutsTab implements MenuTab {
 
     @Override
     public String title(Player viewer) {
-        return gui().str("team-menu.tabs.payouts.title", "Team Payouts");
+        return gui().str("team-menu.tabs.payouts.title", "Giải thưởng bang hội");
     }
 
     private String date(long ms) {
@@ -110,7 +110,7 @@ public final class PayoutsTab implements MenuTab {
                 int rank = 0;
                 for (Map.Entry<String, Long> w : plugin.payouts().winners(period)) {
                     rank++;
-                    lore.add(Text.fill(gui().str(p + "winner-line", "&7⬩ %place% &f%clan%: &#FF6EC7✦ %points% Points"),
+                    lore.add(Text.fill(gui().str(p + "winner-line", "&7⬩ %place% &f%clan%: &#FF6EC7%points% điểm"),
                             "place", place(rank), "clan", Text.plain(w.getKey()),
                             "points", Numbers.grouped(w.getValue())));
                 }
@@ -119,7 +119,7 @@ public final class PayoutsTab implements MenuTab {
                 lore.addAll(Text.fill(gui().list(p + "next-bottom"), ph));
             }
             String item = fin ? "final" : "payout";
-            String name = Text.fill(gui().str(p + (paid ? "name-past" : "name-next"), "Payout #%period%"), ph);
+            String name = Text.fill(gui().str(p + (paid ? "name-past" : "name-next"), "Đợt thưởng #%period%"), ph);
             ItemStack icon = Icons.texture(Icons.of(Icons.material(gui().str(p + item + ".material",
                             fin ? "PLAYER_HEAD" : "EMERALD"), Material.EMERALD), name, lore),
                     gui().str(p + item + ".texture", ""));

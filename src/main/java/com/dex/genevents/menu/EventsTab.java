@@ -56,11 +56,11 @@ public final class EventsTab implements MenuTab {
 
     @Override
     public String title(Player viewer) {
-        return gui().str("tabs.events.title", "Games & Events");
+        return gui().str("tabs.events.title", "Sự kiện");
     }
 
     private String next(long ms) {
-        return ms < 0 ? gui().str("games.not-scheduled", "&7Not scheduled") : WeekClock.duration(ms);
+        return ms < 0 ? gui().str("games.not-scheduled", "&7Chưa có lịch") : WeekClock.duration(ms);
     }
 
     private static String clock(long ms) {
@@ -119,7 +119,7 @@ public final class EventsTab implements MenuTab {
         String state = owner != null ? "capped" : capper != null ? "capturing" : "neutral";
         long at = ev.outpostCapturedAt(z.id());
         Location l = z.center();
-        String nobody = gui().str("games.nobody", "&cNobody");
+        String nobody = gui().str("games.nobody", "&cChưa có ai");
         Object[] ph = {"state", gui().str("games.states." + state, state), "progress", progress,
                 "capper", capper != null ? plugin.clanName(capper) : owner != null ? plugin.clanName(owner) : nobody,
                 "owner", owner == null ? nobody : plugin.clanName(owner),
@@ -136,12 +136,12 @@ public final class EventsTab implements MenuTab {
         EventService.Running r = plugin.events().running().get(z.id());
         int need = plugin.cfg().integer("capture-seconds." + type, 180);
         Location l = z.center();
-        Object[] ph = {"status", gui().str(r == null ? "games.inactive" : "games.active", r == null ? "Not Active" : "Active"),
+        Object[] ph = {"status", gui().str(r == null ? "games.inactive" : "games.active", r == null ? "&cChưa diễn ra" : "&aĐang diễn ra"),
                 "capture", r == null ? "-" : r.progress() + "/" + need + "s",
-                "contested", r == null || r.capper() == null ? gui().str("games.nobody", "&cNobody") : plugin.clanName(r.capper()),
+                "contested", r == null || r.capper() == null ? gui().str("games.nobody", "&cChưa có ai") : plugin.clanName(r.capper()),
                 "percent", r == null ? 0 : Math.min(100, r.progress() * 100 / Math.max(1, need)),
                 "x", l == null ? "?" : l.getBlockX(), "z", l == null ? "?" : l.getBlockZ(),
-                "next", r != null ? gui().str("games.running-now", "&aRunning now") : next(plugin.events().untilNextZone(z.id())),
+                "next", r != null ? gui().str("games.running-now", "&aĐang diễn ra") : next(plugin.events().untilNextZone(z.id())),
                 "left", r == null ? "-" : WeekClock.duration(Math.max(0, r.endsAt() - System.currentTimeMillis()))};
         List<String> lore = new ArrayList<>(c.list("description"));
         lore.addAll(Text.fill(gui().list("games." + type + "-lore"), ph));
@@ -184,7 +184,7 @@ public final class EventsTab implements MenuTab {
         List<String> lore = new ArrayList<>(c.list("description"));
         lore.addAll(Text.fill(gui().list("games.chatgames-lore"),
                 "type", gui().str("games.chatgame-types." + g.nextType(), g.nextType()),
-                "next", g.running() ? gui().str("games.running-now", "&aRunning now") : WeekClock.duration(g.untilNext()),
+                "next", g.running() ? gui().str("games.running-now", "&aĐang diễn ra") : WeekClock.duration(g.untilNext()),
                 "reward", plugin.cfg().str("chat-games.reward-text", "$1.000.000")));
         return lore;
     }
@@ -217,7 +217,7 @@ public final class EventsTab implements MenuTab {
 
         @Override
         protected String title() {
-            return Text.fill(gui().str("games.preview-title", "%name% Rewards"), "name", Text.plain(item.str("name", "")));
+            return Text.fill(gui().str("games.preview-title", "Quà %name%"), "name", Text.plain(item.str("name", "")));
         }
 
         @Override

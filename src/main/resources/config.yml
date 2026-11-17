@@ -70,13 +70,13 @@ payout:
   # Chữ hiện trong tab Team Payouts cho từng hạng (chỉ hiển thị)
   display:
     ranks:
-      1: '&e500 Xu &7each member'
-      2: '&e250 Xu &7each member'
-      3: '&e125 Xu &7each member'
+      1: '&e500 Xu &7mỗi thành viên'
+      2: '&e250 Xu &7mỗi thành viên'
+      3: '&e125 Xu &7mỗi thành viên'
     final-ranks:
-      1: '&e2.000 Xu &7each member'
-      2: '&e1.000 Xu &7each member'
-      3: '&e500 Xu &7each member'
+      1: '&e2.000 Xu &7mỗi thành viên'
+      2: '&e1.000 Xu &7mỗi thành viên'
+      3: '&e500 Xu &7mỗi thành viên'
   # Thưởng mỗi hạng: member-commands (%player% %clan% %rank% %points% %period%), clan-commands
   # Ví dụ phát Xu (PlayerPoints) cho từng thành viên: member-commands: ['points give %player% 500']
   ranks:
@@ -121,6 +121,6 @@ chat-games:
   guess-max: 100
   types: [guess-number, unscramble, math, type]
   words: [generator, turret, outpost, stronghold, diamond, netherite, protection, treasure, bounty, souls]
-  reward-text: '$1.000.000 Money'
+  reward-text: '$1.000.000 tiền'
   reward-commands:
     - 'eco give %player% 1000000'
