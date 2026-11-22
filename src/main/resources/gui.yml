@@ -239,12 +239,13 @@ games:
       material: CARVED_PUMPKIN
       name: '&#7CFC00Gate KoTH'
       warp: 'warp koth'
+      # Chuột phải = xem phần thưởng của voucher này (GenVoucher)
+      voucher: hom-koth
       description:
         - ''
-        - '&fChiếm KoTH này khi đang diễn ra'
-        - '&fđể nhận &eKoTH Loot Box &fở Warzone.'
-        - '&fSống sót và lấy quà trước!'
-      loot: ['Key crate', 'Totem ngẫu nhiên', 'Trang bị']
+        - '&fGiữ vùng KoTH lâu nhất khi đang'
+        - '&fdiễn ra để nhận &#FFD166Hòm KOTH&f.'
+      loot: ['Chìa khoá crate', 'Totem ngẫu nhiên', 'Trang bị', 'Phiếu máy ngẫu nhiên']
       preview:
         keys: { material: TRIPWIRE_HOOK, name: '&eKey crate' }
         totem: { material: TOTEM_OF_UNDYING, name: '&6Totem ngẫu nhiên' }
@@ -256,13 +257,14 @@ games:
       material: WITHER_SKELETON_SKULL
       name: '&#B57BFFBang Hội Chiến'
       warp: 'warp stronghold'
+      voucher: hom-bang-hoi-chien
       description:
         - ''
         - '&fBang giữ vùng lâu nhất thắng.'
         - '&fCần có bang hội để tham gia.'
-        - '&fThắng để nhận &bBang Hội Chiến Loot Box'
-        - '&fđầy quà cao cấp.'
-      loot: ['Key crate', 'Totem ngẫu nhiên', 'Trang bị']
+        - '&fMỗi thành viên bang thắng nhận'
+        - '&f1 &#B57BFFHòm Bang Hội Chiến&f.'
+      loot: ['Chìa khoá crate', 'Totem ngẫu nhiên', 'Trang bị', 'Phiếu máy ngẫu nhiên']
       preview:
         keys: { material: TRIPWIRE_HOOK, name: '&eKey crate' }
         totem: { material: TOTEM_OF_UNDYING, name: '&6Totem ngẫu nhiên' }

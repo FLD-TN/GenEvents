@@ -58,6 +58,7 @@ public final class GenEventsPlugin extends JavaPlugin {
     private EventService events;
     private MapGens mapGens;
     private com.dex.genevents.event.KothDisplay kothDisplay;
+    private GenMenuApi.DamageBonus outpostBonus;
     private ClanService clans;
     private Object papi;
 
@@ -86,7 +87,10 @@ public final class GenEventsPlugin extends JavaPlugin {
         reload();
         events.loadOutposts();
 
-        getServer().getPluginManager().registerEvents(new EventListener(this), this);
+        EventListener listener = new EventListener(this);
+        getServer().getPluginManager().registerEvents(listener, this);
+        outpostBonus = listener.outpostBonus;
+        GenMenuApi.addDamageBonus(outpostBonus);
         chatGames = new com.dex.genevents.event.ChatGames(this);
         getServer().getPluginManager().registerEvents(chatGames, this);
         PluginCommand c = getCommand("genevents");
@@ -129,6 +133,7 @@ public final class GenEventsPlugin extends JavaPlugin {
     public void onDisable() {
         try {
             for (String id : List.of("events", "team-top", "team-payouts")) GenMenuApi.unregisterTab(id);
+            if (outpostBonus != null) GenMenuApi.removeDamageBonus(outpostBonus);
             GenMenuApi.teamStanding((java.util.function.Function<UUID, long[]>) null);
         } catch (Throwable ignored) {
             // GenCore already gone

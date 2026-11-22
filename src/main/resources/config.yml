@@ -66,10 +66,12 @@ rewards:
   online-only: true
   # KOTH: người thắng nhận player-commands (%player% %clan% %event%); điểm về bang của người đó
   koth:
-    player-commands: []
+    player-commands:
+      - 'genvoucher give %player% hom-koth 1'
   # Bang Hội Chiến: mọi thành viên bang thắng nhận member-commands
   stronghold:
-    member-commands: []
+    member-commands:
+      - 'genvoucher give %player% hom-bang-hoi-chien 1'
     clan-commands: []
   warzone:
     member-commands: []

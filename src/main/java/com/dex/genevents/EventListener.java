@@ -4,11 +4,9 @@ import com.dex.gencore.api.event.SeasonPhaseEvent;
 import com.dex.genclans.api.event.ClanDisbandEvent;
 import com.dex.genevents.zone.Zones;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 
 /** Outpost damage buffs, kills (warzones, kill points), payouts on the weekly rollover, disbanded clans. */
@@ -20,17 +18,18 @@ public final class EventListener implements Listener {
         this.plugin = plugin;
     }
 
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onDamage(EntityDamageByEntityEvent event) {
-        Player attacker = event.getDamager() instanceof Player p ? p
-                : event.getDamager() instanceof Projectile pr && pr.getShooter() instanceof Player p2 ? p2 : null;
-        double mult = 1;
-        if (attacker != null) mult += plugin.events().buff(attacker.getUniqueId(), Zones.Buff.DAMAGE_DEALT) / 100.0;
-        if (event.getEntity() instanceof Player victim) {
-            mult -= plugin.events().buff(victim.getUniqueId(), Zones.Buff.DAMAGE_TAKEN) / 100.0;
+    /** Outpost damage buffs: added up with the other bonuses (set boosts) and capped by GenCore. */
+    public final com.dex.gencore.api.GenMenuApi.DamageBonus outpostBonus = new com.dex.gencore.api.GenMenuApi.DamageBonus() {
+        @Override
+        public double dealt(Player attacker, org.bukkit.entity.LivingEntity victim) {
+            return plugin.events().buff(attacker.getUniqueId(), Zones.Buff.DAMAGE_DEALT);
         }
-        if (mult != 1) event.setDamage(event.getDamage() * Math.max(0, mult));
-    }
+
+        @Override
+        public double taken(Player victim, Player attacker) {
+            return plugin.events().buff(victim.getUniqueId(), Zones.Buff.DAMAGE_TAKEN);
+        }
+    };
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onDeath(PlayerDeathEvent event) {

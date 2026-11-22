@@ -11,3 +11,8 @@ payout:
       3: '&e500 Xu &7each member'
 chat-games:
   reward-text: $1.000.000 Money
+rewards:
+  koth:
+    player-commands: []
+  stronghold:
+    member-commands: []

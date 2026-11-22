@@ -189,6 +189,15 @@ games:
           name: '&6Random Totem'
         gear:
           name: '&bEquipment'
+      description~2:
+      - ''
+      - '&fChiếm KoTH này khi đang diễn ra'
+      - '&fđể nhận &eKoTH Loot Box &fở Warzone.'
+      - '&fSống sót và lấy quà trước!'
+      loot~2:
+      - Key crate
+      - Totem ngẫu nhiên
+      - Trang bị
     stronghold:
       name: '&#B57BFFStronghold Overview'
       description:
@@ -213,6 +222,16 @@ games:
       - '&fGiành quyền kiểm soát &#B57BFFStronghold&f.'
       - '&fThắng để nhận &bStronghold Loot Box'
       - '&fđầy quà cao cấp.'
+      description~3:
+      - ''
+      - '&fBang giữ vùng lâu nhất thắng.'
+      - '&fCần có bang hội để tham gia.'
+      - '&fThắng để nhận &bBang Hội Chiến Loot Box'
+      - '&fđầy quà cao cấp.'
+      loot~2:
+      - Key crate
+      - Totem ngẫu nhiên
+      - Trang bị
     dragon-boss:
       drops:
       - '&bTotem Of Undying &f25%'

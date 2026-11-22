@@ -94,6 +94,12 @@ public final class EventsTab implements MenuTab {
 
     private void click(Player p, Cfg c, String type, ClickType click) {
         boolean preview = type.equals("boss") || click == ClickType.RIGHT;
+        // the rewards of a GenVoucher (Hòm KOTH, Hòm Bang Hội Chiến): its own preview with the chances
+        String voucher = c.str("voucher", "");
+        if (preview && !voucher.isBlank() && Bukkit.getPluginManager().isPluginEnabled("GenVoucher")) {
+            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "genvoucher preview " + voucher + " " + p.getName());
+            return;
+        }
         if (preview && c.section("preview") != null) {
             new Preview(p, c).open();
             return;
