@@ -98,7 +98,7 @@ payout:
     3:
       member-commands: []
 
-# Máy có sẵn ở map sự kiện, không ai sở hữu: rơi đồ máy cho ai nhặt được. generator = id trong generators.yml của GenCore
+# Máy có sẵn ở map sự kiện, không ai sở hữu: rơi vật phẩm cho ai nhặt được. generator = id trong generators.yml của GenCore
 map-gens: {}
 #  center-1:
 #    world: genpvp_events
