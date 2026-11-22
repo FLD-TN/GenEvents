@@ -96,7 +96,7 @@ public final class TeamTopTab implements MenuTab {
             lore.addAll(Text.fill(gui().list("team-menu.top.entry-lore"), "place", Numbers.grouped(index + 1),
                     "points", Numbers.grouped(e.points())));
             for (UUID member : c.members()) {
-                lore.add(Text.fill(gui().str("team-menu.top.member", "  &f⬩ %player%"), "player", TeamItems.name(member)));
+                lore.add(Text.fill(gui().str("team-menu.top.member", "  &f&l◦&f %player%"), "player", TeamItems.name(member)));
             }
             lore.addAll(gui().list("team-menu.top.entry-click"));
             String key = c.key();

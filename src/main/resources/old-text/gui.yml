@@ -54,6 +54,20 @@ tabs:
     - '&#FFD24C⬩ &fWarzone & kho báu'
     - ''
     - '&eChuột trái để mở'
+    lore~4:
+    - '&fChiếm mục tiêu, tranh đoạt'
+    - '&fchiến trường để lấy chiến lợi phẩm.'
+    - ''
+    - '&#FF5555KOTH tiếp theo: &f%koth%'
+    - '&#FF5555Bang Hội Chiến tiếp theo: &f%stronghold%'
+    - ''
+    - '&#FF6EC7Gồm có:'
+    - '&#FFD24C⬩ &fSự kiện KOTH'
+    - '&#FFD24C⬩ &fOutpost'
+    - '&#FFD24C⬩ &fBang Hội Chiến'
+    - '&#FFD24C⬩ &fWarzone & kho báu'
+    - ''
+    - '&eChuột trái để mở'
   team-top:
     title: Team Top
     name: '&#FFD24CTeam Top'
@@ -66,6 +80,15 @@ tabs:
     - '&#FFD24C⬩ &fWeekly point system'
     - ''
     - '&eClick to view team top'
+    lore~2:
+    - '&fTranh top bảng xếp hạng'
+    - '&fqua sự kiện, hạ gục và chiếm đóng.'
+    - ''
+    - '&#FF6EC7Gồm có:'
+    - '&#FFD24C⬩ &fXem hạng các bang hội'
+    - '&#FFD24C⬩ &fTính điểm theo tuần'
+    - ''
+    - '&eChuột trái để xem'
   team-payouts:
     title: Team Payouts
     name: '&#55FF55Team Payouts'
@@ -79,6 +102,16 @@ tabs:
     - '&#FFD24C⬩ &fFinal season payout'
     - ''
     - '&eClick to view payouts'
+    lore~2:
+    - '&fCác bang hội mạnh nhất mỗi đợt'
+    - '&ftrao thưởng sẽ nhận giải.'
+    - ''
+    - '&#FF6EC7Gồm có:'
+    - '&#FFD24C⬩ &fNgày trao & đếm ngược'
+    - '&#FFD24C⬩ &fGiải thưởng & người thắng trước'
+    - '&#FFD24C⬩ &fĐợt thưởng cuối mùa'
+    - ''
+    - '&eChuột trái để xem'
 games:
   not-scheduled: '&7Not scheduled'
   running-now: '&aRunning now'
@@ -230,6 +263,7 @@ games:
       - Totem ngẫu nhiên
       - Trang bị
       - Phiếu máy ngẫu nhiên
+      loot-line: '&c⬩ &f%line%'
     stronghold:
       name: '&#B57BFFStronghold Overview'
       description:
@@ -276,6 +310,7 @@ games:
       - Totem ngẫu nhiên
       - Trang bị
       - Phiếu máy ngẫu nhiên
+      loot-line: '&#FA912E⬩ &f%line%'
     dragon-boss:
       drops:
       - '&bTotem Of Undying &f25%'
@@ -304,6 +339,8 @@ games:
       - '&fEvery &#FFD24C30 seconds &fyou stand in one of the'
       - '&ftreasure zones, you get a special'
       - '&fBlaze Rod drop!'
+      drops:
+      - '&#7CFC00⬩ &fBlaze Rod &a$10.000.000'
     chat-games:
       name: '&#55FFFFChat Games'
       description:
@@ -365,6 +402,55 @@ games:
   - '&c⬩ &fVị trí: &eX: %x%, Z: %z%'
   - '&c⬩ &fBắt đầu sau: &e%next%'
   - ''
+  koth-lore~5:
+  - ''
+  - '&c&lThông Tin KOTH'
+  - '&c⬩ &fTrạng thái: %status%'
+  - '&c⬩ &fĐang chiếm: %contested%'
+  - '&c⬩ &fDẫn đầu: %leader% &7(%capture%)'
+  - ''
+  - '&c&lToạ Độ'
+  - '&c⬩ &fVị trí: &eX: %x%, Z: %z%'
+  - '&c⬩ &fBắt đầu sau: &e%next%'
+  - ''
+  stronghold-lore~4:
+  - ''
+  - '&#FA912E&lT&#F99832&lr&#F89F36&lạ&#F8A73A&ln&#F7AE3E&lg &#F6B542&lT&#F5BC46&lh&#F4C44A&lá&#F4CB4D&li &#F3D251&lS&#F2D955&lự &#F1E059&lK&#F1E85D&li&#F0EF61&lệ&#EFF665&ln'
+  - '&#FA912E⬩ &fĐang diễn ra: %status%'
+  - '&#FA912E⬩ &fBang dẫn đầu: %leader% &7(%capture%)'
+  - '&#FA912E⬩ &fLần tới: &e%next%'
+  - ''
+  warzone-lore~2:
+  - ''
+  - '&#FF5555Trạng thái sự kiện'
+  - '&7⬩ &fĐang diễn ra: %status%'
+  - '&7⬩ &fLần tới: &e%next%'
+  - ''
+  treasure-lore~2:
+  - ''
+  - '&#55FFFFMở sau'
+  - '&#55FFFF⬩ &f%next%'
+  - ''
+  - '&#7CFC00Vật phẩm rơi'
+  chatgames-lore~2:
+  - ''
+  - '&#55FFFFTrò tiếp theo'
+  - '&#55FFFF⬩ &fLoại: %type%'
+  - '&#55FFFF⬩ &fBắt đầu sau: &e%next%'
+  - ''
+  - '&#7CFC00Phần thưởng'
+  - '&#7CFC00⬩ &a%reward%'
+  - ''
+  - '&7Gõ nhanh, nghĩ nhanh hơn!'
+  loot-line: '&7⬩ &f%line%'
+  drop-line: ' &7⬩ %line%'
+  boss-bottom~2:
+  - ''
+  - ' &fVị trí boss:'
+  - ' &7⬩ &e%location%'
+  - ''
+  - '&8[&#7CFC9AChuột trái để xem quà Boss Loot Bag&8]'
+  schedule-line: '&#FFD24C⬩ &f%type%: &e%next%'
 team-menu:
   none: None
   tabs:
@@ -381,6 +467,16 @@ team-menu:
       - '&#FFA800⬩ &fContribution breakdowns'
       - ''
       - '&#FFD24C▸ &eClick to view team top'
+      lore~2:
+      - ''
+      - '&fTranh top bảng xếp hạng'
+      - '&fqua soul, hạ gục và chiếm đóng.'
+      - ''
+      - '&#FFA800Gồm có:'
+      - '&#FFA800⬩ &fXem hạng các bang hội'
+      - '&#FFA800⬩ &fChi tiết đóng góp'
+      - ''
+      - '&8[&#7CFC9AChuột trái để xem&8]'
     payouts:
       title: Team Payouts
       name: '&#40D45ATeam Payouts'
@@ -395,6 +491,17 @@ team-menu:
       - '&#40D45A⬩ &fClaim eligible payouts'
       - ''
       - '&#FFD24C▸ &eClick to open payouts'
+      lore~2:
+      - ''
+      - '&fXem lịch trao thưởng và thưởng thêm'
+      - '&ftheo thành tích bang hội.'
+      - ''
+      - '&#40D45AGồm có:'
+      - '&#40D45A⬩ &fLịch trao & các mức thưởng'
+      - '&#40D45A⬩ &fTheo dõi hệ số đóng góp'
+      - '&#40D45A⬩ &fNhận thưởng đủ điều kiện'
+      - ''
+      - '&8[&#7CFC9AChuột trái để mở&8]'
   top:
     entry-lore:
     - ''
@@ -412,6 +519,12 @@ team-menu:
       name: '&aNext Page'
     previous:
       name: '&aPrevious Page'
+    entry-lore~2:
+    - ''
+    - '&#FADD5DBảng xếp hạng'
+    - '&#FADD5D⬩ &fHạng: &#E04848#%place%'
+    - '&#FADD5D⬩ &fĐiểm: &#FF6EC7%points%'
+    member: '  &f⬩ %player%'
   your-team:
     name: '&#55D8FFYour Team'
     lore:
@@ -431,6 +544,18 @@ team-menu:
     - '&fYou are not in a team.'
     - ''
     - '&#FFD24C▸ &eClick to create or join one'
+    lore~2:
+    - ''
+    - '&#FADD5DBan lãnh đạo'
+    - '&#FADD5D⬩ &fBang hội: [%clan%]'
+    - '&#FADD5D⬩ &fMinh Chủ: &#FFA800%leader%'
+    - '&#FADD5D⬩ &fPhó Bang: %vices%'
+    - ''
+    - '&#B4F85ABảng xếp hạng'
+    - '&#B4F85A⬩ &fHạng: &#E04848#%place%'
+    - '&#B4F85A⬩ &fĐiểm: &#FF6EC7%points%'
+    - ''
+    - '&8[&#7CFC9AChuột trái để xem thành viên&8]'
   weekly-points:
     name: '&#FADD5DWeekly Point System'
     lore:
@@ -464,6 +589,18 @@ team-menu:
     - ''
     - '&#FADD5DHoạt động & điểm'
     - '&#FADD5D⬩ &fThắng KoTH: &#FF6EC7+%koth% điểm'
+    - '&#FADD5D⬩ &fGiữ Outpost (1 phút): &#FF6EC7+%outpost% điểm'
+    - '&#FADD5D⬩ &fThắng Bang Hội Chiến: &#FF6EC7+%stronghold% điểm'
+    - '&#FADD5D⬩ &fThắng Warzone: &#FF6EC7+%warzone% điểm'
+    - '&#FADD5D⬩ &fHạ boss: &#FF6EC7+%boss% điểm'
+    - '&#FADD5D⬩ &fLên Level: &#FF6EC7+%level% điểm'
+    lore~4:
+    - ''
+    - '&fKiếm điểm qua PvP và'
+    - '&fmục tiêu sự kiện.'
+    - ''
+    - '&#FADD5DHoạt động & điểm'
+    - '&#FADD5D⬩ &fThắng KOTH: &#FF6EC7+%koth% điểm'
     - '&#FADD5D⬩ &fGiữ Outpost (1 phút): &#FF6EC7+%outpost% điểm'
     - '&#FADD5D⬩ &fThắng Bang Hội Chiến: &#FF6EC7+%stronghold% điểm'
     - '&#FADD5D⬩ &fThắng Warzone: &#FF6EC7+%warzone% điểm'
@@ -507,6 +644,18 @@ team-menu:
     - '&#FADD5D⬩ &fThắng Warzone: &#FF6EC7+%warzone% điểm'
     - '&#FADD5D⬩ &fHạ boss: &#FF6EC7+%boss% điểm'
     - '&#FADD5D⬩ &fLên Level: &#FF6EC7+%level% điểm'
+    lore~4:
+    - ''
+    - '&fKiếm điểm qua PvP và'
+    - '&fmục tiêu sự kiện.'
+    - ''
+    - '&#FADD5DHoạt động & điểm'
+    - '&#FADD5D⬩ &fThắng KOTH: &#FF6EC7+%koth% điểm'
+    - '&#FADD5D⬩ &fGiữ Outpost (1 phút): &#FF6EC7+%outpost% điểm'
+    - '&#FADD5D⬩ &fThắng Bang Hội Chiến: &#FF6EC7+%stronghold% điểm'
+    - '&#FADD5D⬩ &fThắng Warzone: &#FF6EC7+%warzone% điểm'
+    - '&#FADD5D⬩ &fHạ boss: &#FF6EC7+%boss% điểm'
+    - '&#FADD5D⬩ &fLên Level: &#FF6EC7+%level% điểm'
   payouts:
     name-past: '&#61CF36Payout #%period%'
     name-next: '&#E8CF3DPayout #%period%'
@@ -541,3 +690,4 @@ team-menu:
     - ''
     - '&#FF7575There are only &#E8CF3D%left% &#FF7575left'
     - '&#FF7575until this payout happens.'
+    winner-line~2: '&7⬩ %place% &f%clan%: &#FF6EC7%points% điểm'

@@ -110,7 +110,7 @@ public final class PayoutsTab implements MenuTab {
                 int rank = 0;
                 for (Map.Entry<String, Long> w : plugin.payouts().winners(period)) {
                     rank++;
-                    lore.add(Text.fill(gui().str(p + "winner-line", "&7⬩ %place% &f%clan%: &#FF6EC7%points% điểm"),
+                    lore.add(Text.fill(gui().str(p + "winner-line", "&7&l◦&7 %place% &f%clan%: &#FF6EC7%points% điểm"),
                             "place", place(rank), "clan", Text.plain(w.getKey()),
                             "points", Numbers.grouped(w.getValue())));
                 }

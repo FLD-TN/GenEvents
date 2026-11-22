@@ -165,7 +165,7 @@ public final class EventsTab implements MenuTab {
         if (c.list("loot").isEmpty()) return out;
         // the item's own loot-top / loot-line (colour of its event), else the shared ones
         out.addAll(c.list("loot-top").isEmpty() ? gui().list("games.loot-top") : c.list("loot-top"));
-        String fmt = c.str("loot-line", gui().str("games.loot-line", "&#FFD24C⬩ &f%line%"));
+        String fmt = c.str("loot-line", gui().str("games.loot-line", "&#FFD24C&l◦&#FFD24C &f%line%"));
         for (String line : c.list("loot")) out.add(Text.fill(fmt, "line", line));
         out.add("");
         return out;
@@ -185,7 +185,7 @@ public final class EventsTab implements MenuTab {
                 "next", next(plugin.events().untilNextSchedule(c.str("schedule", ""))),
                 "location", c.str("location", "-")};
         List<String> lore = new ArrayList<>(Text.fill(gui().list("games.boss-top"), ph));
-        for (String d : c.list("drops")) lore.add(Text.fill(gui().str("games.drop-line", "&#FFD24C⬩ %line%"), "line", d));
+        for (String d : c.list("drops")) lore.add(Text.fill(gui().str("games.drop-line", "&#FFD24C&l◦&#FFD24C %line%"), "line", d));
         lore.addAll(Text.fill(gui().list("games.boss-bottom"), ph));
         return lore;
     }
@@ -203,7 +203,7 @@ public final class EventsTab implements MenuTab {
     private List<String> schedule(Cfg c) {
         List<String> lore = new ArrayList<>(c.list("lore"));
         for (Zones.Type t : new Zones.Type[]{Zones.Type.KOTH, Zones.Type.STRONGHOLD, Zones.Type.WARZONE, Zones.Type.TREASURE}) {
-            lore.add(Text.fill(gui().str("games.schedule-line", "&#FFD24C⬩ &f%type%: &e%next%"),
+            lore.add(Text.fill(gui().str("games.schedule-line", "&#FFD24C&l◦&#FFD24C &f%type%: &e%next%"),
                     "type", gui().str("games.types." + t.name().toLowerCase(Locale.ROOT), t.name()),
                     "next", next(plugin.events().untilNextOf(t))));
         }
