@@ -122,24 +122,24 @@ games:
   # %status% %contested% (người đang giữ) %leader% (dẫn đầu) %capture% (thời gian của người dẫn đầu) %x% %z% %next% %left%
   koth-lore:
     - ''
-    - '&#7CFC00Thông tin KoTH'
-    - '&7⬩ &fTrạng thái: %status%'
-    - '&7⬩ &fĐang chiếm: %contested%'
-    - '&7⬩ &fDẫn đầu: %leader% &e%capture%'
+    - '&c&lThông Tin KoTH'
+    - '&c⬩ &fTrạng thái: %status%'
+    - '&c⬩ &fĐang chiếm: %contested%'
+    - '&c⬩ &fDẫn đầu: %leader% &7(%capture%)'
     - ''
-    - '&#7CFC00Toạ độ'
-    - '&7⬩ &fVị trí: &eX: %x%, Z: %z%'
-    - '&7⬩ &fBắt đầu sau: &e%next%'
+    - '&c&lToạ Độ'
+    - '&c⬩ &fVị trí: &eX: %x%, Z: %z%'
+    - '&c⬩ &fBắt đầu sau: &e%next%'
     - ''
   koth-click:
     - '&8[&#7CFC9AChuột trái để dịch chuyển&8]'
     - '&8[&#7FDBFFChuột phải để xem trước phần thưởng&8]'
   stronghold-lore:
     - ''
-    - '&#B57BFFTrạng thái sự kiện'
-    - '&7⬩ &fĐang diễn ra: %status%'
-    - '&7⬩ &fBang dẫn đầu: %leader% &e%capture%'
-    - '&7⬩ &fLần tới: &e%next%'
+    - '&#FA912E&lT&#F99832&lr&#F89F36&lạ&#F8A73A&ln&#F7AE3E&lg &#F6B542&lT&#F5BC46&lh&#F4C44A&lá&#F4CB4D&li &#F3D251&lS&#F2D955&lự &#F1E059&lK&#F1E85D&li&#F0EF61&lệ&#EFF665&ln'
+    - '&#FA912E⬩ &fĐang diễn ra: %status%'
+    - '&#FA912E⬩ &fBang dẫn đầu: %leader% &7(%capture%)'
+    - '&#FA912E⬩ &fLần tới: &e%next%'
     - ''
   stronghold-click:
     - '&8[&#7CFC9AChuột trái để dịch chuyển&8]'
@@ -237,14 +237,19 @@ games:
       type: koth
       zone: koth
       material: CARVED_PUMPKIN
-      name: '&#7CFC00Gate KoTH'
+      name: '&c&lGate KoTH'
       warp: 'warp koth'
       # Chuột phải = xem phần thưởng của voucher này (GenVoucher)
       voucher: hom-koth
       description:
         - ''
-        - '&fGiữ vùng KoTH lâu nhất khi đang'
-        - '&fdiễn ra để nhận &#FFD166Hòm KOTH&f.'
+        - '&fGiữ vùng KoTH lâu nhất khi sự'
+        - '&fkiện diễn ra để nhận &cHòm KOTH&f.'
+        - '&fTính theo cá nhân, hãy sống sót'
+        - '&fvà giữ vùng lâu hơn đối thủ!'
+      loot-top:
+        - '&c&lPhần Thưởng Có Thể Nhận'
+      loot-line: '&c⬩ &f%line%'
       loot: ['Chìa khoá crate', 'Totem ngẫu nhiên', 'Trang bị', 'Phiếu máy ngẫu nhiên']
       preview:
         keys: { material: TRIPWIRE_HOOK, name: '&eKey crate' }
@@ -255,15 +260,20 @@ games:
       type: stronghold
       zone: stronghold
       material: WITHER_SKELETON_SKULL
-      name: '&#B57BFFBang Hội Chiến'
+      # Màu / gradient theo Bang Hội Chiến của BoxPvP (ClanKoth: #FA912E -> #EFF665)
+      name: '&#FA912E&lB&#F99A33&la&#F8A338&ln&#F7AD3D&lg &#F6B642&lH&#F5BF47&lộ&#F4C84C&li &#F3D151&lC&#F2DA56&lh&#F1E45B&li&#F0ED60&lế&#EFF665&ln'
       warp: 'warp stronghold'
       voucher: hom-bang-hoi-chien
       description:
         - ''
-        - '&fBang giữ vùng lâu nhất thắng.'
+        - '&fGiành quyền kiểm soát &#FA912EBang'
+        - '&#FA912EHội Chiến&f. Bang giữ vùng lâu nhất'
+        - '&fthắng, mỗi thành viên nhận một'
+        - '&#FA912EHòm Bang Hội Chiến &fquà cao cấp.'
         - '&fCần có bang hội để tham gia.'
-        - '&fMỗi thành viên bang thắng nhận'
-        - '&f1 &#B57BFFHòm Bang Hội Chiến&f.'
+      loot-top:
+        - '&#FA912E&lP&#F99731&lh&#F99C34&lầ&#F8A237&ln &#F8A73A&lT&#F7AD3D&lh&#F6B340&lư&#F6B843&lở&#F5BE46&ln&#F4C44A&lg &#F4C94D&lC&#F3CF50&ló &#F3D453&lT&#F2DA56&lh&#F1E059&lể &#F1E55C&lN&#F0EB5F&lh&#F0F062&lậ&#EFF665&ln'
+      loot-line: '&#FA912E⬩ &f%line%'
       loot: ['Chìa khoá crate', 'Totem ngẫu nhiên', 'Trang bị', 'Phiếu máy ngẫu nhiên']
       preview:
         keys: { material: TRIPWIRE_HOOK, name: '&eKey crate' }

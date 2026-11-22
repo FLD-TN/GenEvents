@@ -198,6 +198,11 @@ games:
       - Key crate
       - Totem ngẫu nhiên
       - Trang bị
+      name: '&#7CFC00Gate KoTH'
+      description~3:
+      - ''
+      - '&fGiữ vùng KoTH lâu nhất khi đang'
+      - '&fdiễn ra để nhận &#FFD166Hòm KOTH&f.'
     stronghold:
       name: '&#B57BFFStronghold Overview'
       description:
@@ -232,6 +237,13 @@ games:
       - Key crate
       - Totem ngẫu nhiên
       - Trang bị
+      name~3: '&#B57BFFBang Hội Chiến'
+      description~4:
+      - ''
+      - '&fBang giữ vùng lâu nhất thắng.'
+      - '&fCần có bang hội để tham gia.'
+      - '&fMỗi thành viên bang thắng nhận'
+      - '&f1 &#B57BFFHòm Bang Hội Chiến&f.'
     dragon-boss:
       drops:
       - '&bTotem Of Undying &f25%'
@@ -292,6 +304,24 @@ games:
   stronghold-click~3:
   - '&8[&#7CFC9AChuột trái để tới Bang Hội Chiến&8]'
   - '&8[&#7FDBFFChuột phải để xem quà&8]'
+  koth-lore~3:
+  - ''
+  - '&#7CFC00Thông tin KoTH'
+  - '&7⬩ &fTrạng thái: %status%'
+  - '&7⬩ &fĐang chiếm: %contested%'
+  - '&7⬩ &fDẫn đầu: %leader% &e%capture%'
+  - ''
+  - '&#7CFC00Toạ độ'
+  - '&7⬩ &fVị trí: &eX: %x%, Z: %z%'
+  - '&7⬩ &fBắt đầu sau: &e%next%'
+  - ''
+  stronghold-lore~3:
+  - ''
+  - '&#B57BFFTrạng thái sự kiện'
+  - '&7⬩ &fĐang diễn ra: %status%'
+  - '&7⬩ &fBang dẫn đầu: %leader% &e%capture%'
+  - '&7⬩ &fLần tới: &e%next%'
+  - ''
 team-menu:
   none: None
   tabs:

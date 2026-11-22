@@ -163,8 +163,10 @@ public final class EventsTab implements MenuTab {
     private List<String> loot(Cfg c) {
         List<String> out = new ArrayList<>();
         if (c.list("loot").isEmpty()) return out;
-        out.addAll(gui().list("games.loot-top"));
-        for (String line : c.list("loot")) out.add(Text.fill(gui().str("games.loot-line", "&#FFD24C⬩ &f%line%"), "line", line));
+        // the item's own loot-top / loot-line (colour of its event), else the shared ones
+        out.addAll(c.list("loot-top").isEmpty() ? gui().list("games.loot-top") : c.list("loot-top"));
+        String fmt = c.str("loot-line", gui().str("games.loot-line", "&#FFD24C⬩ &f%line%"));
+        for (String line : c.list("loot")) out.add(Text.fill(fmt, "line", line));
         out.add("");
         return out;
     }
