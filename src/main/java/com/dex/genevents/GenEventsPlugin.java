@@ -57,6 +57,7 @@ public final class GenEventsPlugin extends JavaPlugin {
     private Payouts payouts;
     private EventService events;
     private MapGens mapGens;
+    private com.dex.genevents.event.KothDisplay kothDisplay;
     private ClanService clans;
     private Object papi;
 
@@ -81,6 +82,7 @@ public final class GenEventsPlugin extends JavaPlugin {
         payouts = new Payouts(this);
         events = new EventService(this);
         mapGens = new MapGens(this);
+        kothDisplay = new com.dex.genevents.event.KothDisplay(this);
         reload();
         events.loadOutposts();
 
@@ -131,6 +133,7 @@ public final class GenEventsPlugin extends JavaPlugin {
         } catch (Throwable ignored) {
             // GenCore already gone
         }
+        if (kothDisplay != null) kothDisplay.clear();
         if (events != null) events.stopAll();
         if (papi != null) {
             try {
@@ -150,6 +153,11 @@ public final class GenEventsPlugin extends JavaPlugin {
         zones.load();
         events.loadSchedules(Cfg.load(this, "schedules.yml"));
         mapGens.load(cfg);
+        if (kothDisplay != null) kothDisplay.reload();
+    }
+
+    public com.dex.genevents.event.KothDisplay kothDisplay() {
+        return kothDisplay;
     }
 
     // ------------------------------------------------------------------ clans

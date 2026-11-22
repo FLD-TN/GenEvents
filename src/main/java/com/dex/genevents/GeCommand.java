@@ -53,6 +53,7 @@ public final class GeCommand implements TabExecutor {
                         + p.getLocation().getBlockY() + " " + p.getLocation().getBlockZ());
             }
             case "zone" -> zone(s, a);
+            case "holo" -> holo(s, a);
             case "start" -> {
                 Zones.Zone z = a.length > 1 ? plugin.zones().get(a[1]) : null;
                 if (z == null) {
@@ -102,10 +103,36 @@ public final class GeCommand implements TabExecutor {
         say(s, "&e/ge zone create <id> <KOTH|STRONGHOLD|OUTPOST|WARZONE|TREASURE> &7- tạo vùng từ pos1/pos2");
         say(s, "&e/ge zone name <id> <tên có màu> &7| &ebuff <id> <DAMAGE_DEALT|DAMAGE_TAKEN|GEN_MONEY|GAPPLE> <giá trị>");
         say(s, "&e/ge zone delete <id> &7| &elist");
+        say(s, "&e/ge holo <ranking|info> <movehere|reset> <vùng KOTH> &7- dời holo bảng xếp hạng / trận kế tiếp");
         say(s, "&e/ge start <zone> [phút] &7| &estop <zone>");
         say(s, "&e/ge points <người> <số> [lý do] &7- cộng điểm cho clan của người đó (boss, level...)");
         say(s, "&e/ge points clan <mã clan> <số> [lý do]");
         say(s, "&e/ge payout [đợt] &7| &ereload &7| &ewipe confirm");
+    }
+
+    /** /ge holo <ranking|info> <movehere|reset> <zone>: the KOTH holograms. */
+    private void holo(CommandSender s, String[] a) {
+        if (a.length < 4) {
+            say(s, "&#FF6B6B✘ /ge holo <ranking|info> <movehere|reset> <vùng KOTH>");
+            return;
+        }
+        String kind = a[1].toLowerCase(Locale.ROOT);
+        Zones.Zone z = plugin.zones().get(a[3]);
+        if (!kind.equals("ranking") && !kind.equals("info") || z == null || z.type() != Zones.Type.KOTH) {
+            say(s, "&#FF6B6B✘ /ge holo <ranking|info> <movehere|reset> <vùng KOTH>");
+            return;
+        }
+        if (a[2].equalsIgnoreCase("reset")) {
+            plugin.kothDisplay().move(z, kind, null);
+            say(s, "&#7CFC9A✔ Holo về chỗ mặc định trên vùng");
+            return;
+        }
+        if (!(s instanceof Player p)) {
+            say(s, "&#FF6B6B✘ movehere chỉ dùng trong game");
+            return;
+        }
+        plugin.kothDisplay().move(z, kind, p.getLocation().add(0, 1.5, 0));
+        say(s, "&#7CFC9A✔ Đã dời holo tới chỗ bạn đứng");
     }
 
     private void zone(CommandSender s, String[] a) {

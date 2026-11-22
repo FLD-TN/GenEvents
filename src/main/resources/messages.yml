@@ -9,7 +9,13 @@ event-start-treasure: '&#FFB86B(!) Treasure Room %name% &#FFB86Bđã mở trong 
 # %name% %clan%
 # Bang Hội Chiến: %player% của %clan% đang giữ vùng. KOTH: event-capturing-player
 event-capturing: '&#BFC7D5%player% &7(%clan%&7) &#BFC7D5đang chiếm %name%'
-event-capturing-player: '&#BFC7D5%player% &#BFC7D5đang chiếm %name%'
+# KOTH: gửi cho người trong koth-display.announce-radius block quanh vùng (kèm âm thanh)
+event-capturing-player: '&8(&c&lKing Of The Hills&8) &f%player% &fđang chiếm giữ địa bàn tại &6%name%&f.'
+# Title cho mọi người khi KOTH bắt đầu
+koth-title: '&8· &c&lKing Of The Hills &8·'
+koth-subtitle: '&fĐã bắt đầu tại &6%name%'
+# Nhắc trước giờ KOTH (config.yml koth-display.reminder). %name% %time%
+koth-reminder: '&fSự kiện &c&lKing Of The Hills &ftại &c%name% &fsẽ bắt đầu sau &c%time%&f!'
 clanwar-need-clan: '&#FF6B6B✘ Phải có bang hội mới vào được Bang Hội Chiến'
 # %name% %clan% %points%
 event-won: '&#7CFC9A✔ %clan% &#7CFC9Ađã thắng %name% &7(chiếm %time%, +%points% điểm)'
@@ -30,7 +36,8 @@ payout: '&#FFD166(!) Chốt điểm đợt %period%:'
 payout-final: '&#FFD166(!) Chốt điểm cuối mùa (cộng cả mùa):'
 # %rank% %clan% %points%
 payout-line: '&7  #%rank% %clan% &7- &e%points% điểm'
-no-prefix: [payout-line]
+# Không thêm prefix GenPvP (đã có chữ riêng ở đầu)
+no-prefix: [payout-line, event-capturing-player]
 
 # ---- chat games: %question% %reward% %seconds% / %player% %answer%
 chatgame-guess-number: '&#55FFFF(Chat Games) &fĐoán số từ 1 đến %question%! Gõ số vào chat &7(%seconds% giây, thưởng %reward%)'

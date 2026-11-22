@@ -10,7 +10,9 @@ import java.util.UUID;
 
 /**
  * {@code %genevents_points%} (this payout), {@code %genevents_total%}, {@code %genevents_period%},
- * {@code %genevents_next_koth%}, {@code %genevents_next_stronghold%}, {@code %genevents_outpost_<id>%} (owner).
+ * {@code %genevents_next_koth%}, {@code %genevents_next_stronghold%}, {@code %genevents_outpost_<id>%} (owner),
+ * {@code %genevents_koth_<near|active|zone|holder|time_left|top_<1-5>_name|top_<1-5>_time|my_rank|my_time|next|next_in>%}
+ * (KOTH scoreboard of TAB).
  */
 public final class PapiHook extends PlaceholderExpansion {
 
@@ -62,6 +64,9 @@ public final class PapiHook extends PlaceholderExpansion {
         if (p.equals("period")) return String.valueOf(period);
         if (p.equals("next_koth")) return next(Zones.Type.KOTH);
         if (p.equals("next_stronghold")) return next(Zones.Type.STRONGHOLD);
+        if (p.startsWith("koth_") && plugin.kothDisplay() != null) {
+            return plugin.kothDisplay().placeholder(player == null ? null : player.getUniqueId(), p.substring(5));
+        }
         if (p.startsWith("outpost_")) {
             UUID owner = plugin.events().outpostOwner(params.substring(8));
             return owner == null ? "-" : com.dex.gencore.util.Text.legacy(plugin.clanName(owner));

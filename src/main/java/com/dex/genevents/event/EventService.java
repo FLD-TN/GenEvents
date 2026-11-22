@@ -91,6 +91,16 @@ public final class EventService {
             return zone.type() == Zones.Type.KOTH;
         }
 
+        /** Players (KOTH) / clans by seconds held, most first; ties: who got there first. */
+        public List<UUID> top() {
+            List<UUID> out = new ArrayList<>(held.keySet());
+            out.sort((a, b) -> {
+                int c = Integer.compare(held.get(b), held.get(a));
+                return c != 0 ? c : Integer.compare(heldAt.get(a), heldAt.get(b));
+            });
+            return out;
+        }
+
         public long endsAt() {
             return endsAt;
         }
@@ -145,7 +155,7 @@ public final class EventService {
         return schedules;
     }
 
-    private ZoneId zoneId() {
+    public ZoneId zoneId() {
         try {
             return ZoneId.of(cfg().str("timezone", "Asia/Ho_Chi_Minh"));
         } catch (Exception ex) {
@@ -269,12 +279,13 @@ public final class EventService {
         running.put(z.id(), r);
         String key = "event-start-" + z.type().name().toLowerCase(Locale.ROOT);
         plugin.messages().broadcast(key, "name", z.name(), "minutes", minutes);
+        if (z.type() == Zones.Type.KOTH && plugin.kothDisplay() != null) plugin.kothDisplay().started(r);
         return true;
     }
 
     private static BarColor color(Zones.Type t) {
         return switch (t) {
-            case KOTH -> BarColor.YELLOW;
+            case KOTH -> BarColor.RED;
             case STRONGHOLD -> BarColor.RED;
             case WARZONE -> BarColor.PURPLE;
             default -> BarColor.GREEN;
@@ -286,6 +297,7 @@ public final class EventService {
         Running r = running.remove(zoneId);
         if (r == null) return;
         r.bar.removeAll();
+        if (r.personal() && plugin.kothDisplay() != null) plugin.kothDisplay().ended();
         Zones.Zone z = r.zone;
         String type = z.type().name().toLowerCase(Locale.ROOT);
         if (z.type() == Zones.Type.WARZONE) {
@@ -410,7 +422,10 @@ public final class EventService {
             Player h = Bukkit.getPlayer(r.holder);
             UUID c = in.get(r.holder);
             org.bukkit.World w = Bukkit.getWorld(r.zone.world());
-            if (w != null && h != null) {
+            if (!clanWar) {
+                // KOTH: message + sound to the players around it
+                if (h != null && plugin.kothDisplay() != null) plugin.kothDisplay().holderChanged(r, h);
+            } else if (w != null && h != null) {
                 for (Player p : w.getPlayers()) {
                     plugin.messages().send(p, clanWar ? "event-capturing" : "event-capturing-player", "name", r.zone.name(),
                             "player", h.getName(), "clan", c == null ? "" : plugin.clanName(c));
@@ -485,7 +500,7 @@ public final class EventService {
                             "%name% &7- &f%holder% &7| Dẫn đầu: &f%leader% &e%lead_time% &7| còn %left%"),
                     "name", r.zone.name(), "holder", holder, "leader", lead == null ? "-" : nameOf(r, lead),
                     "lead_time", clock(lead == null ? 0 : r.held(lead)),
-                    "left", com.dex.gencore.season.WeekClock.duration(left));
+                    "left", r.personal() ? clock((int) (left / 1000)) : com.dex.gencore.season.WeekClock.duration(left));
         } else {
             progress = left / (double) Math.max(1, r.endsAt - r.startedAt);
             title = Text.fill(plugin.gui().str("bossbar.timed", "%name% &7(còn %left%)"), "name", r.zone.name(),

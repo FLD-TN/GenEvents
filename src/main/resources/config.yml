@@ -17,6 +17,37 @@ default-minutes: 15
 capture-seconds:
   outpost: 60
 
+# KOTH (owner 22/11/2026, như BoxKOTH)
+koth-display:
+  # Scoreboard TAB (%genevents_koth_near%) hiện khi đứng cách vùng KOTH đang diễn ra tối đa bấy nhiêu block
+  near-radius: 10
+  # Ra xa thêm bấy nhiêu block mới tắt (không nhấp nháy ở mép)
+  hysteresis: 3
+  # Thông báo + âm thanh khi đổi người chiếm: người trong bấy nhiêu block quanh vùng
+  announce-radius: 30
+  capture-sound:
+    sound: 'entity.ender_dragon.growl'
+    volume: 1.0
+    pitch: 1.0
+  # Người đang chiếm phát sáng
+  holder-glow: true
+  # Title cho mọi người khi bắt đầu (chữ: messages.yml koth-title / koth-subtitle), tổng 7 giây
+  start-title:
+    enabled: true
+    fade-in-ticks: 10
+    stay-ticks: 120
+    fade-out-ticks: 10
+  # Nhắc trước giờ KOTH: từ start-before-seconds, mỗi interval-seconds, thêm các giây also-at-seconds
+  reminder:
+    enabled: true
+    start-before-seconds: 1800
+    interval-seconds: 300
+    also-at-seconds: [60, 10]
+  hologram:
+    # Holo đặt trên đỉnh vùng + offset-y; holo trận kế tiếp cao hơn info-above block
+    offset-y: 2.0
+    info-above: 3.0
+
 # Điểm Weekly Top (điểm clan, tính theo đợt payout)
 points:
   koth: 100

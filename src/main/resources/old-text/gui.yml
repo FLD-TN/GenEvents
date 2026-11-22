@@ -2,6 +2,7 @@
 bossbar:
   capture: '%name% &7- %clan% &f%progress%/%need%s &7(%left% left)'
   timed: '%name% &7(%left% left)'
+  koth: '%name% &7- &f%holder% &7| Dẫn đầu: &f%leader% &e%lead_time% &7| còn %left%'
 buffs:
   damage_dealt: +% Damage dealt
   damage_taken: -% Damage taken from enemies

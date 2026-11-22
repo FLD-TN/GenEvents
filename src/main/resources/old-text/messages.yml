@@ -3,3 +3,6 @@ event-start-stronghold: '&#FF8A8A(!) Stronghold %name% &#FF8A8Ađã mở, kéo d
 event-capturing: '&#BFC7D5%clan% &#BFC7D5đang chiếm %name%'
 event-won: '&#7CFC9A✔ %clan% &#7CFC9Ađã thắng %name% &7(+%points% điểm)'
 event-end-none: '&#BFC7D5%name% &#BFC7D5kết thúc, không clan nào thắng'
+event-capturing-player: '&#BFC7D5%player% &#BFC7D5đang chiếm %name%'
+no-prefix:
+- payout-line

@@ -3,7 +3,8 @@
 
 bossbar:
   # KOTH / Bang Hội Chiến: %name% %holder% (người đang giữ) %leader% (người / bang dẫn đầu) %lead_time% %left%
-  koth: '%name% &7- &f%holder% &7| Dẫn đầu: &f%leader% &e%lead_time% &7| còn %left%'
+  # KOTH: %left% = phút:giây còn lại
+  koth: '&c&lKing Of The Hills &7- &fCòn lại: &a%left% &8| &c#1 &f%leader%'
   clanwar: '%name% &7- &f%holder% &7| Dẫn đầu: %leader% &e%lead_time% &7| còn %left%'
   timed: '%name% &7(còn %left%)'
 
@@ -510,3 +511,38 @@ team-menu:
       - ''
       - '&#FF7575Chỉ còn &#E8CF3D%left%'
       - '&#FF7575là tới đợt thưởng này.'
+
+# KOTH (owner 22/11/2026, như BoxKOTH): holo bảng xếp hạng + holo trận kế tiếp trên mỗi vùng KOTH.
+# Dời holo: /ge holo <ranking|info> <movehere|reset> <vùng>. Scoreboard: TAB dùng %genevents_koth_...%
+koth-display:
+  empty:
+    holder: '&7Không có ai'
+    top: '---'
+    time: '--:--'
+    next: 'Chưa lên lịch'
+  hologram:
+    # true = holo bảng xếp hạng vẫn hiện khi chưa diễn ra (các hạng để trống)
+    ranking-when-idle: true
+    # %top_<1-5>_name% %top_<1-5>_time%
+    ranking:
+      - '&c&lBảng Xếp Hạng'
+      - ''
+      - '&c#1 &f%top_1_name% &fđã chiếm &b%top_1_time%'
+      - '&e#2 &f%top_2_name% &fđã chiếm &b%top_2_time%'
+      - '&a#3 &f%top_3_name% &fđã chiếm &b%top_3_time%'
+      - '&7#4 &f%top_4_name% &fđã chiếm &b%top_4_time%'
+      - '&7#5 &f%top_5_name% &fđã chiếm &b%top_5_time%'
+    # Dòng của hạng chưa có ai
+    empty-rows:
+      1: '&c#1 &f--- &7- &b--:--'
+      2: '&e#2 &f--- &7- &b--:--'
+      3: '&a#3 &f--- &7- &b--:--'
+      4: '&7#4 &f--- &7- &b--:--'
+      5: '&7#5 &f--- &7- &b--:--'
+    # Chỉ hiện khi KOTH chưa diễn ra. %name% %next% (giờ) %next_in%
+    info:
+      - '&c&lKing Of The Hills'
+      - ''
+      - '&7Trạng thái: &cChưa diễn ra'
+      - '&7Trận kế tiếp: &e%next%'
+      - '&7Còn: &b%next_in%'
