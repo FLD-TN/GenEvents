@@ -132,8 +132,8 @@ games:
     - '&7⬩ &fBắt đầu sau: &e%next%'
     - ''
   koth-click:
-    - '&8[&#7CFC9AChuột trái để tới KoTH&8]'
-    - '&8[&#7FDBFFChuột phải để xem quà&8]'
+    - '&8[&#7CFC9AChuột trái để dịch chuyển&8]'
+    - '&8[&#7FDBFFChuột phải để xem trước phần thưởng&8]'
   stronghold-lore:
     - ''
     - '&#B57BFFTrạng thái sự kiện'
@@ -142,8 +142,8 @@ games:
     - '&7⬩ &fLần tới: &e%next%'
     - ''
   stronghold-click:
-    - '&8[&#7CFC9AChuột trái để tới Bang Hội Chiến&8]'
-    - '&8[&#7FDBFFChuột phải để xem quà&8]'
+    - '&8[&#7CFC9AChuột trái để dịch chuyển&8]'
+    - '&8[&#7FDBFFChuột phải để xem trước phần thưởng&8]'
   warzone-lore:
     - ''
     - '&#FF5555Trạng thái sự kiện'

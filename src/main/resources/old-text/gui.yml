@@ -286,6 +286,12 @@ games:
   stronghold-click~2:
   - '&8[&#7CFC9AChuột trái để tới Stronghold&8]'
   - '&8[&#7FDBFFChuột phải để xem quà&8]'
+  koth-click~2:
+  - '&8[&#7CFC9AChuột trái để tới KoTH&8]'
+  - '&8[&#7FDBFFChuột phải để xem quà&8]'
+  stronghold-click~3:
+  - '&8[&#7CFC9AChuột trái để tới Bang Hội Chiến&8]'
+  - '&8[&#7FDBFFChuột phải để xem quà&8]'
 team-menu:
   none: None
   tabs:
