@@ -160,22 +160,6 @@ games:
     - ''
     - '&#7CFC00Vật phẩm rơi'
   treasure-click: []
-  chatgame-types:
-    guess-number: 'Đoán số'
-    unscramble: 'Xếp lại chữ'
-    math: 'Giải phép tính'
-    type: 'Type the word'
-  # %type% %next% %reward%
-  chatgames-lore:
-    - ''
-    - '&#55FFFFTrò tiếp theo'
-    - '&#55FFFF&l◦&#55FFFF &fLoại: %type%'
-    - '&#55FFFF&l◦&#55FFFF &fBắt đầu sau: &e%next%'
-    - ''
-    - '&#7CFC00Phần thưởng'
-    - '&#7CFC00&l◦&#7CFC00 &a%reward%'
-    - ''
-    - '&7Gõ nhanh, nghĩ nhanh hơn!'
   loot-top:
     - '&#7CFC00Quà có thể nhận'
   loot-line: '&7&l◦&7 &f%line%'
@@ -332,15 +316,6 @@ games:
         - '&fBlaze Rod đặc biệt!'
       drops:
         - '&#7CFC00&l◦&#7CFC00 &fBlaze Rod &a$10.000.000'
-    chat-games:
-      slot: 51
-      type: chatgames
-      material: OAK_SIGN
-      name: '&#55FFFFTrò chơi chat'
-      description:
-        - ''
-        - '&fChơi &#FFD24Ctrò chơi chat &fngay'
-        - '&ftrong chat. Trả lời đầu tiên để nhận quà.'
 
 # ------------------------------------------------------------------ Team Top + Team Payouts (bố cục + màu Pika)
 # Thay cho các mục cũ tabs.team-top, tabs.team-payouts, team-top, payouts (không còn dùng).

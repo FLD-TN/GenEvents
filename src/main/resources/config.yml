@@ -144,18 +144,3 @@ map-gens: {}
 #    interval-seconds: 10
 #    amount: 4
 #    max-items: 64
-
-
-# Chat Games (Games & Events, ô 51): mỗi interval-minutes phút có 1 trò trong chat, ai trả lời đúng trước nhận thưởng.
-# types: guess-number (đoán số 1..guess-max), unscramble (xếp lại chữ), math (tính), type (gõ lại chữ)
-chat-games:
-  enabled: true
-  interval-minutes: 10
-  answer-seconds: 60
-  min-players: 2
-  guess-max: 100
-  types: [guess-number, unscramble, math, type]
-  words: [generator, turret, outpost, stronghold, diamond, netherite, protection, treasure, bounty, souls]
-  reward-text: '$1.000.000 tiền'
-  reward-commands:
-    - 'eco give %player% 1000000'

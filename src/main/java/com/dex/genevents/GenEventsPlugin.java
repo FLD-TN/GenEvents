@@ -48,7 +48,6 @@ public final class GenEventsPlugin extends JavaPlugin {
     }
 
 
-    private com.dex.genevents.event.ChatGames chatGames;
     private volatile Cfg cfg;
     private volatile Cfg gui;
     private volatile Messages messages;
@@ -91,8 +90,6 @@ public final class GenEventsPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(listener, this);
         outpostBonus = listener.outpostBonus;
         GenMenuApi.addDamageBonus(outpostBonus);
-        chatGames = new com.dex.genevents.event.ChatGames(this);
-        getServer().getPluginManager().registerEvents(chatGames, this);
         PluginCommand c = getCommand("genevents");
         if (c != null) {
             GeCommand cmd = new GeCommand(this);
@@ -102,7 +99,6 @@ public final class GenEventsPlugin extends JavaPlugin {
         getServer().getScheduler().runTaskTimer(this, () -> {
             events.tick();
             mapGens.tick();
-            chatGames.tick();
         }, 20L, 20L);
 
         GenMenuApi.registerTab(cfg.str("menu.group", "combat"), new EventsTab(this));
@@ -180,9 +176,6 @@ public final class GenEventsPlugin extends JavaPlugin {
                 .orElse(gui.str("team-top.no-description", "Bang hội chưa có mô tả"));
     }
 
-    public com.dex.genevents.event.ChatGames chatGames() {
-        return chatGames;
-    }
 
 
     public java.util.Optional<Clan> clan(UUID id) {
