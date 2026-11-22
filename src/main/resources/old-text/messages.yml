@@ -1,0 +1,5 @@
+# Chữ mặc định của jar trước. Dòng nào trên server còn đúng chữ này thì dùng chữ mới của jar.
+event-start-stronghold: '&#FF8A8A(!) Stronghold %name% &#FF8A8Ađã mở, kéo dài &f%minutes% phút'
+event-capturing: '&#BFC7D5%clan% &#BFC7D5đang chiếm %name%'
+event-won: '&#7CFC9A✔ %clan% &#7CFC9Ađã thắng %name% &7(+%points% điểm)'
+event-end-none: '&#BFC7D5%name% &#BFC7D5kết thúc, không clan nào thắng'

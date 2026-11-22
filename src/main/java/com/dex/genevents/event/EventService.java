@@ -38,8 +38,17 @@ public final class EventService {
         final Zones.Zone zone;
         final long endsAt;
         final long startedAt = System.currentTimeMillis();
-        UUID capper;
-        int progress;
+        /**
+         * KOTH (one player) / Bang Hội Chiến (clan): the player holding the zone now. The first one in holds it while
+         * he stays inside; when he is out, a random player inside takes over (BoxKOTH, owner 22/11/2026).
+         */
+        UUID holder;
+        final java.util.LinkedHashSet<UUID> order = new java.util.LinkedHashSet<>();
+        /** seconds held: per player (KOTH) or per clan (Bang Hội Chiến) */
+        final Map<UUID, Integer> held = new HashMap<>();
+        /** second when a total last grew: on a tie the one who got there first wins */
+        final Map<UUID, Integer> heldAt = new HashMap<>();
+        int second;
         int treasureTick;
         final Map<UUID, Integer> kills = new HashMap<>();
         /** Players who stood in the zone while it ran (profile stats). */
@@ -56,12 +65,30 @@ public final class EventService {
             return zone;
         }
 
-        public UUID capper() {
-            return capper;
+        /** The player holding the zone now, {@code null} when nobody. */
+        public UUID holder() {
+            return holder;
         }
 
-        public int progress() {
-            return progress;
+        /** Seconds held by a player (KOTH) or a clan (Bang Hội Chiến). */
+        public int held(UUID id) {
+            return held.getOrDefault(id, 0);
+        }
+
+        /** Most seconds held; ties go to the one who reached it first. {@code null} when nobody held it. */
+        public UUID leader() {
+            UUID best = null;
+            for (Map.Entry<UUID, Integer> e : held.entrySet()) {
+                if (best == null || e.getValue() > held.get(best)
+                        || (e.getValue().equals(held.get(best)) && heldAt.get(e.getKey()) < heldAt.get(best))) {
+                    best = e.getKey();
+                }
+            }
+            return best;
+        }
+
+        public boolean personal() {
+            return zone.type() == Zones.Type.KOTH;
         }
 
         public long endsAt() {
@@ -277,11 +304,16 @@ public final class EventService {
             for (UUID p : r.participants) {
                 com.dex.gencore.api.GenMenuApi.addStat(p, statType + "-joined", 1);
                 UUID c = plugin.clanOf(p);
-                if (winner != null && winner.equals(c)) com.dex.gencore.api.GenMenuApi.addStat(p, statType + "-won", 1);
+                boolean won = r.personal() ? p.equals(winner) : winner != null && winner.equals(c);
+                if (won) com.dex.gencore.api.GenMenuApi.addStat(p, statType + "-won", 1);
             }
         }
         if (winner == null) {
             plugin.messages().broadcast("event-end-none", "name", z.name());
+            return;
+        }
+        if (r.personal()) {
+            kothWon(r, winner);
             return;
         }
         // Profile > Team: Event Wins
@@ -296,8 +328,27 @@ public final class EventService {
         long pts = cfg().longValue("points." + type, 0);
         if (pts > 0) plugin.addPoints(winner, pts, type + " " + z.id());
         plugin.messages().broadcast("event-won", "name", z.name(), "clan", plugin.clanName(winner),
-                "points", pts);
+                "points", pts, "time", clock(r.held(winner)));
         plugin.reward("rewards." + type, winner, z.name());
+    }
+
+    /** KOTH is won by one player: his rewards, and the points go to his clan when he has one. */
+    private void kothWon(Running r, UUID player) {
+        Zones.Zone z = r.zone;
+        var op = Bukkit.getOfflinePlayer(player);
+        String name = op.getName() == null ? "?" : op.getName();
+        UUID clan = plugin.clanOf(player);
+        long pts = cfg().longValue("points.koth", 0);
+        boolean clanned = clan != null && plugin.isClan(clan);
+        if (pts > 0 && clanned) plugin.addPoints(clan, pts, "koth " + z.id());
+        plugin.messages().broadcast(clanned ? "event-won-player" : "event-won-player-noclan", "name", z.name(),
+                "player", name, "clan", clanned ? plugin.clanName(clan) : "", "points", clanned ? pts : 0,
+                "time", clock(r.held(player)));
+        if (cfg().bool("rewards.online-only", true) && !op.isOnline()) return;
+        for (String c : cfg().list("rewards.koth.player-commands")) {
+            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), Text.fill(c, "player", name,
+                    "clan", clanned ? Text.plain(plugin.clanName(clan)) : "", "event", Text.plain(z.name())));
+        }
     }
 
     /** Every second. */
@@ -307,7 +358,9 @@ public final class EventService {
         long now = System.currentTimeMillis();
         for (Running r : List.copyOf(running.values())) {
             if (now >= r.endsAt) {
-                stop(r.zone.id(), null);
+                // KOTH / Bang Hội Chiến: who held it longest wins when the time is up
+                boolean held = r.zone.type() == Zones.Type.KOTH || r.zone.type() == Zones.Type.STRONGHOLD;
+                stop(r.zone.id(), held ? r.leader() : null);
                 continue;
             }
             if (r.zone.type() != Zones.Type.TREASURE) {
@@ -324,21 +377,84 @@ public final class EventService {
         outposts();
     }
 
+    /**
+     * One second of KOTH (each player for himself) or Bang Hội Chiến (clans; players without a clan are pushed out).
+     * The first player in holds the zone as long as he stays inside, whoever else is there; once he is out, a random
+     * player inside takes over. His second counts for himself (KOTH) or his clan (Bang Hội Chiến).
+     */
     private void capture(Running r) {
-        Set<UUID> clans = clansIn(r.zone);
-        int need = cfg().integer("capture-seconds." + r.zone.type().name().toLowerCase(Locale.ROOT), 180);
-        if (clans.size() == 1) {
-            UUID only = clans.iterator().next();
-            // a player without a clan blocks the zone but never captures it (like outposts)
-            if (!plugin.isClan(only)) return;
-            if (!only.equals(r.capper)) {
-                r.capper = only;
-                r.progress = 0;
-                plugin.messages().broadcast("event-capturing", "name", r.zone.name(), "clan", plugin.clanName(only));
+        r.second++;
+        boolean clanWar = !r.personal();
+        Map<UUID, UUID> in = new LinkedHashMap<>();
+        for (Player p : r.zone.players()) {
+            if (p.isDead() || (p.getGameMode() != org.bukkit.GameMode.SURVIVAL
+                    && p.getGameMode() != org.bukkit.GameMode.ADVENTURE)) continue;
+            UUID c = plugin.clanOf(p.getUniqueId());
+            if (clanWar && (c == null || !plugin.isClan(c))) {
+                pushOut(p, r.zone);
+                continue;
             }
-            r.progress++;
-            if (r.progress >= need) stop(r.zone.id(), only);
+            in.put(p.getUniqueId(), c);
         }
+        r.order.retainAll(in.keySet());
+        r.order.addAll(in.keySet());
+        boolean lost = false;
+        if (r.holder != null && !in.containsKey(r.holder)) {
+            r.holder = null;
+            lost = true;
+        }
+        if (r.holder == null && !in.isEmpty()) {
+            List<UUID> inside = new ArrayList<>(in.keySet());
+            r.holder = lost ? inside.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(inside.size()))
+                    : r.order.iterator().next();
+            Player h = Bukkit.getPlayer(r.holder);
+            UUID c = in.get(r.holder);
+            org.bukkit.World w = Bukkit.getWorld(r.zone.world());
+            if (w != null && h != null) {
+                for (Player p : w.getPlayers()) {
+                    plugin.messages().send(p, clanWar ? "event-capturing" : "event-capturing-player", "name", r.zone.name(),
+                            "player", h.getName(), "clan", c == null ? "" : plugin.clanName(c));
+                }
+            }
+        }
+        if (r.holder == null) return;
+        UUID key = clanWar ? in.get(r.holder) : r.holder;
+        r.held.merge(key, 1, Integer::sum);
+        r.heldAt.put(key, r.second);
+    }
+
+    /** last "you need a clan" message per player */
+    private final Map<UUID, Long> pushed = new HashMap<>();
+
+    /** Bang Hội Chiến: a player without a clan is thrown back out of the zone. */
+    private void pushOut(Player p, Zones.Zone z) {
+        org.bukkit.Location c = z.center();
+        if (c != null && c.getWorld() == p.getWorld()) {
+            org.bukkit.util.Vector v = p.getLocation().toVector().subtract(c.toVector()).setY(0);
+            if (v.lengthSquared() < 0.01) v = new org.bukkit.util.Vector(1, 0, 0);
+            p.setVelocity(v.normalize().multiply(1.4).setY(0.5));
+        }
+        long now = System.currentTimeMillis();
+        Long last = pushed.get(p.getUniqueId());
+        if (last == null || now - last > 3000) {
+            pushed.put(p.getUniqueId(), now);
+            plugin.messages().send(p, "clanwar-need-clan");
+        }
+    }
+
+    /** Seconds as m:ss. */
+    public static String clock(int seconds) {
+        return (seconds / 60) + ":" + String.format("%02d", seconds % 60);
+    }
+
+    /** Name of a holder / winner: the player (KOTH) or the clan (Bang Hội Chiến). */
+    public String nameOf(Running r, UUID id) {
+        if (id == null) return plugin.gui().str("games.nobody", "&cChưa có ai");
+        if (r.personal()) {
+            String n = Bukkit.getOfflinePlayer(id).getName();
+            return n == null ? "?" : n;
+        }
+        return plugin.clanName(id);
     }
 
     private void treasure(Running r) {
@@ -360,11 +476,16 @@ public final class EventService {
         String title;
         double progress;
         if (r.zone.type() == Zones.Type.KOTH || r.zone.type() == Zones.Type.STRONGHOLD) {
-            int need = cfg().integer("capture-seconds." + r.zone.type().name().toLowerCase(Locale.ROOT), 180);
-            progress = Math.min(1, r.progress / (double) need);
-            title = Text.fill(plugin.gui().str("bossbar.capture", "%name% &7- %clan% &f%progress%/%need%s &7(còn %left%)"),
-                    "name", r.zone.name(), "clan", r.capper == null ? "&7-" : plugin.clanName(r.capper),
-                    "progress", r.progress, "need", need, "left", com.dex.gencore.season.WeekClock.duration(left));
+            progress = left / (double) Math.max(1, r.endsAt - r.startedAt);
+            UUID lead = r.leader();
+            Player h = r.holder == null ? null : Bukkit.getPlayer(r.holder);
+            String holder = h == null ? plugin.gui().str("games.nobody", "&cChưa có ai") : r.personal() ? h.getName()
+                    : h.getName() + " &7(" + plugin.clanName(plugin.clanOf(h.getUniqueId())) + "&7)";
+            title = Text.fill(plugin.gui().str(r.personal() ? "bossbar.koth" : "bossbar.clanwar",
+                            "%name% &7- &f%holder% &7| Dẫn đầu: &f%leader% &e%lead_time% &7| còn %left%"),
+                    "name", r.zone.name(), "holder", holder, "leader", lead == null ? "-" : nameOf(r, lead),
+                    "lead_time", clock(lead == null ? 0 : r.held(lead)),
+                    "left", com.dex.gencore.season.WeekClock.duration(left));
         } else {
             progress = left / (double) Math.max(1, r.endsAt - r.startedAt);
             title = Text.fill(plugin.gui().str("bossbar.timed", "%name% &7(còn %left%)"), "name", r.zone.name(),

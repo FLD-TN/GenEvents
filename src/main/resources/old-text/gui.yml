@@ -25,6 +25,20 @@ tabs:
     - '&#FFD24C⬩ &fWarzone & Treasure'
     - ''
     - '&eClick to open games & events'
+    lore~2:
+    - '&fChiếm mục tiêu, tranh đoạt'
+    - '&fchiến trường để lấy chiến lợi phẩm.'
+    - ''
+    - '&#FF5555KoTH tiếp theo: &f%koth%'
+    - '&#FF5555Stronghold tiếp theo: &f%stronghold%'
+    - ''
+    - '&#FF6EC7Gồm có:'
+    - '&#FFD24C⬩ &fSự kiện KoTH'
+    - '&#FFD24C⬩ &fOutpost'
+    - '&#FFD24C⬩ &fSự kiện Stronghold'
+    - '&#FFD24C⬩ &fWarzone & kho báu'
+    - ''
+    - '&eChuột trái để mở'
   team-top:
     title: Team Top
     name: '&#FFD24CTeam Top'
@@ -71,6 +85,7 @@ games:
     none: '&7None'
   types:
     treasure: Treasure Room
+    stronghold: Stronghold
   outpost-lore:
   - ''
   - '&#FFAA00Status:'
@@ -191,6 +206,12 @@ games:
           name: '&6Random Totem'
         gear:
           name: '&bEquipment'
+      name~2: '&#B57BFFStronghold'
+      description~2:
+      - ''
+      - '&fGiành quyền kiểm soát &#B57BFFStronghold&f.'
+      - '&fThắng để nhận &bStronghold Loot Box'
+      - '&fđầy quà cao cấp.'
     dragon-boss:
       drops:
       - '&bTotem Of Undying &f25%'
@@ -225,6 +246,26 @@ games:
       - ''
       - '&fPlay rotating &#FFD24Cchat games &fright in'
       - '&fchat. Answer first to win rewards.'
+  koth-lore~2:
+  - ''
+  - '&#7CFC00Thông tin KoTH'
+  - '&7⬩ &fTrạng thái: %status%'
+  - '&7⬩ &fThời gian chiếm: &e%capture%'
+  - '&7⬩ &fĐang tranh: %contested% &7(%percent%%)'
+  - ''
+  - '&#7CFC00Toạ độ'
+  - '&7⬩ &fVị trí: &eX: %x%, Z: %z%'
+  - '&7⬩ &fBắt đầu sau: &e%next%'
+  - ''
+  stronghold-lore~2:
+  - ''
+  - '&#B57BFFTrạng thái sự kiện'
+  - '&7⬩ &fĐang diễn ra: %status%'
+  - '&7⬩ &fLần tới: &e%next%'
+  - ''
+  stronghold-click~2:
+  - '&8[&#7CFC9AChuột trái để tới Stronghold&8]'
+  - '&8[&#7FDBFFChuột phải để xem quà&8]'
 team-menu:
   none: None
   tabs:
@@ -305,6 +346,18 @@ team-menu:
     - '&#FADD5D⬩ &fWin Warzone: &#FF6EC7✦ +%warzone% Points'
     - '&#FADD5D⬩ &fKill Boss: &#FF6EC7✦ +%boss% Points'
     - '&#FADD5D⬩ &fLevel Up: &#FF6EC7✦ +%level% Points'
+    lore~2:
+    - ''
+    - '&fKiếm điểm qua PvP và'
+    - '&fmục tiêu sự kiện.'
+    - ''
+    - '&#FADD5DHoạt động & điểm'
+    - '&#FADD5D⬩ &fThắng KoTH: &#FF6EC7+%koth% điểm'
+    - '&#FADD5D⬩ &fGiữ Outpost (1 phút): &#FF6EC7+%outpost% điểm'
+    - '&#FADD5D⬩ &fThắng Stronghold: &#FF6EC7+%stronghold% điểm'
+    - '&#FADD5D⬩ &fThắng Warzone: &#FF6EC7+%warzone% điểm'
+    - '&#FADD5D⬩ &fHạ boss: &#FF6EC7+%boss% điểm'
+    - '&#FADD5D⬩ &fLên Level: &#FF6EC7+%level% điểm'
   points:
     name: '&#FADD5DPoint System'
     lore:
@@ -319,6 +372,18 @@ team-menu:
     - '&#FADD5D⬩ &fWin Warzone: &#FF6EC7✦ +%warzone% Points'
     - '&#FADD5D⬩ &fKill Boss: &#FF6EC7✦ +%boss% Points'
     - '&#FADD5D⬩ &fLevel Up: &#FF6EC7✦ +%level% Points'
+    lore~2:
+    - ''
+    - '&fKiếm điểm qua PvP và'
+    - '&fmục tiêu sự kiện.'
+    - ''
+    - '&#FADD5DHoạt động & điểm'
+    - '&#FADD5D⬩ &fThắng KoTH: &#FF6EC7+%koth% điểm'
+    - '&#FADD5D⬩ &fGiữ Outpost (1 phút): &#FF6EC7+%outpost% điểm'
+    - '&#FADD5D⬩ &fThắng Stronghold: &#FF6EC7+%stronghold% điểm'
+    - '&#FADD5D⬩ &fThắng Warzone: &#FF6EC7+%warzone% điểm'
+    - '&#FADD5D⬩ &fHạ boss: &#FF6EC7+%boss% điểm'
+    - '&#FADD5D⬩ &fLên Level: &#FF6EC7+%level% điểm'
   payouts:
     name-past: '&#61CF36Payout #%period%'
     name-next: '&#E8CF3DPayout #%period%'

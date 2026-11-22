@@ -134,12 +134,15 @@ public final class EventsTab implements MenuTab {
         Zones.Zone z = plugin.zones().get(c.str("zone", ""));
         if (z == null) return Text.fill(gui().list("games.missing-zone"), "zone", c.str("zone", ""));
         EventService.Running r = plugin.events().running().get(z.id());
-        int need = plugin.cfg().integer("capture-seconds." + type, 180);
         Location l = z.center();
+        UUID lead = r == null ? null : r.leader();
+        org.bukkit.entity.Player h = r == null || r.holder() == null ? null : org.bukkit.Bukkit.getPlayer(r.holder());
+        String nobody = gui().str("games.nobody", "&cChưa có ai");
         Object[] ph = {"status", gui().str(r == null ? "games.inactive" : "games.active", r == null ? "&cChưa diễn ra" : "&aĐang diễn ra"),
-                "capture", r == null ? "-" : r.progress() + "/" + need + "s",
-                "contested", r == null || r.capper() == null ? gui().str("games.nobody", "&cChưa có ai") : plugin.clanName(r.capper()),
-                "percent", r == null ? 0 : Math.min(100, r.progress() * 100 / Math.max(1, need)),
+                "capture", lead == null ? "-" : EventService.clock(r.held(lead)),
+                "leader", lead == null ? nobody : plugin.events().nameOf(r, lead),
+                "contested", h == null ? nobody : h.getName(),
+                "percent", 0,
                 "x", l == null ? "?" : l.getBlockX(), "z", l == null ? "?" : l.getBlockZ(),
                 "next", r != null ? gui().str("games.running-now", "&aĐang diễn ra") : next(plugin.events().untilNextZone(z.id())),
                 "left", r == null ? "-" : WeekClock.duration(Math.max(0, r.endsAt() - System.currentTimeMillis()))};

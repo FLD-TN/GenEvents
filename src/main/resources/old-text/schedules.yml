@@ -1,0 +1,6 @@
+# Chữ mặc định của jar trước. Dòng nào trên server còn đúng chữ này thì dùng chữ mới của jar.
+schedules:
+  stronghold-weekday:
+    minutes: 30
+  stronghold-weekend:
+    minutes: 30

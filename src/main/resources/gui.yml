@@ -2,8 +2,9 @@
 # Bố cục Pika, chữ tạm tiếng Anh (sửa tự do).
 
 bossbar:
-  # %name% %clan% %progress% %need% %left%
-  capture: '%name% &7- %clan% &f%progress%/%need%s &7(còn %left%)'
+  # KOTH / Bang Hội Chiến: %name% %holder% (người đang giữ) %leader% (người / bang dẫn đầu) %lead_time% %left%
+  koth: '%name% &7- &f%holder% &7| Dẫn đầu: &f%leader% &e%lead_time% &7| còn %left%'
+  clanwar: '%name% &7- &f%holder% &7| Dẫn đầu: %leader% &e%lead_time% &7| còn %left%'
   timed: '%name% &7(còn %left%)'
 
 buffs:
@@ -24,12 +25,12 @@ tabs:
       - '&fchiến trường để lấy chiến lợi phẩm.'
       - ''
       - '&#FF5555KoTH tiếp theo: &f%koth%'
-      - '&#FF5555Stronghold tiếp theo: &f%stronghold%'
+      - '&#FF5555Bang Hội Chiến tiếp theo: &f%stronghold%'
       - ''
       - '&#FF6EC7Gồm có:'
       - '&#FFD24C⬩ &fSự kiện KoTH'
       - '&#FFD24C⬩ &fOutpost'
-      - '&#FFD24C⬩ &fSự kiện Stronghold'
+      - '&#FFD24C⬩ &fBang Hội Chiến'
       - '&#FFD24C⬩ &fWarzone & kho báu'
       - ''
       - '&eChuột trái để mở'
@@ -98,7 +99,7 @@ games:
     none: '&7Không có'
   types:
     koth: 'KoTH'
-    stronghold: 'Stronghold'
+    stronghold: 'Bang Hội Chiến'
     warzone: 'Warzone'
     treasure: 'Phòng kho báu'
   # %state% %progress% %capper% %owner% %held% %x% %z% %warp% %reward%
@@ -117,13 +118,13 @@ games:
     - ''
     - '&#FFAA00Phần thưởng:'
     - ' %reward%'
-  # %status% %capture% %contested% %percent% %x% %z% %next% %left%
+  # %status% %contested% (người đang giữ) %leader% (dẫn đầu) %capture% (thời gian của người dẫn đầu) %x% %z% %next% %left%
   koth-lore:
     - ''
     - '&#7CFC00Thông tin KoTH'
     - '&7⬩ &fTrạng thái: %status%'
-    - '&7⬩ &fThời gian chiếm: &e%capture%'
-    - '&7⬩ &fĐang tranh: %contested% &7(%percent%%)'
+    - '&7⬩ &fĐang chiếm: %contested%'
+    - '&7⬩ &fDẫn đầu: %leader% &e%capture%'
     - ''
     - '&#7CFC00Toạ độ'
     - '&7⬩ &fVị trí: &eX: %x%, Z: %z%'
@@ -136,10 +137,11 @@ games:
     - ''
     - '&#B57BFFTrạng thái sự kiện'
     - '&7⬩ &fĐang diễn ra: %status%'
+    - '&7⬩ &fBang dẫn đầu: %leader% &e%capture%'
     - '&7⬩ &fLần tới: &e%next%'
     - ''
   stronghold-click:
-    - '&8[&#7CFC9AChuột trái để tới Stronghold&8]'
+    - '&8[&#7CFC9AChuột trái để tới Bang Hội Chiến&8]'
     - '&8[&#7FDBFFChuột phải để xem quà&8]'
   warzone-lore:
     - ''
@@ -251,12 +253,13 @@ games:
       type: stronghold
       zone: stronghold
       material: WITHER_SKELETON_SKULL
-      name: '&#B57BFFStronghold'
+      name: '&#B57BFFBang Hội Chiến'
       warp: 'warp stronghold'
       description:
         - ''
-        - '&fGiành quyền kiểm soát &#B57BFFStronghold&f.'
-        - '&fThắng để nhận &bStronghold Loot Box'
+        - '&fBang giữ vùng lâu nhất thắng.'
+        - '&fCần có bang hội để tham gia.'
+        - '&fThắng để nhận &bBang Hội Chiến Loot Box'
         - '&fđầy quà cao cấp.'
       loot: ['Key crate', 'Totem ngẫu nhiên', 'Trang bị']
       preview:
@@ -433,7 +436,7 @@ team-menu:
       - '&#FADD5DHoạt động & điểm'
       - '&#FADD5D⬩ &fThắng KoTH: &#FF6EC7+%koth% điểm'
       - '&#FADD5D⬩ &fGiữ Outpost (1 phút): &#FF6EC7+%outpost% điểm'
-      - '&#FADD5D⬩ &fThắng Stronghold: &#FF6EC7+%stronghold% điểm'
+      - '&#FADD5D⬩ &fThắng Bang Hội Chiến: &#FF6EC7+%stronghold% điểm'
       - '&#FADD5D⬩ &fThắng Warzone: &#FF6EC7+%warzone% điểm'
       - '&#FADD5D⬩ &fHạ boss: &#FF6EC7+%boss% điểm'
       - '&#FADD5D⬩ &fLên Level: &#FF6EC7+%level% điểm'
@@ -449,7 +452,7 @@ team-menu:
       - '&#FADD5DHoạt động & điểm'
       - '&#FADD5D⬩ &fThắng KoTH: &#FF6EC7+%koth% điểm'
       - '&#FADD5D⬩ &fGiữ Outpost (1 phút): &#FF6EC7+%outpost% điểm'
-      - '&#FADD5D⬩ &fThắng Stronghold: &#FF6EC7+%stronghold% điểm'
+      - '&#FADD5D⬩ &fThắng Bang Hội Chiến: &#FF6EC7+%stronghold% điểm'
       - '&#FADD5D⬩ &fThắng Warzone: &#FF6EC7+%warzone% điểm'
       - '&#FADD5D⬩ &fHạ boss: &#FF6EC7+%boss% điểm'
       - '&#FADD5D⬩ &fLên Level: &#FF6EC7+%level% điểm'

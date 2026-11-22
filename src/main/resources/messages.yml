@@ -3,14 +3,20 @@ prefix: '&8(&#E09A00&lG&#E6AA1C&le&#ECB938&ln&#F3C954&lP&#F9D870&lv&#FFE88C&lP&8
 
 # %name% %minutes%
 event-start-koth: '&#FFD166(!) KOTH %name% &#FFD166bắt đầu, kéo dài &f%minutes% phút'
-event-start-stronghold: '&#FF8A8A(!) Stronghold %name% &#FF8A8Ađã mở, kéo dài &f%minutes% phút'
+event-start-stronghold: '&#FF8A8A(!) Bang Hội Chiến %name% &#FF8A8Ađã mở, kéo dài &f%minutes% phút'
 event-start-warzone: '&#C3A6FF(!) Warzone %name% &#C3A6FFbắt đầu, clan hạ gục nhiều nhất sẽ thắng'
 event-start-treasure: '&#FFB86B(!) Treasure Room %name% &#FFB86Bđã mở trong &f%minutes% phút'
 # %name% %clan%
-event-capturing: '&#BFC7D5%clan% &#BFC7D5đang chiếm %name%'
+# Bang Hội Chiến: %player% của %clan% đang giữ vùng. KOTH: event-capturing-player
+event-capturing: '&#BFC7D5%player% &7(%clan%&7) &#BFC7D5đang chiếm %name%'
+event-capturing-player: '&#BFC7D5%player% &#BFC7D5đang chiếm %name%'
+clanwar-need-clan: '&#FF6B6B✘ Phải có bang hội mới vào được Bang Hội Chiến'
 # %name% %clan% %points%
-event-won: '&#7CFC9A✔ %clan% &#7CFC9Ađã thắng %name% &7(+%points% điểm)'
-event-end-none: '&#BFC7D5%name% &#BFC7D5kết thúc, không clan nào thắng'
+event-won: '&#7CFC9A✔ %clan% &#7CFC9Ađã thắng %name% &7(chiếm %time%, +%points% điểm)'
+# KOTH: người chiếm lâu nhất thắng; điểm về bang của người đó (không có bang = không có điểm)
+event-won-player: '&#7CFC9A✔ %player% &#7CFC9Ađã thắng %name% &7(chiếm %time%, +%points% điểm cho %clan%&7)'
+event-won-player-noclan: '&#7CFC9A✔ %player% &#7CFC9Ađã thắng %name% &7(chiếm %time%)'
+event-end-none: '&#BFC7D5%name% &#BFC7D5kết thúc, không ai thắng'
 treasure-reward: '&#7CFC9A✔ Nhận phần thưởng Treasure Room'
 
 # %name% %clan%

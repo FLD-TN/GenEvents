@@ -10,10 +10,11 @@ menu:
 # Số phút mặc định khi /ge start không ghi thời gian
 default-minutes: 15
 
-# Giây đứng một mình trong vùng để chiếm (vùng có 2 clan trở lên = tạm dừng; người khác vào một mình = tính lại từ 0)
+# Outpost: giây đứng một mình trong vùng để chiếm (vùng có 2 clan trở lên = tạm dừng; người khác vào = tính lại từ 0).
+# KOTH / Bang Hội Chiến (owner 22/11/2026): người vào đầu tiên giữ vùng tới khi ra khỏi vùng, sau đó random 1 người
+# trong vùng. KOTH tính giây cho từng người, Bang Hội Chiến tính cho bang (người không có bang bị đẩy ra).
+# Hết giờ sự kiện, người / bang giữ lâu nhất thắng (bằng nhau: ai đạt tới trước).
 capture-seconds:
-  koth: 180
-  stronghold: 300
   outpost: 60
 
 # Điểm Weekly Top (điểm clan, tính theo đợt payout)
@@ -32,9 +33,10 @@ points:
 # %event% = tên vùng. Ví dụ Xu: member-commands: ['points give %player% 50']
 rewards:
   online-only: true
+  # KOTH: người thắng nhận player-commands (%player% %clan% %event%); điểm về bang của người đó
   koth:
-    member-commands: []
-    clan-commands: []
+    player-commands: []
+  # Bang Hội Chiến: mọi thành viên bang thắng nhận member-commands
   stronghold:
     member-commands: []
     clan-commands: []
