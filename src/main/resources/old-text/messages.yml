@@ -10,5 +10,7 @@ koth-subtitle: '&fĐã bắt đầu tại &6%name%'
 koth-reminder: '&fSự kiện &c&lKing Of The Hills &ftại &c%name% &fsẽ bắt đầu sau &c%time%&f!'
 event-won-player: '&#7CFC9A✔ %player% &#7CFC9Ađã thắng %name% &7(chiếm %time%, +%points% điểm cho %clan%&7)'
 event-won-player-noclan: '&#7CFC9A✔ %player% &#7CFC9Ađã thắng %name% &7(chiếm %time%)'
+event-won-player~2: '&fSự kiện &c&lKing Of The Hills &fkết thúc, &c%player% &fđã thắng &7(chiếm %time%, +%points% điểm cho %clan%&7)'
+event-won-player-noclan~2: '&fSự kiện &c&lKing Of The Hills &fkết thúc, &c%player% &fđã thắng &7(chiếm %time%)'
 no-prefix:
 - payout-line

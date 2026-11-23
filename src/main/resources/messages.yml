@@ -20,8 +20,8 @@ clanwar-need-clan: '&#FF6B6B✘ Phải có bang hội mới vào được Bang H
 # %name% %clan% %points%
 event-won: '&#7CFC9A✔ %clan% &#7CFC9Ađã thắng %name% &7(chiếm %time%, +%points% điểm)'
 # KOTH: người chiếm lâu nhất thắng; điểm về bang của người đó (không có bang = không có điểm)
-event-won-player: '&fSự kiện &c&lKing Of The Hills &fkết thúc, &c%player% &fđã thắng &7(chiếm %time%, +%points% điểm cho %clan%&7)'
-event-won-player-noclan: '&fSự kiện &c&lKing Of The Hills &fkết thúc, &c%player% &fđã thắng &7(chiếm %time%)'
+event-won-player: '&fSự kiện &c&lKing Of The Hills &fkết thúc, &c%player% &fđã chiến thắng!'
+event-won-player-noclan: '&fSự kiện &c&lKing Of The Hills &fkết thúc, &c%player% &fđã chiến thắng!'
 event-end-none: '&#BFC7D5%name% &#BFC7D5kết thúc, không ai thắng'
 # KOTH kết thúc mà không ai chiếm
 koth-end-none: '&fSự kiện &c&lKing Of The Hills &fkết thúc, không ai thắng'
