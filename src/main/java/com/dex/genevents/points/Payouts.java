@@ -97,6 +97,8 @@ public final class Payouts {
         List<Points.Entry> ranking = plugin.points().top(period, cumulative, top);
         String base = last && cfg().has("payout.final-ranks") ? "payout.final-ranks." : "payout.ranks.";
         plugin.messages().broadcast(last ? "payout-final" : "payout", "period", period);
+        // the period's points become Danh Vọng now (paid flag set above), the next period starts from 0
+        plugin.messages().broadcast("payout-renown", "period", period);
         plugin.points().kv("payout-at:" + period, String.valueOf(System.currentTimeMillis()));
         StringBuilder winners = new StringBuilder();
         for (Points.Entry e : ranking) {
@@ -119,7 +121,8 @@ public final class Payouts {
         for (Points.Entry e : ranking) {
             rank++;
             String clanName = plugin.clanName(e.clan());
-            plugin.messages().broadcast("payout-line", "rank", rank, "clan", clanName, "points", e.points());
+            plugin.messages().broadcast(cumulative ? "payout-line-final" : "payout-line", "rank", rank, "clan", clanName,
+                    "points", e.points());
             for (String c : cfg().list(base + rank + ".clan-commands")) {
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), Text.fill(c, "clan", Text.plain(clanName),
                         "rank", rank, "points", e.points(), "period", period));
@@ -145,6 +148,7 @@ public final class Payouts {
         }
         plugin.getLogger().info("Payout of period " + period + (cumulative ? " (season total)" : "") + ": "
                 + ranking.size() + " clan(s)");
+        plugin.syncRenown();
         return true;
     }
 

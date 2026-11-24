@@ -121,6 +121,19 @@ public final class Points {
         return m == null ? 0 : m.getOrDefault(clan, 0L);
     }
 
+    /**
+     * Danh Vọng (owner 24/11/2026): at each payout every clan's points of the period turn into Danh Vọng 1:1, so a
+     * clan's Danh Vọng is the sum of its points in the periods already paid.
+     */
+    public Map<UUID, Long> renown() {
+        Map<UUID, Long> out = new HashMap<>();
+        for (Map.Entry<Integer, Map<UUID, Long>> e : points.entrySet()) {
+            if (!"1".equals(kv.get("paid:" + e.getKey()))) continue;
+            for (Map.Entry<UUID, Long> c : e.getValue().entrySet()) out.merge(c.getKey(), c.getValue(), Long::sum);
+        }
+        return out;
+    }
+
     /** Sum of every period up to {@code lastPeriod}. */
     public long total(UUID clan, int lastPeriod) {
         long sum = 0;

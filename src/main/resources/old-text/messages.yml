@@ -14,3 +14,7 @@ event-won-player~2: '&fSự kiện &c&lKing Of The Hills &fkết thúc, &c%playe
 event-won-player-noclan~2: '&fSự kiện &c&lKing Of The Hills &fkết thúc, &c%player% &fđã thắng &7(chiếm %time%)'
 no-prefix:
 - payout-line
+payout-final: '&#FFD166(!) Chốt điểm cuối mùa (cộng cả mùa):'
+no-prefix~2:
+  - 'payout-line'
+  - 'event-capturing-player'

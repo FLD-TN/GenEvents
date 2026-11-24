@@ -21,6 +21,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.io.File;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.logging.Level;
 
@@ -85,6 +86,8 @@ public final class GenEventsPlugin extends JavaPlugin {
         kothDisplay = new com.dex.genevents.event.KothDisplay(this);
         reload();
         events.loadOutposts();
+        // GenClans may load its clans a moment later: Danh Vọng written once everything runs
+        Bukkit.getScheduler().runTaskLater(this, this::syncRenown, 100L);
 
         EventListener listener = new EventListener(this);
         getServer().getPluginManager().registerEvents(listener, this);
@@ -162,6 +165,24 @@ public final class GenEventsPlugin extends JavaPlugin {
     }
 
     // ------------------------------------------------------------------ clans
+
+    /**
+     * Writes every clan's Danh Vọng (points of the paid periods, {@link Points#renown()}) into GenClans, where it is
+     * shown and ranked. Called after a payout, a wipe and at start. Older GenClans without the call: skipped.
+     */
+    public void syncRenown() {
+        var rsp = Bukkit.getServicesManager().getRegistration(com.dex.genclans.api.ClanPoints.class);
+        if (rsp == null || clans == null) return;
+        Map<UUID, Long> renown = points.renown();
+        try {
+            for (Clan c : clans.clans()) {
+                long v = renown.getOrDefault(c.uuid(), 0L);
+                if (c.points() != v) rsp.getProvider().setClan(c.uuid(), v, "payout");
+            }
+        } catch (Throwable t) {
+            getLogger().warning("Could not write Danh Vọng to GenClans (update GenClans): " + t);
+        }
+    }
 
     public UUID clanOf(UUID player) {
         return clans.clanOf(player).map(Clan::uuid).orElse(null);

@@ -89,6 +89,7 @@ public final class GeCommand implements TabExecutor {
                 } else {
                     plugin.points().wipe();
                     plugin.events().resetOutposts();
+                    plugin.syncRenown();
                     say(s, "&#7CFC9A✔ Đã xoá điểm mùa");
                 }
             }
