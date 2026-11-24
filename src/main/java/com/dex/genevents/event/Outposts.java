@@ -42,14 +42,18 @@ import java.util.UUID;
 /**
  * Outposts (owner 24/11/2026, after Pika GenPvP), always open, ticked every server tick. Percentages are kept in
  * hundredths ({@link #FULL} = 100.00%).
+ * Each side counts at most {@code max-counted} (3) players on the platform.
  * <ul>
- *   <li><b>Đang cướp</b>: an owned outpost loses {@code capture-percent-per-second} per player on the platform who is
- *   not of the owner clan (any clans together); every owner member there takes one attacker off (more owners = it
- *   fills back). Nobody attacking: back to 100% at once. 0% = the owner loses it.</li>
- *   <li><b>Đang chiếm</b>: no owner; every clan with at least one member on the platform gains
- *   {@code claim-percent-per-second} on its own percentage (kept when it leaves). The first clan at 100% takes it;
- *   the same tick: the clan that started claiming first.</li>
- *   <li><b>Đã chiếm</b>: {@code protect-minutes} of protection (nobody can attack), then open again.</li>
+ *   <li><b>Đang cướp</b>: the owner's % changes by -(attackers, max 3) + (owner members, max 3) times
+ *   {@code capture-percent-per-second} each second (attackers of any clans together). Nobody attacking: back to
+ *   100% at once. 0% = claim phase.</li>
+ *   <li><b>Đang chiếm</b>: the owner keeps the outpost but has no buffs (no damage / money buff, no points, the gapple
+ *   timer stops). Every attacking clan has its own %: +(its members, max 3) - (owner members, max 3) times
+ *   {@code claim-percent-per-second}, never below 0; away from the platform it only loses (owner members, and after
+ *   {@code claim-decay-after-seconds} also the decay), 0% = gone. The first clan at 100% takes it (same tick: the
+ *   clan that started first). Every attacking clan back at 0% and none on the platform: the owner holds it again.
+ *   An outpost without owner (new, disbanded clan, reset) is claimed the same way without defenders.</li>
+ *   <li><b>Đã chiếm</b>: {@code protect-minutes} (5) of protection, then open again.</li>
  * </ul>
  * Players without a clan cannot enter the outpost area ({@code area} region, else the platform). The owner clan is
  * told every {@code alert-seconds} while attacked. GAPPLE outposts give the leader one Enchanted Golden Apple every
@@ -93,6 +97,8 @@ public final class Outposts implements Listener {
         final LinkedHashMap<UUID, Claim> claims = new LinkedHashMap<>();
         /** the clan that lost it to the attackers: told every alert-seconds while others claim it */
         UUID lastOwner;
+        /** the owner was taken down to 0%: clans claim it, the owner has no buffs until it pushes them all back */
+        boolean claimPhase;
         /** players on the platform last tick (display) */
         List<Player> on = List.of();
     }
@@ -145,8 +151,10 @@ public final class Outposts implements Listener {
             s.nextGapple = num(plugin.points().kv("outpost-gapple:" + z.id()));
             if (s.owner != null && !plugin.isClan(s.owner)) s.owner = null;
             s.lastOwner = s.owner != null ? null : uuid(plugin.points().kv("outpost-last:" + z.id()));
+            s.claimPhase = s.owner != null && "1".equals(plugin.points().kv("outpost-claimphase:" + z.id()));
+            if (s.claimPhase) s.ownerPct = 0;
             String claims = plugin.points().kv("outpost-claims:" + z.id());
-            if (s.owner == null && claims != null && !claims.isBlank()) {
+            if ((s.owner == null || s.claimPhase) && claims != null && !claims.isBlank()) {
                 for (String part : claims.split(";")) {
                     String[] f = part.split(":");
                     if (f.length != 3) continue;
@@ -199,17 +207,28 @@ public final class Outposts implements Listener {
         plugin.points().kv("outpost-last:" + z.id(), s.lastOwner == null ? "" : s.lastOwner.toString());
         s.owner = owner;
         s.ownerPct = FULL;
+        claimPhase(z, s, false);
         s.attackers.clear();
         s.claims.clear();
         long now = System.currentTimeMillis();
         s.capturedAt = owner == null ? 0 : now;
-        s.protectedUntil = owner == null ? 0 : now + Math.max(0, cfg().longValue("outposts.protect-minutes", 30)) * 60_000L;
+        s.protectedUntil = owner == null ? 0 : now + Math.max(0, cfg().longValue("outposts.protect-minutes", 5)) * 60_000L;
         s.nextGapple = owner == null ? 0 : now + gappleEvery(z);
         plugin.points().kv("outpost:" + z.id(), owner == null ? "" : owner.toString());
         plugin.points().kv("outpost-at:" + z.id(), String.valueOf(s.capturedAt));
         plugin.points().kv("outpost-protect:" + z.id(), String.valueOf(s.protectedUntil));
         plugin.points().kv("outpost-gapple:" + z.id(), String.valueOf(s.nextGapple));
         plugin.points().kv("outpost-claims:" + z.id(), "");
+    }
+
+    private void claimPhase(Zones.Zone z, St s, boolean on) {
+        s.claimPhase = on;
+        plugin.points().kv("outpost-claimphase:" + z.id(), on ? "1" : "");
+    }
+
+    /** At most this many players of one side count on the platform. */
+    private int maxCounted() {
+        return Math.max(1, cfg().integer("outposts.max-counted", 3));
     }
 
     // ------------------------------------------------------------------ reading
@@ -224,10 +243,14 @@ public final class Outposts implements Listener {
         return s == null ? 0 : s.capturedAt;
     }
 
+    /** Outposts whose buffs a clan has now: owned and not in the claim phase. */
     public List<Zones.Zone> ownedBy(UUID clan) {
         List<Zones.Zone> out = new ArrayList<>();
         if (clan == null) return out;
-        for (Zones.Zone z : zones()) if (clan.equals(owner(z.id()))) out.add(z);
+        for (Zones.Zone z : zones()) {
+            St s = states.get(z.id());
+            if (s != null && clan.equals(s.owner) && !s.claimPhase) out.add(z);
+        }
         return out;
     }
 
@@ -236,6 +259,7 @@ public final class Outposts implements Listener {
         if (s == null) return Phase.NEUTRAL;
         if (s.owner != null) {
             if (System.currentTimeMillis() < s.protectedUntil) return Phase.PROTECTED;
+            if (s.claimPhase) return Phase.CAPPING;
             return s.ownerPct < FULL ? Phase.CAPTURING : Phase.CAPPED;
         }
         return s.claims.isEmpty() ? Phase.NEUTRAL : Phase.CAPPING;
@@ -263,7 +287,7 @@ public final class Outposts implements Listener {
     public int percent(String id) {
         St s = states.get(id);
         if (s == null) return 0;
-        if (s.owner != null) return s.ownerPct;
+        if (s.owner != null && !s.claimPhase) return s.ownerPct;
         List<Map.Entry<UUID, Claim>> top = top(id);
         return top.isEmpty() ? 0 : top.get(0).getValue().pct;
     }
@@ -271,7 +295,7 @@ public final class Outposts implements Listener {
     /** The % a player sees: his clan's claim while claiming, else the outpost's. */
     public int percentFor(String id, UUID player) {
         St s = states.get(id);
-        if (s != null && s.owner == null && player != null) {
+        if (s != null && (s.owner == null || s.claimPhase) && player != null) {
             UUID c = plugin.clanOf(player);
             Claim cl = c == null ? null : s.claims.get(c);
             if (cl != null) return cl.pct;
@@ -283,7 +307,7 @@ public final class Outposts implements Listener {
     public List<UUID> contenders(String id) {
         St s = states.get(id);
         if (s == null) return List.of();
-        if (s.owner != null) return phase(id) == Phase.CAPTURING ? List.copyOf(s.attackers) : List.of();
+        if (s.owner != null && !s.claimPhase) return phase(id) == Phase.CAPTURING ? List.copyOf(s.attackers) : List.of();
         List<UUID> out = new ArrayList<>();
         for (Map.Entry<UUID, Claim> e : top(id)) out.add(e.getKey());
         return out;
@@ -321,13 +345,15 @@ public final class Outposts implements Listener {
                 byClan.computeIfAbsent(c, k -> new ArrayList<>()).add(p);
             }
             s.on = on;
-            if (s.owner != null) attack(z, s, byClan, capRate, now);
+            if (s.owner != null && !s.claimPhase) attack(z, s, byClan, capRate, now);
             else claim(z, s, byClan, claimRate, now);
             if (second) {
                 for (Player p : on) seconds.merge(p.getUniqueId(), 1, Integer::sum);
-                if (s.owner != null) gapple(z, s, now);
+                // claim phase: the gapple timer stops (holds where it was)
+                if (s.owner != null && s.claimPhase) s.nextGapple += 1000;
+                else if (s.owner != null) gapple(z, s, now);
             }
-            if (s.owner != null && tick % 1200 == 0) {
+            if (s.owner != null && !s.claimPhase && tick % 1200 == 0) {
                 long pts = cfg().longValue("points.outpost-per-minute", 0);
                 if (pts > 0) plugin.addPoints(s.owner, pts, "outpost " + z.id());
             }
@@ -374,7 +400,9 @@ public final class Outposts implements Listener {
             sendClan(c, "outpost-attack-start", "name", z.name(), "owner", plugin.clanName(s.owner));
             soundClan(c, "outposts.attack-sound");
         }
-        s.ownerPct = Math.max(0, Math.min(FULL, s.ownerPct - (attackers - defenders) * rate));
+        int max = maxCounted();
+        int net = Math.min(attackers, max) - Math.min(defenders, max);
+        s.ownerPct = Math.max(0, Math.min(FULL, s.ownerPct - net * rate));
         long every = Math.max(1, cfg().longValue("outposts.alert-seconds", 15)) * 1000L;
         if (fresh || now - s.lastAlert >= every) {
             s.lastAlert = now;
@@ -385,9 +413,10 @@ public final class Outposts implements Listener {
             soundClan(s.owner, "outposts.alert-sound");
         }
         if (s.ownerPct > 0) return;
-        UUID lost = s.owner;
-        setOwner(z, s, null);
-        plugin.messages().broadcast("outpost-lost", "name", z.name(), "owner", plugin.clanName(lost));
+        // 0%: the owner keeps it but loses the buffs; the clans now claim it
+        s.claims.clear();
+        claimPhase(z, s, true);
+        plugin.messages().broadcast("outpost-lost", "name", z.name(), "owner", plugin.clanName(s.owner));
     }
 
     /** Highest milestone (outposts.claim-milestones, in %) reached by a claim, 0 when none. */
@@ -405,40 +434,63 @@ public final class Outposts implements Listener {
     }
 
     private void claim(Zones.Zone z, St s, Map<UUID, List<Player>> byClan, int rate, long now) {
-        // a clan away from the platform for claim-decay-after-seconds loses claim-decay-percent-per-second; 0% = gone
+        int max = maxCounted();
+        UUID owner = s.owner;
+        // owner members on the platform push every claim back (max 3 counted)
+        int def = owner == null ? 0 : Math.min(max, byClan.getOrDefault(owner, List.of()).size());
+        // a clan away from the platform for claim-decay-after-seconds also loses claim-decay-percent-per-second
         long after = Math.max(0, cfg().longValue("outposts.claim-decay-after-seconds", 15)) * 1000L;
         int decay = (int) Math.max(0, Math.round(cfg().num("outposts.claim-decay-percent-per-second", 1.0) * 100 / 20));
         for (var it = s.claims.entrySet().iterator(); it.hasNext(); ) {
             var e = it.next();
+            if (byClan.containsKey(e.getKey())) continue;
             Claim cl = e.getValue();
-            if (byClan.containsKey(e.getKey()) || decay <= 0 || now - cl.seen < after) continue;
-            cl.pct -= decay;
+            cl.pct -= def * rate + (decay > 0 && now - cl.seen >= after ? decay : 0);
             if (cl.pct <= 0) {
                 it.remove();
                 continue;
             }
             cl.milestone = Math.min(cl.milestone, milestoneAt(cl.pct));
         }
-        if (byClan.isEmpty()) return;
         List<UUID> done = new ArrayList<>();
-        for (UUID c : byClan.keySet()) {
+        boolean attackersOn = false;
+        for (Map.Entry<UUID, List<Player>> e : byClan.entrySet()) {
+            UUID c = e.getKey();
+            if (c.equals(owner)) continue;
+            attackersOn = true;
+            int delta = (Math.min(max, e.getValue().size()) - def) * rate;
             Claim cl = s.claims.get(c);
             if (cl == null) {
+                // held back by as many defenders: not started yet
+                if (delta <= 0) continue;
                 cl = new Claim(0, now);
                 s.claims.put(c, cl);
                 plugin.messages().broadcast("outpost-claim-start", "name", z.name(), "clan", plugin.clanName(c));
             }
             cl.seen = now;
-            cl.pct = Math.min(FULL, cl.pct + rate);
+            cl.pct = Math.max(0, Math.min(FULL, cl.pct + delta));
             int m = milestoneAt(cl.pct);
             if (m > cl.milestone) {
                 cl.milestone = m;
                 plugin.messages().broadcast("outpost-claim-progress", "name", z.name(), "clan", plugin.clanName(c),
                         "percent", m);
+            } else if (m < cl.milestone) {
+                cl.milestone = m;
             }
             if (cl.pct >= FULL) done.add(c);
         }
         claimAlert(z, s, byClan, now);
+        if (owner != null && s.claimPhase && s.claims.isEmpty() && !attackersOn) {
+            // every attacking clan pushed back to 0% and nobody left on the platform: the owner holds it again
+            claimPhase(z, s, false);
+            s.ownerPct = FULL;
+            s.attackers.clear();
+            plugin.points().kv("outpost-gapple:" + z.id(), String.valueOf(s.nextGapple));
+            plugin.points().kv("outpost-claims:" + z.id(), "");
+            sendClan(owner, "outpost-recovered", "name", z.name());
+            soundClan(owner, "outposts.captured-sound");
+            return;
+        }
         if (done.isEmpty()) return;
         // the same tick: who started claiming first, then more members on the platform
         done.sort((a, b) -> {
@@ -454,17 +506,18 @@ public final class Outposts implements Listener {
         }
         setOwner(z, s, winner);
         plugin.messages().broadcast("outpost-captured", "name", z.name(), "clan", plugin.clanName(winner),
-                "minutes", cfg().longValue("outposts.protect-minutes", 30));
+                "minutes", cfg().longValue("outposts.protect-minutes", 5));
         soundClan(winner, "outposts.captured-sound");
     }
 
-    /** The clan that lost the outpost hears every alert-seconds who is claiming it and how far the leader is. */
+    /** The owner (claim phase) hears every alert-seconds who is claiming it and how far the leader is. */
     private void claimAlert(Zones.Zone z, St s, Map<UUID, List<Player>> byClan, long now) {
-        if (s.lastOwner == null || !plugin.isClan(s.lastOwner)) return;
+        UUID target = s.owner != null ? s.owner : s.lastOwner;
+        if (target == null || !plugin.isClan(target)) return;
         List<String> names = new ArrayList<>();
         int best = 0;
         for (UUID c : byClan.keySet()) {
-            if (c.equals(s.lastOwner)) continue;
+            if (c.equals(target)) continue;
             names.add(plugin.clanName(c));
             Claim cl = s.claims.get(c);
             if (cl != null) best = Math.max(best, cl.pct);
@@ -472,9 +525,9 @@ public final class Outposts implements Listener {
         long every = Math.max(1, cfg().longValue("outposts.alert-seconds", 15)) * 1000L;
         if (names.isEmpty() || now - s.lastAlert < every) return;
         s.lastAlert = now;
-        sendClan(s.lastOwner, "outpost-under-claim", "name", z.name(), "clan", String.join("&7, ", names),
+        sendClan(target, "outpost-under-claim", "name", z.name(), "clan", String.join("&7, ", names),
                 "percent", pct(best));
-        soundClan(s.lastOwner, "outposts.alert-sound");
+        soundClan(target, "outposts.alert-sound");
     }
 
     private void sendClan(UUID clan, String key, Object... ph) {

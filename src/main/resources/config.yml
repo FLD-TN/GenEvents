@@ -82,18 +82,22 @@ treasure:
   commands:
     - 'give %player% blaze_rod 1'
 
-# Outpost (owner 24/11/2026, như Pika): luôn mở, không theo lịch. Tính theo tick, % hiện 2 chữ số thập phân.
-# - Đang cướp: mỗi người không thuộc bang giữ đứng trên bệ (bang nào cũng được, cộng dồn) rút capture-percent-per-second
-#   % mỗi giây của bang giữ; mỗi người của bang giữ trên bệ bớt đi 1 người cướp (đông hơn thì % hồi lại).
-#   Không còn ai cướp trên bệ: về lại 100%. Về 0%: bang giữ mất outpost.
-# - Đang chiếm: mỗi bang có % riêng, có ít nhất 1 người trên bệ thì +claim-percent-per-second % mỗi giây (bao nhiêu
-#   người cũng vậy), rời bệ vẫn giữ %. Bang đạt 100% trước chiếm được; cùng 1 tick thì bang bắt đầu chiếm trước thắng.
+# Cứ Điểm (owner 24/11/2026): luôn mở, không theo lịch. Tính theo tick, % hiện 2 chữ số thập phân.
+# Mỗi bên chỉ tính tối đa max-counted người trên bệ (1 người = 1, 2 = 2, từ 3 trở lên = 3).
+# - Đang cướp: % của bang giữ mỗi giây -(người cướp) +(người bang giữ), nhân capture-percent-per-second. Người cướp
+#   bang nào cũng được, cộng chung. Không còn ai cướp: về lại 100%. Về 0%: sang giai đoạn chiếm.
+# - Đang chiếm: bang giữ vẫn là chủ nhưng MẤT BUFF (buff, điểm mỗi phút, đồng hồ táo vàng dừng). Mỗi bang tấn công có
+#   % riêng, mỗi giây +(người bang đó) -(người bang giữ), nhân claim-percent-per-second, không dưới 0. Rời bệ: chỉ bị
+#   người bang giữ trừ, vắng quá claim-decay-after-seconds giây thì trừ thêm claim-decay-percent-per-second; 0% = xoá.
+#   Bang đạt 100% trước chiếm được (cùng tick: bang bắt đầu chiếm trước). Mọi bang tấn công về 0% và không còn ai
+#   trên bệ: bang giữ giữ được, buff hoạt động lại.
 # - Đã chiếm: được bảo vệ protect-minutes phút, không ai cướp được.
-# Người không có bang không vào được khu outpost (area của vùng, /ge zone area). Bệ / khu dùng region WorldGuard:
-# /ge zone region <outpost> <region>, /ge zone area <outpost> <region>.
+# Người không có bang không vào được khu (area của vùng, /ge zone area). Bệ / khu dùng region WorldGuard:
+# /ge zone region <id> <region>, /ge zone area <id> <region>.
 outposts:
   # Sang tuần mới thì mọi outpost về không chủ
   reset-weekly: false
+  max-counted: 3
   capture-percent-per-second: 1.0
   claim-percent-per-second: 1.0
   # Báo chat cả server khi 1 bang chiếm tới các mốc % này
@@ -102,8 +106,8 @@ outposts:
   # về 0% thì xoá (vào lại = chiếm từ đầu, báo chat lại). 0 = không giảm
   claim-decay-after-seconds: 15
   claim-decay-percent-per-second: 1.0
-  protect-minutes: 30
-  # Báo cho cả bang giữ (online) khi đang bị cướp, và cho bang vừa mất Cứ Điểm khi bang khác đang chiếm, mỗi bấy nhiêu giây
+  protect-minutes: 5
+  # Báo cho cả bang giữ (online) khi đang bị cướp / đang bị chiếm, mỗi bấy nhiêu giây
   alert-seconds: 15
   # Âm thanh báo bang giữ đang bị cướp
   alert-sound:
