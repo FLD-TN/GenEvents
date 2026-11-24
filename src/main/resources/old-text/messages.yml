@@ -18,3 +18,4 @@ payout-final: '&#FFD166(!) Chốt điểm cuối mùa (cộng cả mùa):'
 no-prefix~2:
   - 'payout-line'
   - 'event-capturing-player'
+event-start-warzone: '&#C3A6FF(!) Warzone %name% &#C3A6FFbắt đầu, clan hạ gục nhiều nhất sẽ thắng'

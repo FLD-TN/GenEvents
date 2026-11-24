@@ -34,7 +34,7 @@ tabs:
       - '&#FFD24C&l◦&#FFD24C &fBang Hội Chiến'
       - '&#FFD24C&l◦&#FFD24C &fWarzone & kho báu'
       - ''
-      - '&eChuột trái để mở'
+      - '&8[&eChuột trái để mở&8]'
   team-top:
     title: 'Top bang hội'
     material: GOLDEN_HELMET
@@ -47,7 +47,7 @@ tabs:
       - '&#FFD24C&l◦&#FFD24C &fXem hạng các bang hội'
       - '&#FFD24C&l◦&#FFD24C &fTính điểm theo tuần'
       - ''
-      - '&eChuột trái để xem'
+      - '&8[&eChuột trái để xem&8]'
   team-payouts:
     title: 'Giải thưởng bang hội'
     material: EMERALD
@@ -61,7 +61,7 @@ tabs:
       - '&#FFD24C&l◦&#FFD24C &fGiải thưởng & người thắng trước'
       - '&#FFD24C&l◦&#FFD24C &fĐợt thưởng cuối mùa'
       - ''
-      - '&eChuột trái để xem'
+      - '&8[&eChuột trái để xem&8]'
 
 
 # Combat > Games & Events. Mỗi item: slot (0-53), type, name, material (hoặc texture = base64 đầu người chơi).
