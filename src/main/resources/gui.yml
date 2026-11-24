@@ -30,7 +30,7 @@ tabs:
       - ''
       - '&#FF6EC7Gồm có:'
       - '&#FFD24C&l◦&#FFD24C &fSự kiện KOTH'
-      - '&#FFD24C&l◦&#FFD24C &fOutpost'
+      - '&#FFD24C&l◦&#FFD24C &fCứ Điểm'
       - '&#FFD24C&l◦&#FFD24C &fBang Hội Chiến'
       - '&#FFD24C&l◦&#FFD24C &fWarzone & kho báu'
       - ''
@@ -99,7 +99,7 @@ games:
     damage_dealt: '&a+%value%% &fsát thương lên kẻ địch'
     damage_taken: '&c-%value%% &fsát thương nhận từ kẻ địch'
     gen_money: '&a%value%x &ftiền từ Generators'
-    gapple: '&a+1 &dEnchanted Golden Apple &fmỗi &e%value% phút &fgiữ outpost'
+    gapple: '&a+1 &dEnchanted Golden Apple &fmỗi &e%value% phút &fgiữ Cứ Điểm'
     none: '&7Không có'
   types:
     koth: 'KOTH'
@@ -193,7 +193,7 @@ games:
       type: outpost
       zone: watcher
       material: ENDER_EYE
-      name: '&#55FFFFWatcher Outpost'
+      name: '&#8FB8D9Ironwall'
       warp: 'warp outpost'
       warp-text: '/warp outpost'
     abyss-outpost:
@@ -201,7 +201,7 @@ games:
       type: outpost
       zone: abyss
       material: CRYING_OBSIDIAN
-      name: '&#C77DFFAbyss Outpost'
+      name: '&#FF4D4DBloodpeak'
       warp: 'warp outpost'
       warp-text: '/warp outpost'
     dragon-outpost:
@@ -209,7 +209,7 @@ games:
       type: outpost
       zone: dragon
       material: GILDED_BLACKSTONE
-      name: '&#7FB2D9Dragon Outpost'
+      name: '&#FFD24CGoldrush'
       warp: 'warp outpost'
       warp-text: '/warp outpost'
     crystal-outpost:
@@ -217,7 +217,7 @@ games:
       type: outpost
       zone: crystal
       material: PINK_GLAZED_TERRACOTTA
-      name: '&#7FB2D9Crystal Outpost'
+      name: '&#7CFC9ALifespring'
       warp: 'warp outpost'
       warp-text: '/warp outpost'
     gate-koth:
@@ -427,7 +427,7 @@ team-menu:
       - ''
       - '&#FADD5DHoạt động & điểm'
       - '&#FADD5D&l◦&#FADD5D &fThắng KOTH: &#FF6EC7+%koth% điểm'
-      - '&#FADD5D&l◦&#FADD5D &fGiữ Outpost (1 phút): &#FF6EC7+%outpost% điểm'
+      - '&#FADD5D&l◦&#FADD5D &fGiữ Cứ Điểm (1 phút): &#FF6EC7+%outpost% điểm'
       - '&#FADD5D&l◦&#FADD5D &fThắng Bang Hội Chiến: &#FF6EC7+%stronghold% điểm'
       - '&#FADD5D&l◦&#FADD5D &fThắng Warzone: &#FF6EC7+%warzone% điểm'
       - '&#FADD5D&l◦&#FADD5D &fHạ boss: &#FF6EC7+%boss% điểm'
@@ -449,7 +449,7 @@ team-menu:
       - ''
       - '&#FADD5DHoạt động & điểm'
       - '&#FADD5D&l◦&#FADD5D &fThắng KOTH: &#FF6EC7+%koth% điểm'
-      - '&#FADD5D&l◦&#FADD5D &fGiữ Outpost (1 phút): &#FF6EC7+%outpost% điểm'
+      - '&#FADD5D&l◦&#FADD5D &fGiữ Cứ Điểm (1 phút): &#FF6EC7+%outpost% điểm'
       - '&#FADD5D&l◦&#FADD5D &fThắng Bang Hội Chiến: &#FF6EC7+%stronghold% điểm'
       - '&#FADD5D&l◦&#FADD5D &fThắng Warzone: &#FF6EC7+%warzone% điểm'
       - '&#FADD5D&l◦&#FADD5D &fHạ boss: &#FF6EC7+%boss% điểm'
@@ -547,9 +547,9 @@ koth-display:
 # Outpost (owner 24/11/2026, như Pika): actionbar trên bệ, holo trên bệ, chữ cho scoreboard TAB (%genevents_op_...%).
 outpost-display:
   # Đứng trên bệ. %name% %state% (states-upper) %percent% (bang mình đang chiếm: % của bang mình)
-  actionbar: '&6OUTPOST &7➜ %name% &8| &fTrạng thái: %state% &7· &f%percent%% &8|'
+  actionbar: '&6CỨ ĐIỂM &7➜ %name% &8| &fTrạng thái: %state% &7· &f%percent%% &8|'
   # Đang được bảo vệ (người không thuộc bang giữ đứng trên bệ). %time%
-  actionbar-protected: '&6OUTPOST &7➜ %name% &8| &fĐang được bảo vệ. Thử lại sau &e%time% &8|'
+  actionbar-protected: '&6CỨ ĐIỂM &7➜ %name% &8| &fĐang được bảo vệ. Thử lại sau &e%time% &8|'
   # Actionbar
   states-upper:
     neutral: '&7TRUNG LẬP'
@@ -578,7 +578,7 @@ outpost-display:
   rewards:
     gapple:
       - '&a+1 &dEnchanted Golden Apple &fmỗi'
-      - '&e%value% phút &fgiữ outpost.'
+      - '&e%value% phút &fgiữ Cứ Điểm.'
     damage_dealt:
       - '&a+%value%% &fsát thương lên kẻ địch'
     damage_taken:

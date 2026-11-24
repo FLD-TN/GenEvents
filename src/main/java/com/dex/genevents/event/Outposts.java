@@ -595,11 +595,11 @@ public final class Outposts implements Listener {
                 String text;
                 if (prot && (c == null || !c.equals(s.owner))) {
                     text = Text.fill(gui().str("outpost-display.actionbar-protected",
-                                    "&6OUTPOST &7➜ %name% &8| &fĐang được bảo vệ. Thử lại sau &e%time% &8|"),
+                                    "&6CỨ ĐIỂM &7➜ %name% &8| &fĐang được bảo vệ. Thử lại sau &e%time% &8|"),
                             "name", z.name(), "time", WeekClock.duration(protectLeft(z.id())));
                 } else {
                     text = Text.fill(gui().str("outpost-display.actionbar",
-                                    "&6OUTPOST &7➜ %name% &8| &fTrạng thái: %state% &7· &f%percent%% &8|"),
+                                    "&6CỨ ĐIỂM &7➜ %name% &8| &fTrạng thái: %state% &7· &f%percent%% &8|"),
                             "name", z.name(), "state", state(z.id(), true), "percent", pct(percentFor(z.id(), p.getUniqueId())));
                 }
                 p.sendActionBar(Text.color(text));
