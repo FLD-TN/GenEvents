@@ -96,8 +96,14 @@ outposts:
   reset-weekly: false
   capture-percent-per-second: 1.0
   claim-percent-per-second: 1.0
+  # Báo chat cả server khi 1 bang chiếm tới các mốc % này
+  claim-milestones: [25, 50, 75]
+  # Bang đã có % mà không còn ai trên bệ quá bấy nhiêu giây thì mất claim-decay-percent-per-second % mỗi giây,
+  # về 0% thì xoá (vào lại = chiếm từ đầu, báo chat lại). 0 = không giảm
+  claim-decay-after-seconds: 15
+  claim-decay-percent-per-second: 1.0
   protect-minutes: 30
-  # Báo cho cả bang giữ (online) khi đang bị cướp, mỗi bấy nhiêu giây
+  # Báo cho cả bang giữ (online) khi đang bị cướp, và cho bang vừa mất Cứ Điểm khi bang khác đang chiếm, mỗi bấy nhiêu giây
   alert-seconds: 15
   # Âm thanh báo bang giữ đang bị cướp
   alert-sound:

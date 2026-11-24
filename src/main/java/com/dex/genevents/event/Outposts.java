@@ -65,10 +65,15 @@ public final class Outposts implements Listener {
     public static final class Claim {
         int pct;
         final long started;
+        /** last time a member stood on the platform (decay after outposts.claim-decay-after-seconds) */
+        long seen;
+        /** last milestone announced (25 / 50 / 75), lowered when the claim decays */
+        int milestone;
 
         Claim(int pct, long started) {
             this.pct = pct;
             this.started = started;
+            this.seen = System.currentTimeMillis();
         }
 
         public int pct() {
@@ -86,6 +91,8 @@ public final class Outposts implements Listener {
         final Set<UUID> attackers = new LinkedHashSet<>();
         long lastAlert;
         final LinkedHashMap<UUID, Claim> claims = new LinkedHashMap<>();
+        /** the clan that lost it to the attackers: told every alert-seconds while others claim it */
+        UUID lastOwner;
         /** players on the platform last tick (display) */
         List<Player> on = List.of();
     }
@@ -137,6 +144,7 @@ public final class Outposts implements Listener {
             s.protectedUntil = num(plugin.points().kv("outpost-protect:" + z.id()));
             s.nextGapple = num(plugin.points().kv("outpost-gapple:" + z.id()));
             if (s.owner != null && !plugin.isClan(s.owner)) s.owner = null;
+            s.lastOwner = s.owner != null ? null : uuid(plugin.points().kv("outpost-last:" + z.id()));
             String claims = plugin.points().kv("outpost-claims:" + z.id());
             if (s.owner == null && claims != null && !claims.isBlank()) {
                 for (String part : claims.split(";")) {
@@ -144,7 +152,9 @@ public final class Outposts implements Listener {
                     if (f.length != 3) continue;
                     UUID c = uuid(f[0]);
                     if (c == null || !plugin.isClan(c)) continue;
-                    s.claims.put(c, new Claim((int) Math.min(FULL - 1, num(f[1])), num(f[2])));
+                    Claim cl = new Claim((int) Math.min(FULL - 1, num(f[1])), num(f[2]));
+                    cl.milestone = milestoneAt(cl.pct);
+                    s.claims.put(c, cl);
                 }
             }
         }
@@ -184,6 +194,9 @@ public final class Outposts implements Listener {
     }
 
     private void setOwner(Zones.Zone z, St s, UUID owner) {
+        // lost to attackers: that clan keeps hearing about the claims; taken: nobody "lost" it any more
+        s.lastOwner = owner == null ? s.owner : null;
+        plugin.points().kv("outpost-last:" + z.id(), s.lastOwner == null ? "" : s.lastOwner.toString());
         s.owner = owner;
         s.ownerPct = FULL;
         s.attackers.clear();
@@ -309,7 +322,7 @@ public final class Outposts implements Listener {
             }
             s.on = on;
             if (s.owner != null) attack(z, s, byClan, capRate, now);
-            else claim(z, s, byClan, claimRate);
+            else claim(z, s, byClan, claimRate, now);
             if (second) {
                 for (Player p : on) seconds.merge(p.getUniqueId(), 1, Integer::sum);
                 if (s.owner != null) gapple(z, s, now);
@@ -377,9 +390,36 @@ public final class Outposts implements Listener {
         plugin.messages().broadcast("outpost-lost", "name", z.name(), "owner", plugin.clanName(lost));
     }
 
-    private void claim(Zones.Zone z, St s, Map<UUID, List<Player>> byClan, int rate) {
+    /** Highest milestone (outposts.claim-milestones, in %) reached by a claim, 0 when none. */
+    private int milestoneAt(int hundredths) {
+        int best = 0;
+        for (String m : cfg().list("outposts.claim-milestones")) {
+            try {
+                int v = Integer.parseInt(m.trim());
+                if (v > 0 && v < 100 && v * 100 <= hundredths && v > best) best = v;
+            } catch (NumberFormatException ignored) {
+                // not a number
+            }
+        }
+        return best;
+    }
+
+    private void claim(Zones.Zone z, St s, Map<UUID, List<Player>> byClan, int rate, long now) {
+        // a clan away from the platform for claim-decay-after-seconds loses claim-decay-percent-per-second; 0% = gone
+        long after = Math.max(0, cfg().longValue("outposts.claim-decay-after-seconds", 15)) * 1000L;
+        int decay = (int) Math.max(0, Math.round(cfg().num("outposts.claim-decay-percent-per-second", 1.0) * 100 / 20));
+        for (var it = s.claims.entrySet().iterator(); it.hasNext(); ) {
+            var e = it.next();
+            Claim cl = e.getValue();
+            if (byClan.containsKey(e.getKey()) || decay <= 0 || now - cl.seen < after) continue;
+            cl.pct -= decay;
+            if (cl.pct <= 0) {
+                it.remove();
+                continue;
+            }
+            cl.milestone = Math.min(cl.milestone, milestoneAt(cl.pct));
+        }
         if (byClan.isEmpty()) return;
-        long now = System.currentTimeMillis();
         List<UUID> done = new ArrayList<>();
         for (UUID c : byClan.keySet()) {
             Claim cl = s.claims.get(c);
@@ -388,9 +428,17 @@ public final class Outposts implements Listener {
                 s.claims.put(c, cl);
                 plugin.messages().broadcast("outpost-claim-start", "name", z.name(), "clan", plugin.clanName(c));
             }
+            cl.seen = now;
             cl.pct = Math.min(FULL, cl.pct + rate);
+            int m = milestoneAt(cl.pct);
+            if (m > cl.milestone) {
+                cl.milestone = m;
+                plugin.messages().broadcast("outpost-claim-progress", "name", z.name(), "clan", plugin.clanName(c),
+                        "percent", m);
+            }
             if (cl.pct >= FULL) done.add(c);
         }
+        claimAlert(z, s, byClan, now);
         if (done.isEmpty()) return;
         // the same tick: who started claiming first, then more members on the platform
         done.sort((a, b) -> {
@@ -408,6 +456,25 @@ public final class Outposts implements Listener {
         plugin.messages().broadcast("outpost-captured", "name", z.name(), "clan", plugin.clanName(winner),
                 "minutes", cfg().longValue("outposts.protect-minutes", 30));
         soundClan(winner, "outposts.captured-sound");
+    }
+
+    /** The clan that lost the outpost hears every alert-seconds who is claiming it and how far the leader is. */
+    private void claimAlert(Zones.Zone z, St s, Map<UUID, List<Player>> byClan, long now) {
+        if (s.lastOwner == null || !plugin.isClan(s.lastOwner)) return;
+        List<String> names = new ArrayList<>();
+        int best = 0;
+        for (UUID c : byClan.keySet()) {
+            if (c.equals(s.lastOwner)) continue;
+            names.add(plugin.clanName(c));
+            Claim cl = s.claims.get(c);
+            if (cl != null) best = Math.max(best, cl.pct);
+        }
+        long every = Math.max(1, cfg().longValue("outposts.alert-seconds", 15)) * 1000L;
+        if (names.isEmpty() || now - s.lastAlert < every) return;
+        s.lastAlert = now;
+        sendClan(s.lastOwner, "outpost-under-claim", "name", z.name(), "clan", String.join("&7, ", names),
+                "percent", pct(best));
+        soundClan(s.lastOwner, "outposts.alert-sound");
     }
 
     private void sendClan(UUID clan, String key, Object... ph) {
@@ -828,6 +895,10 @@ public final class Outposts implements Listener {
             St s = states.get(z.id());
             if (s == null) continue;
             if (clan.equals(s.owner)) setOwner(z, s, null);
+            if (clan.equals(s.lastOwner)) {
+                s.lastOwner = null;
+                plugin.points().kv("outpost-last:" + z.id(), "");
+            }
             s.claims.remove(clan);
             s.attackers.remove(clan);
         }
@@ -835,7 +906,12 @@ public final class Outposts implements Listener {
 
     /** Season wipe / weekly reset: every outpost back to no owner. */
     public void reset() {
-        for (Zones.Zone z : zones()) setOwner(z, st(z.id()), null);
+        for (Zones.Zone z : zones()) {
+            St s = st(z.id());
+            setOwner(z, s, null);
+            s.lastOwner = null;
+            plugin.points().kv("outpost-last:" + z.id(), "");
+        }
     }
 
     public void flushStats() {

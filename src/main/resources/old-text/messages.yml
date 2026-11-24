@@ -32,3 +32,7 @@ outpost-claim-start: '&#FFD166(!) Bang %clan% &#FFD166bắt đầu chiếm outpo
 outpost-gapple-leader: '&#7CFC9A✔ Nhận &fx%amount% &dEnchanted Golden Apple &#7CFC9Atừ outpost &e%name%'
 outpost-gapple-vault: '&#7CFC9A✔ &fx%amount% &dEnchanted Golden Apple &#7CFC9Atừ outpost &e%name% &#7CFC9Ađã vào Kho bang hội'
 outpost-gapple-full: '&#FF6B6B✘ Túi Minh Chủ và Kho bang hội đều đầy, táo vàng từ outpost &e%name% &#FF6B6Bsẽ được gửi lại sau'
+outpost-captured~3: '&#7CFC9A(!) Bang %clan% &#7CFC9Ađã chiếm Cứ Điểm &e%name%&#7CFC9A! &7(bảo vệ %minutes% phút)'
+outpost-lost~2: '&#FF6B6B(!) Bang %owner% &#FF6B6Bđã mất Cứ Điểm &e%name%&#FF6B6B!'
+outpost-claim-start~2: '&#FFD166(!) Bang %clan% &#FFD166bắt đầu chiếm Cứ Điểm &e%name%&#FFD166!'
+outpost-tie: '&#FFD166(!) %clans% &#FFD166cùng đạt 100.00% tại &e%name%&#FFD166. Bang %clan% &#FFD166bắt đầu chiếm trước nên thắng!'
