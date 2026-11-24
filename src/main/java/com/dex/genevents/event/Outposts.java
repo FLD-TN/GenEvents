@@ -612,11 +612,12 @@ public final class Outposts implements Listener {
         if (w == null) return null;
         if (holoData.isSet(z.id() + ".x")) {
             return new Location(w, holoData.getDouble(z.id() + ".x"), holoData.getDouble(z.id() + ".y"),
-                    holoData.getDouble(z.id() + ".z"));
+                    holoData.getDouble(z.id() + ".z"), (float) holoData.getDouble(z.id() + ".yaw", 0), 0);
         }
         Location c = z.center();
         if (c == null) return null;
         c.setY(z.box()[4] + 1 + cfg().num("outposts.hologram.offset-y", 3.0));
+        c.setYaw((float) cfg().num("outposts.hologram.yaw", 0));
         return c;
     }
 
@@ -628,6 +629,8 @@ public final class Outposts implements Listener {
             holoData.set(z.id() + ".x", to.getX());
             holoData.set(z.id() + ".y", to.getY());
             holoData.set(z.id() + ".z", to.getZ());
+            // billboard FIXED: the text faces the admin who placed it
+            holoData.set(z.id() + ".yaw", (double) ((to.getYaw() + 180) % 360));
         }
         try {
             holoData.save(holoFile);
@@ -655,10 +658,7 @@ public final class Outposts implements Listener {
             if (d == null || !d.isValid()) {
                 d = at.getWorld().spawn(at, TextDisplay.class, e -> {
                     e.setPersistent(false);
-                    e.setBillboard(Display.Billboard.CENTER);
-                    e.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
-                    e.setShadowed(true);
-                    e.setLineWidth(400);
+                    style(e);
                 });
                 holos.put(z.id(), d);
                 holoText.remove(z.id());
@@ -683,6 +683,51 @@ public final class Outposts implements Listener {
             TextDisplay d = holos.remove(id);
             if (d != null) d.remove();
             holoText.remove(id);
+        }
+    }
+
+    /**
+     * Looks of the outpost hologram ({@code outposts.hologram}): text display with a background panel like Pika.
+     * background = #AARRGGBB (AA = opacity) or none; billboard CENTER / FIXED / VERTICAL / HORIZONTAL.
+     */
+    private void style(TextDisplay e) {
+        Cfg c = cfg();
+        Display.Billboard bb;
+        try {
+            bb = Display.Billboard.valueOf(c.str("outposts.hologram.billboard", "CENTER").toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException ex) {
+            bb = Display.Billboard.CENTER;
+        }
+        e.setBillboard(bb);
+        e.setBackgroundColor(argb(c.str("outposts.hologram.background", "#40000000")));
+        e.setShadowed(c.bool("outposts.hologram.text-shadow", true));
+        e.setSeeThrough(c.bool("outposts.hologram.see-through", false));
+        e.setLineWidth(Math.max(50, c.integer("outposts.hologram.line-width", 400)));
+        e.setAlignment(alignment(c.str("outposts.hologram.alignment", "CENTER")));
+        float scale = (float) Math.max(0.1, c.num("outposts.hologram.scale", 1.0));
+        e.setTransformation(new org.bukkit.util.Transformation(new org.joml.Vector3f(),
+                new org.joml.AxisAngle4f(), new org.joml.Vector3f(scale, scale, scale), new org.joml.AxisAngle4f()));
+        e.setViewRange((float) Math.max(0.1, c.num("outposts.hologram.view-range", 1.0)));
+    }
+
+    private static TextDisplay.TextAlignment alignment(String v) {
+        try {
+            return TextDisplay.TextAlignment.valueOf(v.toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException ex) {
+            return TextDisplay.TextAlignment.CENTER;
+        }
+    }
+
+    /** "#AARRGGBB" / "#RRGGBB" (opaque) / "none" = transparent. */
+    static Color argb(String v) {
+        String h = v == null ? "" : v.trim().replace("#", "").replace("&", "");
+        if (h.isEmpty() || h.equalsIgnoreCase("none")) return Color.fromARGB(0, 0, 0, 0);
+        try {
+            long n = Long.parseLong(h, 16);
+            if (h.length() <= 6) n |= 0xFF000000L;
+            return Color.fromARGB((int) (n >>> 24) & 0xFF, (int) (n >>> 16) & 0xFF, (int) (n >>> 8) & 0xFF, (int) n & 0xFF);
+        } catch (NumberFormatException ex) {
+            return Color.fromARGB(0x40, 0, 0, 0);
         }
     }
 

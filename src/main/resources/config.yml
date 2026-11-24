@@ -114,9 +114,27 @@ outposts:
     sound: 'ui.toast.challenge_complete'
     volume: 1.0
     pitch: 1.0
+  # Holo của Cứ Điểm: text display có khung nền như Pika. /ge reload để áp dụng.
   hologram:
     # Holo đặt trên đỉnh bệ + offset-y (dời: /ge holo outpost movehere <outpost>)
     offset-y: 3.0
+    # Màu nền #AARRGGBB (AA = độ đậm: 00 trong suốt, 40 mờ như vanilla, 80 đậm hơn, FF đặc). none = không nền
+    background: '#40000000'
+    text-shadow: true
+    # CENTER: luôn quay về người xem. FIXED: đứng yên như tấm bảng (quay theo hướng lúc /ge holo outpost movehere,
+    # holo mặc định trên bệ quay theo yaw). VERTICAL / HORIZONTAL: chỉ xoay 1 trục
+    billboard: CENTER
+    yaw: 0
+    # Độ lớn chữ (1.0 = thường)
+    scale: 1.0
+    # Độ rộng tối đa 1 dòng (pixel) trước khi tự xuống dòng
+    line-width: 400
+    # CENTER / LEFT / RIGHT
+    alignment: CENTER
+    # Nhìn xuyên tường
+    see-through: false
+    # Hệ số khoảng cách nhìn thấy (1.0 = khoảng 64 block)
+    view-range: 1.0
 
 # Payout: chốt điểm mỗi weeks-per-payout tuần. Đợt cuối (tuần season-weeks) cộng điểm cả mùa khi final-cumulative.
 payout:
