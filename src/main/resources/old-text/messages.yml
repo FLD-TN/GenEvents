@@ -19,3 +19,6 @@ no-prefix~2:
   - 'payout-line'
   - 'event-capturing-player'
 event-start-warzone: '&#C3A6FF(!) Warzone %name% &#C3A6FFbắt đầu, clan hạ gục nhiều nhất sẽ thắng'
+payout-final~2: '&#FFD166(!) Chốt top cuối mùa theo tổng Danh Vọng:'
+payout-line-final: '&7  #%rank% %clan% &7- &#FFC94D%points% Danh Vọng'
+payout-renown: '&#FFD166(!) Điểm đợt %period% của mọi bang hội đã đổi thành &#FFC94DDanh Vọng&#FFD166. Đợt mới bắt đầu từ 0 điểm!'

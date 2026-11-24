@@ -1,5 +1,6 @@
 # GenEvents - schedules.yml: lịch sự kiện (giờ theo timezone trong config.yml).
 # type: START = bắt đầu sự kiện trên vùng 'zone' trong 'minutes' phút; COMMANDS = chỉ chạy 'commands' (boss...)
+# enabled: false = tạm tắt lịch này (không cần xoá)
 # days: để trống = mọi ngày; hoặc [MONDAY, TUESDAY, ..., SUNDAY]
 # commands: lệnh console chạy lúc bắt đầu (cả với START), ví dụ gọi boss MythicMobs
 # Pika: KOTH 6 lần / ngày, Stronghold (Bang Hội Chiến) 1 lần / ngày (cuối tuần 3 lần), Treasure mỗi 3 giờ (15 phút).
@@ -21,12 +22,15 @@ schedules:
     times: ['14:00', '18:00', '21:00']
     days: [SATURDAY, SUNDAY]
     minutes: 20
+  # Tạm tắt (chủ server 24/11/2026): hiện chỉ chạy KOTH, Bang Hội Chiến, Outpost. Bật lại: enabled: true
   treasure:
+    enabled: false
     type: START
     zone: treasure
     times: ['00:00', '03:00', '06:00', '09:00', '12:00', '15:00', '18:00', '21:00']
     minutes: 15
   warzone:
+    enabled: false
     type: START
     zone: warzone
     times: ['22:00']

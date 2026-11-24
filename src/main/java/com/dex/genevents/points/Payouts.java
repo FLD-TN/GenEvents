@@ -97,8 +97,8 @@ public final class Payouts {
         List<Points.Entry> ranking = plugin.points().top(period, cumulative, top);
         String base = last && cfg().has("payout.final-ranks") ? "payout.final-ranks." : "payout.ranks.";
         plugin.messages().broadcast(last ? "payout-final" : "payout", "period", period);
-        // the period's points become Danh Vọng now (paid flag set above), the next period starts from 0
-        plugin.messages().broadcast("payout-renown", "period", period);
+        // the next period starts from 0; the paid points stay in the season total
+        if (!last) plugin.messages().broadcast("payout-renown", "period", period);
         plugin.points().kv("payout-at:" + period, String.valueOf(System.currentTimeMillis()));
         StringBuilder winners = new StringBuilder();
         for (Points.Entry e : ranking) {

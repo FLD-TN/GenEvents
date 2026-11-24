@@ -86,8 +86,8 @@ public final class GenEventsPlugin extends JavaPlugin {
         kothDisplay = new com.dex.genevents.event.KothDisplay(this);
         reload();
         events.loadOutposts();
-        // GenClans may load its clans a moment later: Danh Vọng written once everything runs
-        Bukkit.getScheduler().runTaskLater(this, this::syncRenown, 100L);
+        // Tổng điểm mùa mirrored into GenClans every 5 seconds (only changed clans)
+        Bukkit.getScheduler().runTaskTimer(this, this::syncRenown, 100L, 100L);
 
         EventListener listener = new EventListener(this);
         getServer().getPluginManager().registerEvents(listener, this);
@@ -167,20 +167,24 @@ public final class GenEventsPlugin extends JavaPlugin {
     // ------------------------------------------------------------------ clans
 
     /**
-     * Writes every clan's Danh Vọng (points of the paid periods, {@link Points#renown()}) into GenClans, where it is
-     * shown and ranked. Called after a payout, a wipe and at start. Older GenClans without the call: skipped.
+     * Writes every clan's Tổng điểm mùa ({@link Points#seasonTotals()}) into GenClans, where /clan info, list, top and
+     * the overview show and rank it. Every few seconds (only changed clans are written), after a payout and a wipe.
+     * Older GenClans without the call: skipped.
      */
+    private boolean syncWarned;
+
     public void syncRenown() {
         var rsp = Bukkit.getServicesManager().getRegistration(com.dex.genclans.api.ClanPoints.class);
         if (rsp == null || clans == null) return;
-        Map<UUID, Long> renown = points.renown();
+        Map<UUID, Long> renown = points.seasonTotals();
         try {
             for (Clan c : clans.clans()) {
                 long v = renown.getOrDefault(c.uuid(), 0L);
                 if (c.points() != v) rsp.getProvider().setClan(c.uuid(), v, "payout");
             }
         } catch (Throwable t) {
-            getLogger().warning("Could not write Danh Vọng to GenClans (update GenClans): " + t);
+            if (!syncWarned) getLogger().warning("Could not write season points to GenClans (update GenClans): " + t);
+            syncWarned = true;
         }
     }
 

@@ -136,7 +136,8 @@ public final class EventService {
         List<Schedule> out = new ArrayList<>();
         for (String id : c.keys("schedules")) {
             Cfg s = c.section("schedules." + id);
-            if (s == null) continue;
+            // enabled: false = kept in the file but not run (owner 24/11/2026: Warzone / Treasure off for now)
+            if (s == null || !s.bool("enabled", true)) continue;
             Set<DayOfWeek> days = new HashSet<>();
             for (String d : s.list("days")) {
                 try {

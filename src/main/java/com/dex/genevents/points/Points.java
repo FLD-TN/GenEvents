@@ -122,13 +122,12 @@ public final class Points {
     }
 
     /**
-     * Danh Vọng (owner 24/11/2026): at each payout every clan's points of the period turn into Danh Vọng 1:1, so a
-     * clan's Danh Vọng is the sum of its points in the periods already paid.
+     * Tổng điểm mùa (owner 24/11/2026, no separate Danh Vọng): every clan's points of every period of the season,
+     * the running one included. The last payout ranks this total.
      */
-    public Map<UUID, Long> renown() {
+    public Map<UUID, Long> seasonTotals() {
         Map<UUID, Long> out = new HashMap<>();
         for (Map.Entry<Integer, Map<UUID, Long>> e : points.entrySet()) {
-            if (!"1".equals(kv.get("paid:" + e.getKey()))) continue;
             for (Map.Entry<UUID, Long> c : e.getValue().entrySet()) out.merge(c.getKey(), c.getValue(), Long::sum);
         }
         return out;

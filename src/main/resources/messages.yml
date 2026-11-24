@@ -35,13 +35,13 @@ outpost-gapple: '&#7CFC9A✔ Nhận táo vàng phù phép từ %name%'
 
 # %period%
 payout: '&#FFD166(!) Chốt điểm đợt %period%:'
-payout-final: '&#FFD166(!) Chốt top cuối mùa theo tổng Danh Vọng:'
+payout-final: '&#FFD166(!) Chốt top cuối mùa theo tổng điểm mùa:'
 # %rank% %clan% %points%
 payout-line: '&7  #%rank% %clan% &7- &e%points% điểm'
-# Đợt cuối mùa: xếp theo tổng Danh Vọng
-payout-line-final: '&7  #%rank% %clan% &7- &#FFC94D%points% Danh Vọng'
-# Sau mỗi lần chốt: điểm đợt này đổi thành Danh Vọng (1 điểm = 1 Danh Vọng), đợt mới tính lại từ 0
-payout-renown: '&#FFD166(!) Điểm đợt %period% của mọi bang hội đã đổi thành &#FFC94DDanh Vọng&#FFD166. Đợt mới bắt đầu từ 0 điểm!'
+# Đợt cuối mùa: xếp theo tổng điểm mùa
+payout-line-final: '&7  #%rank% %clan% &7- &e%points% điểm &7(tổng mùa)'
+# Sau mỗi lần chốt (trừ đợt cuối): điểm tính lại từ 0, điểm vừa chốt vẫn nằm trong tổng điểm mùa
+payout-renown: '&#FFD166(!) Đã chốt điểm đợt %period%. Điểm tính lại từ 0, điểm vừa chốt vẫn nằm trong &#FFC94Dtổng điểm mùa&#FFD166!'
 # Không thêm prefix GenPvP (đã có chữ riêng ở đầu)
 no-prefix: [payout-line, payout-line-final, event-capturing-player]
 
