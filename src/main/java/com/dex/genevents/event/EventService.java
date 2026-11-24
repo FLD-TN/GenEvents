@@ -5,12 +5,10 @@ import com.dex.gencore.util.Text;
 import com.dex.genevents.GenEventsPlugin;
 import com.dex.genevents.zone.Zones;
 import org.bukkit.Bukkit;
-import org.bukkit.Material;
 import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarStyle;
 import org.bukkit.boss.BossBar;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 
 import java.time.DayOfWeek;
 import java.time.ZoneId;
@@ -26,10 +24,9 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Everything that runs in the event world, ticked every second: KOTH / Stronghold captures (one clan alone in the
- * zone fills its timer, a contested zone pauses, someone else alone takes over from 0), outposts (owned until
- * another clan captures them; points per minute and buffs for the owner), warzones (kills inside count), treasure
- * rooms (a player alone in the zone gets rewards), and the schedule of {@code schedules.yml}.
+ * Everything that runs in the event world, ticked every second: KOTH / Stronghold captures, warzones (kills inside
+ * count), treasure rooms (a player alone in the zone gets rewards), and the schedule of {@code schedules.yml}.
+ * Outposts: {@link Outposts} (every tick); the outpost buffs are read here.
  */
 public final class EventService {
 
@@ -113,11 +110,6 @@ public final class EventService {
 
     private final GenEventsPlugin plugin;
     private final Map<String, Running> running = new LinkedHashMap<>();
-    /** outpost id -> owner clan */
-    private final Map<String, UUID> outpostOwner = new HashMap<>();
-    /** outpost id -> clan capturing and seconds so far */
-    private final Map<String, Object[]> outpostCapture = new HashMap<>();
-    private final Map<String, Long> lastGapple = new HashMap<>();
     private final Set<String> firedThisMinute = new HashSet<>();
     private List<Schedule> schedules = List.of();
     private int seconds;
@@ -202,28 +194,6 @@ public final class EventService {
     public long untilNextSchedule(String id) {
         for (Schedule s : schedules) if (s.id().equals(id)) return untilNext(s);
         return -1;
-    }
-
-    /** The clan capturing an outpost right now, {@code null} when nobody. */
-    public UUID outpostCapturer(String id) {
-        Object[] cap = outpostCapture.get(id);
-        return cap == null ? null : (UUID) cap[0];
-    }
-
-    /** Seconds the capturer has stood on an outpost. */
-    public int outpostCaptureSeconds(String id) {
-        Object[] cap = outpostCapture.get(id);
-        return cap == null ? 0 : (int) cap[1];
-    }
-
-    /** When the owner captured an outpost (epoch ms), {@code 0} when unknown. */
-    public long outpostCapturedAt(String id) {
-        try {
-            String v = plugin.points().kv("outpost-at:" + id);
-            return v == null ? 0 : Long.parseLong(v);
-        } catch (NumberFormatException ex) {
-            return 0;
-        }
     }
 
     /** Next start of any schedule of a zone type (for the menu / placeholders). */
@@ -387,7 +357,6 @@ public final class EventService {
             }
             bar(r);
         }
-        outposts();
     }
 
     /**
@@ -515,16 +484,6 @@ public final class EventService {
         for (Player p : should) if (!r.bar.getPlayers().contains(p)) r.bar.addPlayer(p);
     }
 
-    /** Clans of the players standing in a zone (clanless players count as their own side). */
-    private Set<UUID> clansIn(Zones.Zone z) {
-        Set<UUID> out = new HashSet<>();
-        for (Player p : z.players()) {
-            UUID c = plugin.clanOf(p.getUniqueId());
-            out.add(c == null ? p.getUniqueId() : c);
-        }
-        return out;
-    }
-
     /** A kill: counted for warzones it happened in. */
     public void kill(Player killer, Player victim) {
         UUID clan = plugin.clanOf(killer.getUniqueId());
@@ -536,105 +495,15 @@ public final class EventService {
         }
     }
 
-    // ------------------------------------------------------------------ outposts
-
-    public void loadOutposts() {
-        for (Zones.Zone z : plugin.zones().of(Zones.Type.OUTPOST)) {
-            String v = plugin.points().kv("outpost:" + z.id());
-            if (v != null && !v.isEmpty()) {
-                try {
-                    outpostOwner.put(z.id(), UUID.fromString(v));
-                } catch (IllegalArgumentException ignored) {
-                    // bad value
-                }
-            }
-        }
-    }
+    // ------------------------------------------------------------------ outposts (event/Outposts)
 
     public UUID outpostOwner(String id) {
-        return outpostOwner.get(id);
+        return plugin.outposts().owner(id);
     }
 
     /** Outposts owned by a clan. */
     public List<Zones.Zone> outpostsOf(UUID clan) {
-        List<Zones.Zone> out = new ArrayList<>();
-        if (clan == null) return out;
-        for (Zones.Zone z : plugin.zones().of(Zones.Type.OUTPOST)) if (clan.equals(outpostOwner.get(z.id()))) out.add(z);
-        return out;
-    }
-
-    /** Seconds players spent holding / capturing outposts, written to the stats every minute. */
-    private final Map<UUID, Integer> outpostSeconds = new HashMap<>();
-
-    public void flushStats() {
-        for (Map.Entry<UUID, Integer> e : outpostSeconds.entrySet()) {
-            com.dex.gencore.api.GenMenuApi.addStat(e.getKey(), "outpost-seconds", e.getValue());
-        }
-        outpostSeconds.clear();
-    }
-
-    private void outposts() {
-        if (seconds % 60 == 0) flushStats();
-        int need = cfg().integer("capture-seconds.outpost", 60);
-        boolean minute = seconds % 60 == 0;
-        for (Zones.Zone z : plugin.zones().of(Zones.Type.OUTPOST)) {
-            Set<UUID> clans = clansIn(z);
-            UUID owner = outpostOwner.get(z.id());
-            if (clans.size() == 1) {
-                UUID only = clans.iterator().next();
-                if (!only.equals(owner) && plugin.isClan(only)) {
-                    Object[] cap = outpostCapture.get(z.id());
-                    if (cap == null || !only.equals(cap[0])) cap = new Object[]{only, 0};
-                    cap[1] = (int) cap[1] + 1;
-                    outpostCapture.put(z.id(), cap);
-                    if ((int) cap[1] >= need) {
-                        outpostCapture.remove(z.id());
-                        outpostOwner.put(z.id(), only);
-                        plugin.points().kv("outpost:" + z.id(), only.toString());
-                        plugin.points().kv("outpost-at:" + z.id(), String.valueOf(System.currentTimeMillis()));
-                        plugin.messages().broadcast("outpost-captured", "name", z.name(), "clan", plugin.clanName(only));
-                    } else {
-                        for (Player p : z.players()) {
-                            plugin.messages().actionbar(p, "outpost-capturing", "name", z.name(),
-                                    "progress", cap[1], "need", need);
-                        }
-                    }
-                }
-            } else if (clans.isEmpty()) {
-                outpostCapture.remove(z.id());
-            }
-            for (Player p : z.players()) {
-                UUID c = plugin.clanOf(p.getUniqueId());
-                if (c != null && clans.size() == 1 && c.equals(clans.iterator().next())) {
-                    outpostSeconds.merge(p.getUniqueId(), 1, Integer::sum);
-                }
-            }
-            if (owner != null && minute) {
-                long pts = cfg().longValue("points.outpost-per-minute", 0);
-                if (pts > 0) plugin.addPoints(owner, pts, "outpost " + z.id());
-            }
-            if (owner != null && z.buff() == Zones.Buff.GAPPLE) gapple(z, owner);
-        }
-    }
-
-    /** Members of the owner standing on the platform get an enchanted golden apple every buff-value minutes. */
-    private void gapple(Zones.Zone z, UUID owner) {
-        long every = (long) (Math.max(1, z.buffValue()) * 60_000L);
-        for (Player p : z.players()) {
-            if (!owner.equals(plugin.clanOf(p.getUniqueId()))) continue;
-            String key = z.id() + ":" + p.getUniqueId();
-            long now = System.currentTimeMillis();
-            Long last = lastGapple.get(key);
-            if (last == null) {
-                lastGapple.put(key, now);
-                continue;
-            }
-            if (now - last < every) continue;
-            lastGapple.put(key, now);
-            p.getInventory().addItem(new ItemStack(Material.ENCHANTED_GOLDEN_APPLE)).values()
-                    .forEach(left -> p.getWorld().dropItemNaturally(p.getLocation(), left));
-            plugin.messages().send(p, "outpost-gapple", "name", z.name());
-        }
+        return plugin.outposts().ownedBy(clan);
     }
 
     /** Sum of an outpost buff the player's clan owns (percent, or the money multiplier). */
@@ -650,37 +519,21 @@ public final class EventService {
 
     /** A clan was disbanded: it loses its outposts. */
     public void forget(UUID clan) {
-        outpostOwner.entrySet().removeIf(e -> {
-            if (!e.getValue().equals(clan)) return false;
-            plugin.points().kv("outpost:" + e.getKey(), "");
-            return true;
-        });
+        plugin.outposts().forget(clan);
     }
 
-    /** Weekly reset of outposts (optional, {@code outposts.reset-weekly}). */
+    /** Weekly reset (optional, {@code outposts.reset-weekly}) / season wipe of outposts. */
     public void resetOutposts() {
-        for (String id : outpostOwner.keySet()) plugin.points().kv("outpost:" + id, "");
-        outpostOwner.clear();
-    }
-
-    /** A player left: their gapple timers go. */
-    public void quit(UUID player) {
-        String suffix = ":" + player;
-        lastGapple.keySet().removeIf(k -> k.endsWith(suffix));
+        plugin.outposts().reset();
     }
 
     public void stopAll() {
         try {
-            flushStats();
+            plugin.outposts().flushStats();
         } catch (Throwable ignored) {
             // GenCore already gone
         }
         for (Running r : running.values()) r.bar.removeAll();
         running.clear();
-    }
-
-    /** Map of zone id -> owner for placeholders. */
-    public Map<String, UUID> owners() {
-        return outpostOwner;
     }
 }

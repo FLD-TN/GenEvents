@@ -13,6 +13,7 @@ repositories {
     maven("https://repo.papermc.io/repository/maven-public/")
     maven("https://repo.extendedclip.com/content/repositories/placeholderapi/")
     maven("https://jitpack.io")
+    maven("https://maven.enginehub.org/repo/")
 }
 
 java {
@@ -33,6 +34,11 @@ dependencies {
     compileOnly("com.dex:gencore:0.3.0")
     compileOnly("com.github.MilkBowl:VaultAPI:1.7") { isTransitive = false }
     compileOnly("me.clip:placeholderapi:2.11.6")
+    // outpost regions: only the WorldGuard / WorldEdit classes used by WorldGuardRegions (like GenCombat)
+    compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.12") { isTransitive = false }
+    compileOnly("com.sk89q.worldguard:worldguard-core:7.0.12") { isTransitive = false }
+    compileOnly("com.sk89q.worldedit:worldedit-bukkit:7.3.0") { isTransitive = false }
+    compileOnly("com.sk89q.worldedit:worldedit-core:7.3.0") { isTransitive = false }
 
     testImplementation(paperApi)
     testImplementation("com.dex:genclans-api:0.1.0")

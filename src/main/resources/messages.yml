@@ -27,11 +27,27 @@ event-end-none: '&#BFC7D5%name% &#BFC7D5kết thúc, không ai thắng'
 koth-end-none: '&fSự kiện &c&lKing Of The Hills &fkết thúc, không ai thắng'
 treasure-reward: '&#7CFC9A✔ Nhận phần thưởng Treasure Room'
 
-# %name% %clan%
-outpost-captured: '&#7FDBFF(!) %clan% &#7FDBFFđã chiếm outpost %name%'
-# %name% %progress% %need%
-outpost-capturing: '&#7FDBFFĐang chiếm %name% &f%progress%/%need% giây'
-outpost-gapple: '&#7CFC9A✔ Nhận táo vàng phù phép từ %name%'
+# Outpost. %name% = tên outpost, %clan% = bang, %owner% = bang đang giữ, %percent% = % còn lại của bang giữ
+# Bang chiếm được (cả server). %minutes% = phút được bảo vệ
+outpost-captured: '&#7CFC9A(!) Bang %clan% &#7CFC9Ađã chiếm outpost &e%name%&#7CFC9A! &7(bảo vệ %minutes% phút)'
+# Cho bang bắt đầu cướp (kèm âm thanh outposts.attack-sound)
+outpost-attack-start: '&#7CFC9ABang bạn bắt đầu cướp outpost &e%name% &#7CFC9Atừ %owner%&#7CFC9A!'
+# Cho cả bang đang giữ, mỗi outposts.alert-seconds giây khi đang bị cướp (kèm âm thanh outposts.alert-sound)
+outpost-under-attack: '&#FF6B6B(!) Outpost &e%name% &#FF6B6Bđang bị %clan% &#FF6B6Bcướp! &7(còn %percent%%)'
+# Cho bang đang giữ khi kẻ cướp đã rời bệ
+outpost-defended: '&#7CFC9A✔ Đã giữ được outpost &e%name%&#7CFC9A!'
+# Bang giữ bị cướp về 0% (cả server)
+outpost-lost: '&#FF6B6B(!) Bang %owner% &#FF6B6Bđã mất outpost &e%name%&#FF6B6B!'
+# Một bang bắt đầu chiếm outpost không chủ (cả server)
+outpost-claim-start: '&#FFD166(!) Bang %clan% &#FFD166bắt đầu chiếm outpost &e%name%&#FFD166!'
+# Nhiều bang cùng chạm 100.00% trong 1 tick: bang bắt đầu chiếm trước thắng. %clans% %clan%
+outpost-tie: '&#FFD166(!) %clans% &#FFD166cùng đạt 100.00% tại &e%name%&#FFD166. Bang %clan% &#FFD166bắt đầu chiếm trước nên thắng!'
+# Người không có bang đi vào khu outpost
+outpost-need-clan: '&cBạn cần có bang hội để vào khu vực này &c(&e/clan create&c)'
+# Táo vàng của outpost GAPPLE: vào túi Minh Chủ; túi đầy / offline thì vào Kho bang hội. %amount%
+outpost-gapple-leader: '&#7CFC9A✔ Nhận &fx%amount% &dEnchanted Golden Apple &#7CFC9Atừ outpost &e%name%'
+outpost-gapple-vault: '&#7CFC9A✔ &fx%amount% &dEnchanted Golden Apple &#7CFC9Atừ outpost &e%name% &#7CFC9Ađã vào Kho bang hội'
+outpost-gapple-full: '&#FF6B6B✘ Túi Minh Chủ và Kho bang hội đều đầy, táo vàng từ outpost &e%name% &#FF6B6Bsẽ được gửi lại sau'
 
 # %period%
 payout: '&#FFD166(!) Chốt điểm đợt %period%:'

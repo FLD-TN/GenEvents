@@ -10,12 +10,9 @@ menu:
 # Số phút mặc định khi /ge start không ghi thời gian
 default-minutes: 15
 
-# Outpost: giây đứng một mình trong vùng để chiếm (vùng có 2 clan trở lên = tạm dừng; người khác vào = tính lại từ 0).
 # KOTH / Bang Hội Chiến (owner 22/11/2026): người vào đầu tiên giữ vùng tới khi ra khỏi vùng, sau đó random 1 người
 # trong vùng. KOTH tính giây cho từng người, Bang Hội Chiến tính cho bang (người không có bang bị đẩy ra).
-# Hết giờ sự kiện, người / bang giữ lâu nhất thắng (bằng nhau: ai đạt tới trước).
-capture-seconds:
-  outpost: 60
+# Hết giờ sự kiện, người / bang giữ lâu nhất thắng (bằng nhau: ai đạt tới trước). Outpost: mục outposts bên dưới.
 
 # KOTH (owner 22/11/2026, như BoxKOTH)
 koth-display:
@@ -53,7 +50,7 @@ points:
   koth: 100
   stronghold: 150
   warzone: 100
-  # Mỗi phút clan giữ 1 outpost
+  # Mỗi phút bang giữ 1 outpost
   outpost-per-minute: 1
   # Mỗi kill (Pika đã bỏ điểm kill từ 01/2026)
   kill: 0
@@ -85,9 +82,41 @@ treasure:
   commands:
     - 'give %player% blaze_rod 1'
 
+# Outpost (owner 24/11/2026, như Pika): luôn mở, không theo lịch. Tính theo tick, % hiện 2 chữ số thập phân.
+# - Đang cướp: mỗi người không thuộc bang giữ đứng trên bệ (bang nào cũng được, cộng dồn) rút capture-percent-per-second
+#   % mỗi giây của bang giữ; mỗi người của bang giữ trên bệ bớt đi 1 người cướp (đông hơn thì % hồi lại).
+#   Không còn ai cướp trên bệ: về lại 100%. Về 0%: bang giữ mất outpost.
+# - Đang chiếm: mỗi bang có % riêng, có ít nhất 1 người trên bệ thì +claim-percent-per-second % mỗi giây (bao nhiêu
+#   người cũng vậy), rời bệ vẫn giữ %. Bang đạt 100% trước chiếm được; cùng 1 tick thì bang bắt đầu chiếm trước thắng.
+# - Đã chiếm: được bảo vệ protect-minutes phút, không ai cướp được.
+# Người không có bang không vào được khu outpost (area của vùng, /ge zone area). Bệ / khu dùng region WorldGuard:
+# /ge zone region <outpost> <region>, /ge zone area <outpost> <region>.
 outposts:
   # Sang tuần mới thì mọi outpost về không chủ
   reset-weekly: false
+  capture-percent-per-second: 1.0
+  claim-percent-per-second: 1.0
+  protect-minutes: 30
+  # Báo cho cả bang giữ (online) khi đang bị cướp, mỗi bấy nhiêu giây
+  alert-seconds: 15
+  # Âm thanh báo bang giữ đang bị cướp
+  alert-sound:
+    sound: 'block.note_block.bell'
+    volume: 1.0
+    pitch: 0.6
+  # Âm thanh cho bang bắt đầu cướp
+  attack-sound:
+    sound: 'entity.experience_orb.pickup'
+    volume: 1.0
+    pitch: 1.0
+  # Âm thanh cho bang chiếm được
+  captured-sound:
+    sound: 'ui.toast.challenge_complete'
+    volume: 1.0
+    pitch: 1.0
+  hologram:
+    # Holo đặt trên đỉnh bệ + offset-y (dời: /ge holo outpost movehere <outpost>)
+    offset-y: 3.0
 
 # Payout: chốt điểm mỗi weeks-per-payout tuần. Đợt cuối (tuần season-weeks) cộng điểm cả mùa khi final-cumulative.
 payout:

@@ -1,0 +1,802 @@
+package com.dex.genevents.event;
+
+import com.dex.gencore.config.Cfg;
+import com.dex.gencore.season.WeekClock;
+import com.dex.gencore.util.Text;
+import com.dex.genclans.api.Clan;
+import com.dex.genevents.GenEventsPlugin;
+import com.dex.genevents.zone.Zones;
+import org.bukkit.Bukkit;
+import org.bukkit.Color;
+import org.bukkit.GameMode;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.SoundCategory;
+import org.bukkit.World;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.TextDisplay;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.Vector;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Outposts (owner 24/11/2026, after Pika GenPvP), always open, ticked every server tick. Percentages are kept in
+ * hundredths ({@link #FULL} = 100.00%).
+ * <ul>
+ *   <li><b>Đang cướp</b>: an owned outpost loses {@code capture-percent-per-second} per player on the platform who is
+ *   not of the owner clan (any clans together); every owner member there takes one attacker off (more owners = it
+ *   fills back). Nobody attacking: back to 100% at once. 0% = the owner loses it.</li>
+ *   <li><b>Đang chiếm</b>: no owner; every clan with at least one member on the platform gains
+ *   {@code claim-percent-per-second} on its own percentage (kept when it leaves). The first clan at 100% takes it;
+ *   the same tick: the clan that started claiming first.</li>
+ *   <li><b>Đã chiếm</b>: {@code protect-minutes} of protection (nobody can attack), then open again.</li>
+ * </ul>
+ * Players without a clan cannot enter the outpost area ({@code area} region, else the platform). The owner clan is
+ * told every {@code alert-seconds} while attacked. GAPPLE outposts give the leader one Enchanted Golden Apple every
+ * buff-value minutes held (full inventory or offline = Kho bang hội; full vault = kept and given later).
+ */
+public final class Outposts implements Listener {
+
+    public static final int FULL = 10_000;
+
+    public enum Phase { NEUTRAL, CAPPED, PROTECTED, CAPTURING, CAPPING }
+
+    /** A clan's claim on an ownerless outpost. */
+    public static final class Claim {
+        int pct;
+        final long started;
+
+        Claim(int pct, long started) {
+            this.pct = pct;
+            this.started = started;
+        }
+
+        public int pct() {
+            return pct;
+        }
+    }
+
+    static final class St {
+        UUID owner;
+        long capturedAt;
+        long protectedUntil;
+        long nextGapple;
+        int ownerPct = FULL;
+        /** attacking clans of this attack (one "you started" message each) */
+        final Set<UUID> attackers = new LinkedHashSet<>();
+        long lastAlert;
+        final LinkedHashMap<UUID, Claim> claims = new LinkedHashMap<>();
+        /** players on the platform last tick (display) */
+        List<Player> on = List.of();
+    }
+
+    private final GenEventsPlugin plugin;
+    private final Map<String, St> states = new HashMap<>();
+    private final Map<String, TextDisplay> holos = new HashMap<>();
+    private final Map<String, String> holoText = new HashMap<>();
+    /** player -> outpost area he is in (placeholders), refreshed every 10 ticks */
+    private final Map<UUID, String> inArea = new HashMap<>();
+    /** last "you need a clan" message */
+    private final Map<UUID, Long> pushed = new HashMap<>();
+    /** seconds on the platforms, written to the profile stats every minute */
+    private final Map<UUID, Integer> seconds = new HashMap<>();
+    private final File holoFile;
+    private YamlConfiguration holoData;
+    private long tick;
+
+    public Outposts(GenEventsPlugin plugin) {
+        this.plugin = plugin;
+        this.holoFile = new File(plugin.getDataFolder(), "outpost-holograms.yml");
+        this.holoData = YamlConfiguration.loadConfiguration(holoFile);
+    }
+
+    private Cfg cfg() {
+        return plugin.cfg();
+    }
+
+    private Cfg gui() {
+        return plugin.gui();
+    }
+
+    private List<Zones.Zone> zones() {
+        return plugin.zones().of(Zones.Type.OUTPOST);
+    }
+
+    private St st(String id) {
+        return states.computeIfAbsent(id, k -> new St());
+    }
+
+    // ------------------------------------------------------------------ load / save
+
+    public void load() {
+        states.clear();
+        for (Zones.Zone z : zones()) {
+            St s = st(z.id());
+            s.owner = uuid(plugin.points().kv("outpost:" + z.id()));
+            s.capturedAt = num(plugin.points().kv("outpost-at:" + z.id()));
+            s.protectedUntil = num(plugin.points().kv("outpost-protect:" + z.id()));
+            s.nextGapple = num(plugin.points().kv("outpost-gapple:" + z.id()));
+            if (s.owner != null && !plugin.isClan(s.owner)) s.owner = null;
+            String claims = plugin.points().kv("outpost-claims:" + z.id());
+            if (s.owner == null && claims != null && !claims.isBlank()) {
+                for (String part : claims.split(";")) {
+                    String[] f = part.split(":");
+                    if (f.length != 3) continue;
+                    UUID c = uuid(f[0]);
+                    if (c == null || !plugin.isClan(c)) continue;
+                    s.claims.put(c, new Claim((int) Math.min(FULL - 1, num(f[1])), num(f[2])));
+                }
+            }
+        }
+    }
+
+    /** Claims of ownerless outposts survive a restart. */
+    public void saveClaims() {
+        for (Zones.Zone z : zones()) {
+            St s = states.get(z.id());
+            // not loaded yet (start-up): never wipe the saved claims
+            if (s == null) continue;
+            StringBuilder b = new StringBuilder();
+            for (Map.Entry<UUID, Claim> e : s.claims.entrySet()) {
+                if (b.length() > 0) b.append(';');
+                b.append(e.getKey()).append(':').append(e.getValue().pct).append(':').append(e.getValue().started);
+            }
+            String now = b.toString();
+            String was = plugin.points().kv("outpost-claims:" + z.id());
+            if (!now.equals(was == null ? "" : was)) plugin.points().kv("outpost-claims:" + z.id(), now);
+        }
+    }
+
+    private static UUID uuid(String v) {
+        try {
+            return v == null || v.isBlank() ? null : UUID.fromString(v.trim());
+        } catch (IllegalArgumentException ex) {
+            return null;
+        }
+    }
+
+    private static long num(String v) {
+        try {
+            return v == null || v.isBlank() ? 0 : Long.parseLong(v.trim());
+        } catch (NumberFormatException ex) {
+            return 0;
+        }
+    }
+
+    private void setOwner(Zones.Zone z, St s, UUID owner) {
+        s.owner = owner;
+        s.ownerPct = FULL;
+        s.attackers.clear();
+        s.claims.clear();
+        long now = System.currentTimeMillis();
+        s.capturedAt = owner == null ? 0 : now;
+        s.protectedUntil = owner == null ? 0 : now + Math.max(0, cfg().longValue("outposts.protect-minutes", 30)) * 60_000L;
+        s.nextGapple = owner == null ? 0 : now + gappleEvery(z);
+        plugin.points().kv("outpost:" + z.id(), owner == null ? "" : owner.toString());
+        plugin.points().kv("outpost-at:" + z.id(), String.valueOf(s.capturedAt));
+        plugin.points().kv("outpost-protect:" + z.id(), String.valueOf(s.protectedUntil));
+        plugin.points().kv("outpost-gapple:" + z.id(), String.valueOf(s.nextGapple));
+        plugin.points().kv("outpost-claims:" + z.id(), "");
+    }
+
+    // ------------------------------------------------------------------ reading
+
+    public UUID owner(String id) {
+        St s = states.get(id);
+        return s == null ? null : s.owner;
+    }
+
+    public long capturedAt(String id) {
+        St s = states.get(id);
+        return s == null ? 0 : s.capturedAt;
+    }
+
+    public List<Zones.Zone> ownedBy(UUID clan) {
+        List<Zones.Zone> out = new ArrayList<>();
+        if (clan == null) return out;
+        for (Zones.Zone z : zones()) if (clan.equals(owner(z.id()))) out.add(z);
+        return out;
+    }
+
+    public Phase phase(String id) {
+        St s = states.get(id);
+        if (s == null) return Phase.NEUTRAL;
+        if (s.owner != null) {
+            if (System.currentTimeMillis() < s.protectedUntil) return Phase.PROTECTED;
+            return s.ownerPct < FULL ? Phase.CAPTURING : Phase.CAPPED;
+        }
+        return s.claims.isEmpty() ? Phase.NEUTRAL : Phase.CAPPING;
+    }
+
+    /** Milliseconds of protection left, 0 when none. */
+    public long protectLeft(String id) {
+        St s = states.get(id);
+        return s == null || s.owner == null ? 0 : Math.max(0, s.protectedUntil - System.currentTimeMillis());
+    }
+
+    /** Claims, highest first; same %: who started first. */
+    public List<Map.Entry<UUID, Claim>> top(String id) {
+        St s = states.get(id);
+        if (s == null) return List.of();
+        List<Map.Entry<UUID, Claim>> out = new ArrayList<>(s.claims.entrySet());
+        out.sort((a, b) -> {
+            int c = Integer.compare(b.getValue().pct, a.getValue().pct);
+            return c != 0 ? c : Long.compare(a.getValue().started, b.getValue().started);
+        });
+        return out;
+    }
+
+    /** The outpost's % (hundredths): the owner's, else the leading claim. */
+    public int percent(String id) {
+        St s = states.get(id);
+        if (s == null) return 0;
+        if (s.owner != null) return s.ownerPct;
+        List<Map.Entry<UUID, Claim>> top = top(id);
+        return top.isEmpty() ? 0 : top.get(0).getValue().pct;
+    }
+
+    /** The % a player sees: his clan's claim while claiming, else the outpost's. */
+    public int percentFor(String id, UUID player) {
+        St s = states.get(id);
+        if (s != null && s.owner == null && player != null) {
+            UUID c = plugin.clanOf(player);
+            Claim cl = c == null ? null : s.claims.get(c);
+            if (cl != null) return cl.pct;
+        }
+        return percent(id);
+    }
+
+    /** Clans attacking the owner right now (in order), or the leading claimer; empty when none. */
+    public List<UUID> contenders(String id) {
+        St s = states.get(id);
+        if (s == null) return List.of();
+        if (s.owner != null) return phase(id) == Phase.CAPTURING ? List.copyOf(s.attackers) : List.of();
+        List<UUID> out = new ArrayList<>();
+        for (Map.Entry<UUID, Claim> e : top(id)) out.add(e.getKey());
+        return out;
+    }
+
+    public static String pct(int hundredths) {
+        return String.format(Locale.ROOT, "%.2f", hundredths / 100.0);
+    }
+
+    /** Outpost of the area a player is in, {@code null} when none. */
+    public Zones.Zone areaOf(UUID player) {
+        String id = player == null ? null : inArea.get(player);
+        return id == null ? null : plugin.zones().get(id);
+    }
+
+    // ------------------------------------------------------------------ tick
+
+    /** Every server tick. */
+    public void tick() {
+        tick++;
+        long now = System.currentTimeMillis();
+        int capRate = rate("outposts.capture-percent-per-second");
+        int claimRate = rate("outposts.claim-percent-per-second");
+        boolean second = tick % 20 == 0;
+        for (Zones.Zone z : zones()) {
+            St s = st(z.id());
+            if (s.owner != null && !plugin.isClan(s.owner)) setOwner(z, s, null);
+            Map<UUID, List<Player>> byClan = new LinkedHashMap<>();
+            List<Player> on = new ArrayList<>();
+            for (Player p : z.players()) {
+                if (p.getGameMode() != GameMode.SURVIVAL && p.getGameMode() != GameMode.ADVENTURE) continue;
+                UUID c = plugin.clanOf(p.getUniqueId());
+                if (c == null) continue;
+                on.add(p);
+                byClan.computeIfAbsent(c, k -> new ArrayList<>()).add(p);
+            }
+            s.on = on;
+            if (s.owner != null) attack(z, s, byClan, capRate, now);
+            else claim(z, s, byClan, claimRate);
+            if (second) {
+                for (Player p : on) seconds.merge(p.getUniqueId(), 1, Integer::sum);
+                if (s.owner != null) gapple(z, s, now);
+            }
+            if (s.owner != null && tick % 1200 == 0) {
+                long pts = cfg().longValue("points.outpost-per-minute", 0);
+                if (pts > 0) plugin.addPoints(s.owner, pts, "outpost " + z.id());
+            }
+        }
+        if (tick % 10 == 0) {
+            areas();
+            actionbars();
+            holograms();
+        }
+        if (second) pushOut();
+        if (tick % 1200 == 0) {
+            flushStats();
+            owed();
+            saveClaims();
+        }
+    }
+
+    /** % per second from config -> hundredths per tick. */
+    private int rate(String path) {
+        return (int) Math.max(1, Math.round(cfg().num(path, 1.0) * 100 / 20));
+    }
+
+    private void attack(Zones.Zone z, St s, Map<UUID, List<Player>> byClan, int rate, long now) {
+        if (now < s.protectedUntil) {
+            s.ownerPct = FULL;
+            s.attackers.clear();
+            return;
+        }
+        int attackers = 0;
+        int defenders = 0;
+        for (Map.Entry<UUID, List<Player>> e : byClan.entrySet()) {
+            if (e.getKey().equals(s.owner)) defenders += e.getValue().size();
+            else attackers += e.getValue().size();
+        }
+        if (attackers == 0) {
+            if (s.ownerPct < FULL && !s.attackers.isEmpty()) sendClan(s.owner, "outpost-defended", "name", z.name());
+            s.ownerPct = FULL;
+            s.attackers.clear();
+            return;
+        }
+        boolean fresh = s.attackers.isEmpty();
+        for (UUID c : byClan.keySet()) {
+            if (c.equals(s.owner) || !s.attackers.add(c)) continue;
+            sendClan(c, "outpost-attack-start", "name", z.name(), "owner", plugin.clanName(s.owner));
+            soundClan(c, "outposts.attack-sound");
+        }
+        s.ownerPct = Math.max(0, Math.min(FULL, s.ownerPct - (attackers - defenders) * rate));
+        long every = Math.max(1, cfg().longValue("outposts.alert-seconds", 15)) * 1000L;
+        if (fresh || now - s.lastAlert >= every) {
+            s.lastAlert = now;
+            List<String> names = new ArrayList<>();
+            for (UUID c : s.attackers) if (byClan.containsKey(c)) names.add(plugin.clanName(c));
+            sendClan(s.owner, "outpost-under-attack", "name", z.name(), "clan", String.join("&7, ", names),
+                    "percent", pct(s.ownerPct));
+            soundClan(s.owner, "outposts.alert-sound");
+        }
+        if (s.ownerPct > 0) return;
+        UUID lost = s.owner;
+        setOwner(z, s, null);
+        plugin.messages().broadcast("outpost-lost", "name", z.name(), "owner", plugin.clanName(lost));
+    }
+
+    private void claim(Zones.Zone z, St s, Map<UUID, List<Player>> byClan, int rate) {
+        if (byClan.isEmpty()) return;
+        long now = System.currentTimeMillis();
+        List<UUID> done = new ArrayList<>();
+        for (UUID c : byClan.keySet()) {
+            Claim cl = s.claims.get(c);
+            if (cl == null) {
+                cl = new Claim(0, now);
+                s.claims.put(c, cl);
+                plugin.messages().broadcast("outpost-claim-start", "name", z.name(), "clan", plugin.clanName(c));
+            }
+            cl.pct = Math.min(FULL, cl.pct + rate);
+            if (cl.pct >= FULL) done.add(c);
+        }
+        if (done.isEmpty()) return;
+        // the same tick: who started claiming first, then more members on the platform
+        done.sort((a, b) -> {
+            int c = Long.compare(s.claims.get(a).started, s.claims.get(b).started);
+            return c != 0 ? c : Integer.compare(byClan.get(b).size(), byClan.get(a).size());
+        });
+        UUID winner = done.get(0);
+        if (done.size() > 1) {
+            List<String> names = new ArrayList<>();
+            for (UUID c : done) names.add(plugin.clanName(c));
+            plugin.messages().broadcast("outpost-tie", "name", z.name(), "clans", String.join("&7, ", names),
+                    "clan", plugin.clanName(winner));
+        }
+        setOwner(z, s, winner);
+        plugin.messages().broadcast("outpost-captured", "name", z.name(), "clan", plugin.clanName(winner),
+                "minutes", cfg().longValue("outposts.protect-minutes", 30));
+        soundClan(winner, "outposts.captured-sound");
+    }
+
+    private void sendClan(UUID clan, String key, Object... ph) {
+        for (UUID m : plugin.members(clan)) {
+            Player p = Bukkit.getPlayer(m);
+            if (p != null) plugin.messages().send(p, key, ph);
+        }
+    }
+
+    private void soundClan(UUID clan, String path) {
+        String sound = cfg().str(path + ".sound", "");
+        if (sound.isBlank()) return;
+        float vol = (float) cfg().num(path + ".volume", 1.0);
+        float pitch = (float) cfg().num(path + ".pitch", 1.0);
+        for (UUID m : plugin.members(clan)) {
+            Player p = Bukkit.getPlayer(m);
+            if (p != null) p.playSound(p.getLocation(), sound.toLowerCase(Locale.ROOT), SoundCategory.MASTER, vol, pitch);
+        }
+    }
+
+    // ------------------------------------------------------------------ gapple
+
+    private long gappleEvery(Zones.Zone z) {
+        return (long) (Math.max(1, z.buffValue()) * 60_000L);
+    }
+
+    /** GAPPLE: one apple for the leader every buff-value minutes the clan holds the outpost. */
+    private void gapple(Zones.Zone z, St s, long now) {
+        if (z.buff() != Zones.Buff.GAPPLE) return;
+        if (s.nextGapple <= 0) s.nextGapple = now + gappleEvery(z);
+        if (now < s.nextGapple) return;
+        s.nextGapple = now + gappleEvery(z);
+        plugin.points().kv("outpost-gapple:" + z.id(), String.valueOf(s.nextGapple));
+        give(s.owner, 1, z.name(), false);
+    }
+
+    /** Leader's inventory, else Kho bang hội, else kept for later ({@code outpost-owed:<clan>}). */
+    private void give(UUID clan, int amount, String from, boolean retry) {
+        Clan c = plugin.clan(clan).orElse(null);
+        if (c == null) return;
+        Player leader = Bukkit.getPlayer(c.leader());
+        int left = amount;
+        if (leader != null) {
+            var rest = leader.getInventory().addItem(new ItemStack(Material.ENCHANTED_GOLDEN_APPLE, left)).values();
+            int given = left - rest.stream().mapToInt(ItemStack::getAmount).sum();
+            left -= given;
+            if (given > 0) plugin.messages().send(leader, "outpost-gapple-leader", "name", from, "amount", given);
+        }
+        if (left > 0) {
+            ItemStack rest = plugin.clanService().depositVault(clan, new ItemStack(Material.ENCHANTED_GOLDEN_APPLE, left));
+            int stored = left - (rest == null ? 0 : rest.getAmount());
+            left -= stored;
+            if (stored > 0) sendClan(clan, "outpost-gapple-vault", "name", from, "amount", stored);
+        }
+        if (left > 0) {
+            String key = "outpost-owed:" + clan;
+            long owed = num(plugin.points().kv(key));
+            if (owed == 0 && !retry) sendClan(clan, "outpost-gapple-full", "name", from);
+            plugin.points().kv(key, String.valueOf(owed + left));
+        }
+    }
+
+    /** Every minute: apples that did not fit before go to the leader / vault when there is room now. */
+    private void owed() {
+        for (Clan c : plugin.clanService().clans()) {
+            String key = "outpost-owed:" + c.uuid();
+            long owed = num(plugin.points().kv(key));
+            if (owed <= 0) continue;
+            int batch = (int) Math.min(owed, 64);
+            plugin.points().kv(key, String.valueOf(owed - batch));
+            give(c.uuid(), batch, "outpost", true);
+        }
+    }
+
+    // ------------------------------------------------------------------ area: no clan = pushed out
+
+    private boolean needsClan(Player p) {
+        if (p.getGameMode() != GameMode.SURVIVAL && p.getGameMode() != GameMode.ADVENTURE) return false;
+        if (p.hasPermission("genevents.outpost.bypass")) return false;
+        UUID c = plugin.clanOf(p.getUniqueId());
+        return c == null || !plugin.isClan(c);
+    }
+
+    private Zones.Zone areaAt(Location l) {
+        if (l == null || l.getWorld() == null) return null;
+        for (Zones.Zone z : zones()) {
+            if (z.world().equals(l.getWorld().getName()) && z.inArea(l)) return z;
+        }
+        return null;
+    }
+
+    private void needClan(Player p) {
+        long now = System.currentTimeMillis();
+        Long last = pushed.get(p.getUniqueId());
+        if (last != null && now - last < 3000) return;
+        pushed.put(p.getUniqueId(), now);
+        plugin.messages().send(p, "outpost-need-clan");
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onMove(PlayerMoveEvent event) {
+        Location to = event.getTo();
+        Location from = event.getFrom();
+        if (to.getBlockX() == from.getBlockX() && to.getBlockY() == from.getBlockY() && to.getBlockZ() == from.getBlockZ()) return;
+        if (areaAt(to) == null || areaAt(from) != null || !needsClan(event.getPlayer())) return;
+        event.setCancelled(true);
+        needClan(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onTeleport(PlayerTeleportEvent event) {
+        if (areaAt(event.getTo()) == null || areaAt(event.getFrom()) != null || !needsClan(event.getPlayer())) return;
+        event.setCancelled(true);
+        needClan(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        UUID u = event.getPlayer().getUniqueId();
+        inArea.remove(u);
+        pushed.remove(u);
+    }
+
+    /** Every second: someone without a clan still inside (left the clan there, joined inside) is thrown out. */
+    private void pushOut() {
+        for (Zones.Zone z : zones()) {
+            World w = Bukkit.getWorld(z.world());
+            if (w == null) continue;
+            for (Player p : w.getPlayers()) {
+                if (!z.inArea(p.getLocation()) || !needsClan(p)) continue;
+                int[] b = z.areaBox();
+                Vector c = new Vector((b[0] + b[3]) / 2.0 + 0.5, p.getLocation().getY(), (b[2] + b[5]) / 2.0 + 0.5);
+                Vector v = p.getLocation().toVector().subtract(c).setY(0);
+                if (v.lengthSquared() < 0.01) v = new Vector(1, 0, 0);
+                p.setVelocity(v.normalize().multiply(1.6).setY(0.5));
+                needClan(p);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ display
+
+    private void areas() {
+        inArea.clear();
+        for (Zones.Zone z : zones()) {
+            World w = Bukkit.getWorld(z.world());
+            if (w == null) continue;
+            for (Player p : w.getPlayers()) {
+                if (!inArea.containsKey(p.getUniqueId()) && z.inArea(p.getLocation())) inArea.put(p.getUniqueId(), z.id());
+            }
+        }
+    }
+
+    /** State text: {@code outpost-display.states[-upper].<phase>}. */
+    public String state(String id, boolean upper) {
+        Phase ph = phase(id);
+        String path = "outpost-display." + (upper ? "states-upper." : "states.") + ph.name().toLowerCase(Locale.ROOT);
+        String def = switch (ph) {
+            case NEUTRAL -> upper ? "&7TRUNG LẬP" : "&7Trung lập";
+            case CAPPED, PROTECTED -> upper ? "&aĐÃ CHIẾM" : "&aĐã chiếm";
+            case CAPTURING -> upper ? "&cĐANG CƯỚP" : "&cĐang cướp";
+            case CAPPING -> upper ? "&eĐANG CHIẾM" : "&eĐang chiếm";
+        };
+        return Text.fill(gui().str(path, def), "time", WeekClock.duration(protectLeft(id)));
+    }
+
+    public String ownerName(String id) {
+        UUID o = owner(id);
+        return o == null ? gui().str("outpost-display.nobody", "&cChưa có") : plugin.clanName(o);
+    }
+
+    /** Reward lines of an outpost ({@code outpost-display.rewards.<buff>}, %value%). */
+    public List<String> rewards(Zones.Zone z) {
+        String v = com.dex.gencore.util.Numbers.format(z.buffValue());
+        return Text.fill(gui().list("outpost-display.rewards." + z.buff().name().toLowerCase(Locale.ROOT)), "value", v);
+    }
+
+    private void actionbars() {
+        for (Zones.Zone z : zones()) {
+            St s = states.get(z.id());
+            if (s == null) continue;
+            boolean prot = phase(z.id()) == Phase.PROTECTED;
+            for (Player p : z.players()) {
+                UUID c = plugin.clanOf(p.getUniqueId());
+                String text;
+                if (prot && (c == null || !c.equals(s.owner))) {
+                    text = Text.fill(gui().str("outpost-display.actionbar-protected",
+                                    "&6OUTPOST &7➜ %name% &8| &fĐang được bảo vệ. Thử lại sau &e%time% &8|"),
+                            "name", z.name(), "time", WeekClock.duration(protectLeft(z.id())));
+                } else {
+                    text = Text.fill(gui().str("outpost-display.actionbar",
+                                    "&6OUTPOST &7➜ %name% &8| &fTrạng thái: %state% &7· &f%percent%% &8|"),
+                            "name", z.name(), "state", state(z.id(), true), "percent", pct(percentFor(z.id(), p.getUniqueId())));
+                }
+                p.sendActionBar(Text.color(text));
+            }
+        }
+    }
+
+    private Location holoAt(Zones.Zone z) {
+        World w = Bukkit.getWorld(z.world());
+        if (w == null) return null;
+        if (holoData.isSet(z.id() + ".x")) {
+            return new Location(w, holoData.getDouble(z.id() + ".x"), holoData.getDouble(z.id() + ".y"),
+                    holoData.getDouble(z.id() + ".z"));
+        }
+        Location c = z.center();
+        if (c == null) return null;
+        c.setY(z.box()[4] + 1 + cfg().num("outposts.hologram.offset-y", 3.0));
+        return c;
+    }
+
+    /** /ge holo outpost: moves an outpost's hologram ({@code null} = back over the platform). */
+    public void move(Zones.Zone z, Location to) {
+        if (to == null) {
+            holoData.set(z.id(), null);
+        } else {
+            holoData.set(z.id() + ".x", to.getX());
+            holoData.set(z.id() + ".y", to.getY());
+            holoData.set(z.id() + ".z", to.getZ());
+        }
+        try {
+            holoData.save(holoFile);
+        } catch (IOException ex) {
+            plugin.getLogger().warning("Cannot save outpost-holograms.yml: " + ex.getMessage());
+        }
+        TextDisplay d = holos.remove(z.id());
+        if (d != null) d.remove();
+        holoText.remove(z.id());
+        holograms();
+    }
+
+    private void holograms() {
+        Set<String> ids = new HashSet<>();
+        for (Zones.Zone z : zones()) {
+            ids.add(z.id());
+            Location at = holoAt(z);
+            TextDisplay d = holos.get(z.id());
+            if (at == null || !at.getWorld().isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) {
+                if (d != null) d.remove();
+                holos.remove(z.id());
+                holoText.remove(z.id());
+                continue;
+            }
+            if (d == null || !d.isValid()) {
+                d = at.getWorld().spawn(at, TextDisplay.class, e -> {
+                    e.setPersistent(false);
+                    e.setBillboard(Display.Billboard.CENTER);
+                    e.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
+                    e.setShadowed(true);
+                    e.setLineWidth(400);
+                });
+                holos.put(z.id(), d);
+                holoText.remove(z.id());
+            }
+            List<String> lines = new ArrayList<>();
+            for (String line : gui().list("outpost-display.hologram")) {
+                if (line.contains("%reward%")) {
+                    for (String r : rewards(z)) lines.add(line.replace("%reward%", r));
+                    continue;
+                }
+                lines.add(Text.fill(line, "name", z.name(), "owner", ownerName(z.id()), "state", state(z.id(), false),
+                        "percent", pct(percent(z.id()))));
+            }
+            String text = String.join("\n", lines);
+            if (!text.equals(holoText.get(z.id()))) {
+                d.text(Text.color(text));
+                holoText.put(z.id(), text);
+            }
+        }
+        for (String id : List.copyOf(holos.keySet())) {
+            if (ids.contains(id)) continue;
+            TextDisplay d = holos.remove(id);
+            if (d != null) d.remove();
+            holoText.remove(id);
+        }
+    }
+
+    /** Plugin off / reload: holograms go. */
+    public void clear() {
+        for (TextDisplay d : holos.values()) if (d != null) d.remove();
+        holos.clear();
+        holoText.clear();
+    }
+
+    public void reload() {
+        holoData = YamlConfiguration.loadConfiguration(holoFile);
+        clear();
+    }
+
+    // ------------------------------------------------------------------ placeholders
+
+    /**
+     * {@code %genevents_op_<key>%}: the outpost area the player is in. here (true/false), name, owner, state,
+     * state_upper, percent, my_percent, claiming (true while clans claim it), reward_<n>, top_<n>_name, top_<n>_percent (with %).
+     */
+    public String placeholder(UUID player, String key) {
+        Zones.Zone z = areaOf(player);
+        if (key.equals("here")) return String.valueOf(z != null);
+        if (z == null) return "";
+        return field(z, player, key);
+    }
+
+    /** {@code %genevents_outpost_<id>_<field>%}: name, owner, state, state_upper, percent, x, z, line. */
+    public String outpostField(Zones.Zone z, UUID player, String field) {
+        if (field.equals("x") || field.equals("z")) {
+            Location c = z.center();
+            return c == null ? "?" : String.valueOf(field.equals("x") ? c.getBlockX() : c.getBlockZ());
+        }
+        if (field.equals("line")) {
+            Location c = z.center();
+            return Text.legacy(Text.fill(gui().str("outpost-display.scoreboard-line", "%name% %state% &7(%x%, %z%)"),
+                    "name", z.name(), "state", state(z.id(), false), "owner", ownerName(z.id()),
+                    "percent", pct(percent(z.id())), "x", c == null ? "?" : c.getBlockX(), "z", c == null ? "?" : c.getBlockZ()));
+        }
+        return field(z, player, field);
+    }
+
+    private String field(Zones.Zone z, UUID player, String key) {
+        switch (key) {
+            case "name":
+                return Text.legacy(z.name());
+            case "owner":
+                return Text.legacy(ownerName(z.id()));
+            case "state":
+                return Text.legacy(state(z.id(), false));
+            case "state_upper":
+                return Text.legacy(state(z.id(), true));
+            case "percent":
+                return pct(percent(z.id()));
+            case "my_percent":
+                return pct(percentFor(z.id(), player));
+            case "claiming":
+                return String.valueOf(phase(z.id()) == Phase.CAPPING);
+            default:
+                break;
+        }
+        if (key.startsWith("reward_")) {
+            int n = parse(key.substring(7));
+            List<String> r = rewards(z);
+            return n >= 1 && n <= r.size() ? Text.legacy(r.get(n - 1)) : "";
+        }
+        if (key.startsWith("top_")) {
+            String[] parts = key.split("_");
+            if (parts.length != 3) return null;
+            int n = parse(parts[1]);
+            List<Map.Entry<UUID, Claim>> top = top(z.id());
+            Map.Entry<UUID, Claim> e = n >= 1 && n <= top.size() ? top.get(n - 1) : null;
+            return switch (parts[2]) {
+                case "name" -> e == null ? Text.legacy(gui().str("outpost-display.top-empty", "&7---"))
+                        : Text.legacy(plugin.clanName(e.getKey()));
+                // with the % sign: an empty row stays empty
+                case "percent" -> e == null ? "" : pct(e.getValue().pct) + "%";
+                default -> null;
+            };
+        }
+        return null;
+    }
+
+    private static int parse(String s) {
+        try {
+            return Integer.parseInt(s);
+        } catch (NumberFormatException ex) {
+            return -1;
+        }
+    }
+
+    // ------------------------------------------------------------------ clans / admin
+
+    /** A clan was disbanded: it loses its outposts and claims. */
+    public void forget(UUID clan) {
+        for (Zones.Zone z : zones()) {
+            St s = states.get(z.id());
+            if (s == null) continue;
+            if (clan.equals(s.owner)) setOwner(z, s, null);
+            s.claims.remove(clan);
+            s.attackers.remove(clan);
+        }
+    }
+
+    /** Season wipe / weekly reset: every outpost back to no owner. */
+    public void reset() {
+        for (Zones.Zone z : zones()) setOwner(z, st(z.id()), null);
+    }
+
+    public void flushStats() {
+        for (Map.Entry<UUID, Integer> e : seconds.entrySet()) {
+            com.dex.gencore.api.GenMenuApi.addStat(e.getKey(), "outpost-seconds", e.getValue());
+        }
+        seconds.clear();
+    }
+}

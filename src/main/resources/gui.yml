@@ -89,30 +89,34 @@ games:
     - '&7Tạo bằng /ge zone create'
   states:
     capped: '&aĐÃ CHIẾM'
-    capturing: '&eĐANG CHIẾM'
+    # đang bị cướp (bang giữ đang mất %)
+    capturing: '&cĐANG CƯỚP'
+    # không chủ, các bang đang chiếm
+    capping: '&eĐANG CHIẾM'
     neutral: '&7TRUNG LẬP'
   # %value% = buff-value của vùng
   rewards:
     damage_dealt: '&a+%value%% &fsát thương lên kẻ địch'
     damage_taken: '&c-%value%% &fsát thương nhận từ kẻ địch'
     gen_money: '&a%value%x &ftiền từ Generators'
-    gapple: '&a+1 &dEnchanted Golden Apple &fmỗi &e%value% phút'
+    gapple: '&a+1 &dEnchanted Golden Apple &fmỗi &e%value% phút &fgiữ outpost'
     none: '&7Không có'
   types:
     koth: 'KOTH'
     stronghold: 'Bang Hội Chiến'
     warzone: 'Warzone'
     treasure: 'Phòng kho báu'
-  # %state% %progress% %capper% %owner% %held% %x% %z% %warp% %reward%
+  # %state% %progress% (% của bang giữ, hoặc bang chiếm dẫn đầu) %capper% (bang đang cướp / đang chiếm) %owner%
+  # %held% %x% %z% %warp% %reward%
   outpost-lore:
     - ''
     - '&#FFAA00Trạng thái:'
     - ' &fTình trạng: %state%'
-    - ' &fTiến độ chiếm: &a%progress%%'
+    - ' &fTiến độ: &a%progress%%'
     - ''
-    - ' &fĐang bị chiếm bởi: &b%capper%'
-    - ' &fNgười chiếm gần nhất: &a%owner%'
+    - ' &fBang giữ: %owner%'
     - ' &fĐã giữ: &e%held%'
+    - ' &fĐang tranh: &b%capper%'
     - ''
     - '&#55FFFFVị trí:'
     - ' &eX: %x% &7| &eZ: %z% &f%warp%'
@@ -539,3 +543,51 @@ koth-display:
       - '&7Trạng thái: &cChưa diễn ra'
       - '&7Trận kế tiếp: &e%next%'
       - '&7Còn: &b%next_in%'
+
+# Outpost (owner 24/11/2026, như Pika): actionbar trên bệ, holo trên bệ, chữ cho scoreboard TAB (%genevents_op_...%).
+outpost-display:
+  # Đứng trên bệ. %name% %state% (states-upper) %percent% (bang mình đang chiếm: % của bang mình)
+  actionbar: '&6OUTPOST &7➜ %name% &8| &fTrạng thái: %state% &7· &f%percent%% &8|'
+  # Đang được bảo vệ (người không thuộc bang giữ đứng trên bệ). %time%
+  actionbar-protected: '&6OUTPOST &7➜ %name% &8| &fĐang được bảo vệ. Thử lại sau &e%time% &8|'
+  # Actionbar
+  states-upper:
+    neutral: '&7TRUNG LẬP'
+    capped: '&aĐÃ CHIẾM'
+    protected: '&aĐÃ CHIẾM'
+    capturing: '&cĐANG CƯỚP'
+    capping: '&eĐANG CHIẾM'
+  # Holo, scoreboard. protected: %time% = thời gian bảo vệ còn lại
+  states:
+    neutral: '&7Trung lập'
+    capped: '&aĐã chiếm'
+    protected: '&aĐã chiếm &7(bảo vệ %time%)'
+    capturing: '&cĐang cướp'
+    capping: '&eĐang chiếm'
+  nobody: '&cChưa có'
+  # Holo trên bệ (dời: /ge holo outpost movehere <outpost>). %name% %owner% %percent% %state%; dòng %reward% = các dòng rewards
+  hologram:
+    - '%name%'
+    - '&fChủ: %owner%'
+    - '&fTiến độ: &a%percent%%'
+    - '&fTrạng thái: %state%'
+    - ''
+    - '&#FFAA00Phần thưởng:'
+    - '%reward%'
+  # Phần thưởng theo buff của outpost (holo, %genevents_op_reward_<n>%). %value% = buff-value
+  rewards:
+    gapple:
+      - '&a+1 &dEnchanted Golden Apple &fmỗi'
+      - '&e%value% phút &fgiữ outpost.'
+    damage_dealt:
+      - '&a+%value%% &fsát thương lên kẻ địch'
+    damage_taken:
+      - '&c-%value%% &fsát thương nhận từ kẻ địch'
+    gen_money:
+      - '&a%value%x &ftiền từ Generators'
+    none:
+      - '&7Không có'
+  # Dòng của từng outpost trên scoreboard ngoài bệ (%genevents_outpost_<id>_line%). %name% %state% %owner% %percent% %x% %z%
+  scoreboard-line: '%name% %state% &7(%x%, %z%)'
+  # BXH chiếm (%genevents_op_top_<n>_name%) khi chưa có bang ở hạng đó
+  top-empty: '&7---'

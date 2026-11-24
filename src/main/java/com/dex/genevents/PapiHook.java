@@ -11,10 +11,15 @@ import java.util.UUID;
 /**
  * {@code %genevents_points%} (this payout), {@code %genevents_total%}, {@code %genevents_period%},
  * {@code %genevents_next_koth%}, {@code %genevents_next_stronghold%}, {@code %genevents_outpost_<id>%} (owner),
+ * {@code %genevents_outpost_<id>_<name|owner|state|state_upper|percent|x|z|line>%}, {@code %genevents_op_<key>%} (the
+ * outpost area the player is in, see {@link com.dex.genevents.event.Outposts#placeholder}),
  * {@code %genevents_koth_<near|active|zone|holder|time_left|top_<1-5>_name|top_<1-5>_time|my_rank|my_time|next|next_in>%}
  * (KOTH scoreboard of TAB).
  */
 public final class PapiHook extends PlaceholderExpansion {
+
+    private static final java.util.List<String> OUTPOST_FIELDS = java.util.List.of("state_upper", "name", "owner",
+            "state", "percent", "x", "z", "line");
 
     private final GenEventsPlugin plugin;
     private final com.dex.gencore.hook.MainThreadCache cache;
@@ -67,8 +72,24 @@ public final class PapiHook extends PlaceholderExpansion {
         if (p.startsWith("koth_") && plugin.kothDisplay() != null) {
             return plugin.kothDisplay().placeholder(player == null ? null : player.getUniqueId(), p.substring(5));
         }
+        if (p.startsWith("op_")) {
+            return plugin.outposts().placeholder(player == null ? null : player.getUniqueId(), p.substring(3));
+        }
         if (p.startsWith("outpost_")) {
-            UUID owner = plugin.events().outpostOwner(params.substring(8));
+            String rest = params.substring(8);
+            Zones.Zone z = plugin.zones().get(rest);
+            if (z == null) {
+                // %genevents_outpost_<id>_<field>%
+                for (String f : OUTPOST_FIELDS) {
+                    if (!p.endsWith("_" + f)) continue;
+                    Zones.Zone zz = plugin.zones().get(rest.substring(0, rest.length() - f.length() - 1));
+                    if (zz != null && zz.type() == Zones.Type.OUTPOST) {
+                        return plugin.outposts().outpostField(zz, player == null ? null : player.getUniqueId(), f);
+                    }
+                }
+                return "-";
+            }
+            UUID owner = plugin.events().outpostOwner(rest);
             return owner == null ? "-" : com.dex.gencore.util.Text.legacy(plugin.clanName(owner));
         }
         if (player == null) return "";

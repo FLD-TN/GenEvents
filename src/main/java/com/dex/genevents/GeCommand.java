@@ -23,7 +23,7 @@ import java.util.UUID;
  */
 public final class GeCommand implements TabExecutor {
 
-    private static final List<String> SUBS = List.of("pos1", "pos2", "zone", "start", "stop", "points", "payout",
+    private static final List<String> SUBS = List.of("pos1", "pos2", "zone", "holo", "start", "stop", "points", "payout",
             "reload", "wipe");
 
     private final GenEventsPlugin plugin;
@@ -103,11 +103,14 @@ public final class GeCommand implements TabExecutor {
         say(s, "&e/ge pos1 &7| &epos2 &7- chọn 2 góc vùng (đứng tại chỗ)");
         say(s, "&e/ge zone create <id> <KOTH|STRONGHOLD|OUTPOST|WARZONE|TREASURE> &7- tạo vùng từ pos1/pos2");
         say(s, "&e/ge zone name <id> <tên có màu> &7| &ebuff <id> <DAMAGE_DEALT|DAMAGE_TAKEN|GEN_MONEY|GAPPLE> <giá trị>");
+        say(s, "&e/ge zone region <outpost> <region|none> &7- bệ chiếm theo region WorldGuard (thay pos1/pos2)");
+        say(s, "&e/ge zone area <outpost> <region|none> &7- khu outpost (scoreboard, đẩy người không có bang)");
         say(s, "&e/ge zone delete <id> &7| &elist");
         say(s, "&e/ge holo <ranking|info> <movehere|reset> <vùng KOTH> &7- dời holo bảng xếp hạng / trận kế tiếp");
+        say(s, "&e/ge holo outpost <movehere|reset> <outpost> &7- dời holo của outpost");
         say(s, "&e/ge start <zone> [phút] &7| &estop <zone>");
-        say(s, "&e/ge points <người> <số> [lý do] &7- cộng điểm cho clan của người đó (boss, level...)");
-        say(s, "&e/ge points clan <mã clan> <số> [lý do]");
+        say(s, "&e/ge points <người> <số> [lý do] &7- cộng điểm cho bang của người đó (boss, level...)");
+        say(s, "&e/ge points clan <mã bang> <số> [lý do]");
         say(s, "&e/ge payout [đợt] &7| &ereload &7| &ewipe confirm");
     }
 
@@ -119,6 +122,22 @@ public final class GeCommand implements TabExecutor {
         }
         String kind = a[1].toLowerCase(Locale.ROOT);
         Zones.Zone z = plugin.zones().get(a[3]);
+        if (kind.equals("outpost")) {
+            if (z == null || z.type() != Zones.Type.OUTPOST) {
+                say(s, "&#FF6B6B✘ /ge holo outpost <movehere|reset> <outpost>");
+                return;
+            }
+            if (a[2].equalsIgnoreCase("reset")) {
+                plugin.outposts().move(z, null);
+                say(s, "&#7CFC9A✔ Holo về chỗ mặc định trên bệ");
+            } else if (s instanceof Player p) {
+                plugin.outposts().move(z, p.getLocation().add(0, 1.5, 0));
+                say(s, "&#7CFC9A✔ Đã dời holo tới chỗ bạn đứng");
+            } else {
+                say(s, "&#FF6B6B✘ movehere chỉ dùng trong game");
+            }
+            return;
+        }
         if (!kind.equals("ranking") && !kind.equals("info") || z == null || z.type() != Zones.Type.KOTH) {
             say(s, "&#FF6B6B✘ /ge holo <ranking|info> <movehere|reset> <vùng KOTH>");
             return;
@@ -168,8 +187,7 @@ public final class GeCommand implements TabExecutor {
                     return;
                 }
                 String name = String.join(" ", java.util.Arrays.copyOfRange(a, 3, a.length));
-                plugin.zones().put(new Zones.Zone(z.id(), z.type(), name, z.world(), z.minX(), z.minY(), z.minZ(),
-                        z.maxX(), z.maxY(), z.maxZ(), z.buff(), z.buffValue()));
+                plugin.zones().put(z.withName(name));
                 say(s, "&#7CFC9A✔ Đã đổi tên");
             }
             case "buff" -> {
@@ -180,18 +198,37 @@ public final class GeCommand implements TabExecutor {
                 }
                 try {
                     Zones.Buff b = Zones.Buff.valueOf(a[3].toUpperCase(Locale.ROOT));
-                    plugin.zones().put(new Zones.Zone(z.id(), z.type(), z.name(), z.world(), z.minX(), z.minY(),
-                            z.minZ(), z.maxX(), z.maxY(), z.maxZ(), b, Double.parseDouble(a[4])));
+                    plugin.zones().put(z.withBuff(b, Double.parseDouble(a[4])));
                     say(s, "&#7CFC9A✔ Đã đặt buff");
                 } catch (IllegalArgumentException ex) {
                     say(s, "&#FF6B6B✘ Buff: DAMAGE_DEALT, DAMAGE_TAKEN, GEN_MONEY, GAPPLE + số");
                 }
             }
+            case "region", "area" -> {
+                Zones.Zone z = a.length > 3 ? plugin.zones().get(a[2]) : null;
+                if (z == null || z.type() != Zones.Type.OUTPOST) {
+                    say(s, "&#FF6B6B✘ /ge zone " + act + " <outpost> <region WorldGuard|none>");
+                    return;
+                }
+                String r = a[3].equalsIgnoreCase("none") ? "" : a[3];
+                if (!r.isEmpty() && !plugin.worldGuard()) {
+                    say(s, "&#FF6B6B✘ WorldGuard chưa bật");
+                    return;
+                }
+                if (!r.isEmpty() && !com.dex.genevents.zone.WorldGuardRegions.exists(z.world(), r)) {
+                    say(s, "&#FF6B6B✘ Không có region " + r + " trong world " + z.world());
+                    return;
+                }
+                plugin.zones().put(act.equals("region") ? z.withRegion(r) : z.withArea(r));
+                say(s, "&#7CFC9A✔ " + (act.equals("region") ? "Bệ chiếm" : "Khu outpost") + " của " + z.id() + ": &f"
+                        + (r.isEmpty() ? (act.equals("region") ? "vùng pos1/pos2" : "bằng bệ chiếm") : r));
+            }
             default -> {
                 for (Zones.Zone z : plugin.zones().all()) {
                     say(s, "&7- &f" + z.id() + " &7" + z.type() + " " + z.name() + " &7(" + z.world() + " "
                             + z.minX() + "," + z.minY() + "," + z.minZ() + " > " + z.maxX() + "," + z.maxY() + ","
-                            + z.maxZ() + ")" + (z.type() == Zones.Type.OUTPOST ? " " + z.buff() + " " + z.buffValue() : ""));
+                            + z.maxZ() + ")" + (z.type() == Zones.Type.OUTPOST ? " " + z.buff() + " " + z.buffValue()
+                            + (z.region().isEmpty() ? "" : " region=" + z.region()) + (z.area().isEmpty() ? "" : " area=" + z.area()) : ""));
                 }
             }
         }
@@ -235,7 +272,12 @@ public final class GeCommand implements TabExecutor {
         if (!s.hasPermission("genevents.admin")) return List.of();
         List<String> out = new ArrayList<>();
         if (a.length == 1) out.addAll(SUBS);
-        else if (a.length == 2 && a[0].equalsIgnoreCase("zone")) out.addAll(List.of("create", "delete", "list", "name", "buff"));
+        else if (a.length == 2 && a[0].equalsIgnoreCase("zone")) out.addAll(List.of("create", "delete", "list", "name", "buff", "region", "area"));
+        else if (a.length == 2 && a[0].equalsIgnoreCase("holo")) out.addAll(List.of("ranking", "info", "outpost"));
+        else if (a.length == 3 && a[0].equalsIgnoreCase("holo")) out.addAll(List.of("movehere", "reset"));
+        else if (a.length == 4 && a[0].equalsIgnoreCase("holo")) {
+            for (Zones.Zone z : plugin.zones().all()) out.add(z.id());
+        }
         else if (a.length == 2 && (a[0].equalsIgnoreCase("start") || a[0].equalsIgnoreCase("stop"))) {
             for (Zones.Zone z : plugin.zones().all()) out.add(z.id());
         } else if (a.length == 3 && a[0].equalsIgnoreCase("zone") && !a[1].equalsIgnoreCase("create")) {

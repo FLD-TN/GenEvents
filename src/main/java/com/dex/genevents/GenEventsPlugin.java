@@ -58,6 +58,7 @@ public final class GenEventsPlugin extends JavaPlugin {
     private EventService events;
     private MapGens mapGens;
     private com.dex.genevents.event.KothDisplay kothDisplay;
+    private com.dex.genevents.event.Outposts outposts;
     private GenMenuApi.DamageBonus outpostBonus;
     private ClanService clans;
     private Object papi;
@@ -84,8 +85,11 @@ public final class GenEventsPlugin extends JavaPlugin {
         events = new EventService(this);
         mapGens = new MapGens(this);
         kothDisplay = new com.dex.genevents.event.KothDisplay(this);
+        outposts = new com.dex.genevents.event.Outposts(this);
+        if (getServer().getPluginManager().isPluginEnabled("WorldGuard")) hookWorldGuard();
         reload();
-        events.loadOutposts();
+        getServer().getPluginManager().registerEvents(outposts, this);
+        getServer().getScheduler().runTaskTimer(this, outposts::tick, 1L, 1L);
         // Tổng điểm mùa mirrored into GenClans every 5 seconds (only changed clans)
         Bukkit.getScheduler().runTaskTimer(this, this::syncRenown, 100L, 100L);
 
@@ -138,6 +142,10 @@ public final class GenEventsPlugin extends JavaPlugin {
             // GenCore already gone
         }
         if (kothDisplay != null) kothDisplay.clear();
+        if (outposts != null) {
+            outposts.clear();
+            outposts.saveClaims();
+        }
         if (events != null) events.stopAll();
         if (papi != null) {
             try {
@@ -158,6 +166,51 @@ public final class GenEventsPlugin extends JavaPlugin {
         events.loadSchedules(Cfg.load(this, "schedules.yml"));
         mapGens.load(cfg);
         if (kothDisplay != null) kothDisplay.reload();
+        if (outposts != null) {
+            // zones may have changed: owners / claims read again (claims saved first)
+            outposts.saveClaims();
+            outposts.load();
+            outposts.reload();
+        }
+        warnRegions();
+    }
+
+    /** Separate method: WorldGuard classes are only loaded when WorldGuard is installed. */
+    private void hookWorldGuard() {
+        try {
+            Zones.regions(new com.dex.genevents.zone.WorldGuardRegions());
+            worldGuard = true;
+        } catch (Throwable t) {
+            getLogger().log(Level.WARNING, "Could not hook into WorldGuard: outpost regions are not used", t);
+        }
+    }
+
+    private boolean worldGuard;
+
+    public boolean worldGuard() {
+        return worldGuard;
+    }
+
+    /** Outposts whose region / area is set but missing (or WorldGuard is off). */
+    private void warnRegions() {
+        for (Zones.Zone z : zones.of(Zones.Type.OUTPOST)) {
+            for (String r : new String[]{z.region(), z.area()}) {
+                if (r.isEmpty()) continue;
+                if (!worldGuard) {
+                    getLogger().warning("Outpost " + z.id() + " uses WorldGuard region " + r + " but WorldGuard is off");
+                } else if (Bukkit.getWorld(z.world()) != null && !com.dex.genevents.zone.WorldGuardRegions.exists(z.world(), r)) {
+                    getLogger().warning("Outpost " + z.id() + ": WorldGuard region " + r + " not found in " + z.world());
+                }
+            }
+        }
+    }
+
+    public com.dex.genevents.event.Outposts outposts() {
+        return outposts;
+    }
+
+    public com.dex.genclans.api.ClanService clanService() {
+        return clans;
     }
 
     public com.dex.genevents.event.KothDisplay kothDisplay() {

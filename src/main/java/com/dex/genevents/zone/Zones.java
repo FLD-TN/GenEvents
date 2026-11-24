@@ -27,14 +27,85 @@ public final class Zones {
 
     public enum Buff { NONE, DAMAGE_DEALT, DAMAGE_TAKEN, GEN_MONEY, GAPPLE }
 
+    /**
+     * WorldGuard regions (set by the plugin when WorldGuard is on): {@code contains(world, region, location)} and
+     * {@code bounds(world, region)} = {minX, minY, minZ, maxX, maxY, maxZ} or {@code null}.
+     */
+    public interface Regions {
+        boolean contains(String world, String region, Location l);
+
+        int[] bounds(String world, String region);
+    }
+
+    private static volatile Regions regions;
+
+    public static void regions(Regions r) {
+        regions = r;
+    }
+
+    /**
+     * A zone. {@code region} (optional, outposts): WorldGuard region used instead of the pos1/pos2 box (the platform
+     * where the % moves). {@code area} (optional, outposts): bigger WorldGuard region around it, the outpost area
+     * (scoreboard, players without a clan pushed out); none = the zone itself.
+     */
     public record Zone(String id, Type type, String name, String world, int minX, int minY, int minZ, int maxX,
-                       int maxY, int maxZ, Buff buff, double buffValue) {
+                       int maxY, int maxZ, Buff buff, double buffValue, String region, String area) {
+
+        public Zone {
+            region = region == null ? "" : region;
+            area = area == null ? "" : area;
+        }
+
+        public Zone(String id, Type type, String name, String world, int minX, int minY, int minZ, int maxX,
+                    int maxY, int maxZ, Buff buff, double buffValue) {
+            this(id, type, name, world, minX, minY, minZ, maxX, maxY, maxZ, buff, buffValue, "", "");
+        }
+
+        public Zone withName(String n) {
+            return new Zone(id, type, n, world, minX, minY, minZ, maxX, maxY, maxZ, buff, buffValue, region, area);
+        }
+
+        public Zone withBuff(Buff b, double v) {
+            return new Zone(id, type, name, world, minX, minY, minZ, maxX, maxY, maxZ, b, v, region, area);
+        }
+
+        public Zone withRegion(String r) {
+            return new Zone(id, type, name, world, minX, minY, minZ, maxX, maxY, maxZ, buff, buffValue, r, area);
+        }
+
+        public Zone withArea(String a) {
+            return new Zone(id, type, name, world, minX, minY, minZ, maxX, maxY, maxZ, buff, buffValue, region, a);
+        }
 
         public boolean contains(Location l) {
-            return l.getWorld() != null && l.getWorld().getName().equals(world)
-                    && l.getBlockX() >= minX && l.getBlockX() <= maxX
+            if (l.getWorld() == null || !l.getWorld().getName().equals(world)) return false;
+            Regions r = regions;
+            if (!region.isEmpty() && r != null) return r.contains(world, region, l);
+            return l.getBlockX() >= minX && l.getBlockX() <= maxX
                     && l.getBlockY() >= minY && l.getBlockY() <= maxY
                     && l.getBlockZ() >= minZ && l.getBlockZ() <= maxZ;
+        }
+
+        /** Inside the outpost area ({@code area} region; without one, the zone itself). */
+        public boolean inArea(Location l) {
+            if (area.isEmpty()) return contains(l);
+            if (l.getWorld() == null || !l.getWorld().getName().equals(world)) return false;
+            Regions r = regions;
+            return r != null && r.contains(world, area, l);
+        }
+
+        /** {minX, minY, minZ, maxX, maxY, maxZ} of the platform: the region's when one is set. */
+        public int[] box() {
+            Regions r = regions;
+            int[] b = region.isEmpty() || r == null ? null : r.bounds(world, region);
+            return b != null ? b : new int[]{minX, minY, minZ, maxX, maxY, maxZ};
+        }
+
+        /** {minX, minY, minZ, maxX, maxY, maxZ} of the area. */
+        public int[] areaBox() {
+            Regions r = regions;
+            int[] b = area.isEmpty() || r == null ? null : r.bounds(world, area);
+            return b != null ? b : box();
         }
 
         public List<Player> players() {
@@ -50,7 +121,8 @@ public final class Zones {
 
         public Location center() {
             World w = Bukkit.getWorld(world);
-            return w == null ? null : new Location(w, (minX + maxX) / 2.0 + 0.5, maxY + 1, (minZ + maxZ) / 2.0 + 0.5);
+            int[] b = box();
+            return w == null ? null : new Location(w, (b[0] + b[3]) / 2.0 + 0.5, b[4] + 1, (b[2] + b[5]) / 2.0 + 0.5);
         }
     }
 
@@ -77,7 +149,8 @@ public final class Zones {
                         s.getString("name", id), s.getString("world", "world"),
                         s.getInt("min.x"), s.getInt("min.y"), s.getInt("min.z"),
                         s.getInt("max.x"), s.getInt("max.y"), s.getInt("max.z"),
-                        Buff.valueOf(s.getString("buff", "NONE").toUpperCase(Locale.ROOT)), s.getDouble("buff-value", 0)));
+                        Buff.valueOf(s.getString("buff", "NONE").toUpperCase(Locale.ROOT)), s.getDouble("buff-value", 0),
+                        s.getString("region", ""), s.getString("area", "")));
             } catch (IllegalArgumentException ex) {
                 log.warning("[zones.yml] " + id + ": " + ex.getMessage());
             }
@@ -90,7 +163,9 @@ public final class Zones {
                 "GenEvents - zones.yml: vùng sự kiện. Tạo bằng /ge pos1, /ge pos2, /ge zone create <id> <loại>.",
                 "type: KOTH / STRONGHOLD / OUTPOST / WARZONE / TREASURE. name: tên hiển thị.",
                 "Outpost: buff = DAMAGE_DEALT / DAMAGE_TAKEN (buff-value = %), GEN_MONEY (buff-value = hệ số, 2 = x2),",
-                "GAPPLE (buff-value = số phút giữa 2 lần nhận táo vàng phù phép khi đứng trên bệ)."));
+                "GAPPLE (buff-value = số phút giữa 2 lần Minh Chủ nhận táo vàng phù phép, túi đầy thì vào Kho bang hội).",
+                "Outpost: region = region WorldGuard của bệ chiếm (thay cho pos1/pos2), area = region WorldGuard của khu outpost",
+                "(đổi scoreboard, đẩy người không có bang). /ge zone region <id> <region>, /ge zone area <id> <region>."));
         for (Zone z : zones.values()) {
             String p = "zones." + z.id() + ".";
             y.set(p + "type", z.type().name());
@@ -105,6 +180,8 @@ public final class Zones {
             if (z.type() == Type.OUTPOST) {
                 y.set(p + "buff", z.buff().name());
                 y.set(p + "buff-value", z.buffValue());
+                if (!z.region().isEmpty()) y.set(p + "region", z.region());
+                if (!z.area().isEmpty()) y.set(p + "area", z.area());
             }
         }
         try {

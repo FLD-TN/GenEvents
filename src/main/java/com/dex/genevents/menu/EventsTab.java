@@ -117,18 +117,23 @@ public final class EventsTab implements MenuTab {
     private List<String> outpost(Cfg c) {
         Zones.Zone z = plugin.zones().get(c.str("zone", ""));
         if (z == null) return Text.fill(gui().list("games.missing-zone"), "zone", c.str("zone", ""));
-        EventService ev = plugin.events();
-        UUID owner = ev.outpostOwner(z.id());
-        UUID capper = ev.outpostCapturer(z.id());
-        int need = plugin.cfg().integer("capture-seconds.outpost", 60);
-        int progress = owner != null && capper == null ? 100
-                : (int) Math.min(100, ev.outpostCaptureSeconds(z.id()) * 100L / Math.max(1, need));
-        String state = owner != null ? "capped" : capper != null ? "capturing" : "neutral";
-        long at = ev.outpostCapturedAt(z.id());
+        com.dex.genevents.event.Outposts op = plugin.outposts();
+        UUID owner = op.owner(z.id());
+        List<UUID> contenders = op.contenders(z.id());
+        String state = switch (op.phase(z.id())) {
+            case CAPPED, PROTECTED -> "capped";
+            case CAPTURING -> "capturing";
+            case CAPPING -> "capping";
+            case NEUTRAL -> "neutral";
+        };
+        long at = op.capturedAt(z.id());
         Location l = z.center();
         String nobody = gui().str("games.nobody", "&cChưa có ai");
-        Object[] ph = {"state", gui().str("games.states." + state, state), "progress", progress,
-                "capper", capper != null ? plugin.clanName(capper) : owner != null ? plugin.clanName(owner) : nobody,
+        List<String> names = new java.util.ArrayList<>();
+        for (UUID cl : contenders) names.add(plugin.clanName(cl));
+        Object[] ph = {"state", gui().str("games.states." + state, state),
+                "progress", com.dex.genevents.event.Outposts.pct(op.percent(z.id())),
+                "capper", names.isEmpty() ? nobody : String.join("&7, ", names.subList(0, Math.min(3, names.size()))),
                 "owner", owner == null ? nobody : plugin.clanName(owner),
                 "held", owner == null || at <= 0 ? "-" : clock(System.currentTimeMillis() - at),
                 "x", l == null ? "?" : l.getBlockX(), "z", l == null ? "?" : l.getBlockZ(), "warp", c.str("warp-text", ""),
