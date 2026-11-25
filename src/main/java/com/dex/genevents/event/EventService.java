@@ -279,14 +279,57 @@ public final class EventService {
 
     // ------------------------------------------------------------------ Cứ Điểm windows (type OUTPOST)
 
+    /** /ge start outpost: window opened by hand until this time (0 = none); its length for the bossbar. */
+    private long manualEnd;
+    private long manualLength;
+    /** /ge stop outpost during a scheduled window: closed until that window would end. */
+    private long manualClosedUntil;
+    /** A window was opened by hand since start: windows stay in use (its close is settled) even without a schedule. */
+    private boolean manualUsed;
+
     /** True when schedules.yml has an OUTPOST schedule: the Cứ Điểm can only be fought in its windows. */
     public boolean outpostWindowsUsed() {
+        if (manualUsed) return true;
         for (Schedule s : schedules) if (s.type().equals("OUTPOST")) return true;
         return false;
     }
 
+    /** Opens the Cứ Điểm window by hand for {@code minutes} (all 4 at once, like a scheduled window). */
+    public void startOutpostWindow(int minutes) {
+        long now = System.currentTimeMillis();
+        manualLength = Math.max(1, minutes) * 60_000L;
+        manualEnd = now + manualLength;
+        manualClosedUntil = 0;
+        manualUsed = true;
+    }
+
+    /** Closes the Cứ Điểm window now (a scheduled one stays closed until its end). False when none is open. */
+    public boolean stopOutpostWindow() {
+        long left = outpostWindowLeft();
+        if (left <= 0) return false;
+        long now = System.currentTimeMillis();
+        manualEnd = 0;
+        manualClosedUntil = now + scheduledWindowLeft();
+        return true;
+    }
+
+    /** Default length (minutes) of a window opened by hand: the OUTPOST schedule's, else 20. */
+    public int outpostWindowMinutes() {
+        int best = 0;
+        for (Schedule s : schedules) if (s.type().equals("OUTPOST")) best = Math.max(best, s.minutes());
+        return best > 0 ? best : 20;
+    }
+
     /** Milliseconds left of the open Cứ Điểm window, 0 when closed. */
     public long outpostWindowLeft() {
+        long now = System.currentTimeMillis();
+        long manual = manualEnd > now ? manualEnd - now : 0;
+        if (manual > 0) return Math.max(manual, scheduledWindowLeft());
+        if (manualClosedUntil > now) return 0;
+        return scheduledWindowLeft();
+    }
+
+    private long scheduledWindowLeft() {
         ZonedDateTime now = ZonedDateTime.now(zoneId());
         long nowMs = System.currentTimeMillis();
         long best = 0;
@@ -338,6 +381,7 @@ public final class EventService {
     private long windowLength() {
         long best = 1;
         for (Schedule s : schedules) if (s.type().equals("OUTPOST")) best = Math.max(best, s.minutes() * 60_000L);
+        if (manualEnd > System.currentTimeMillis()) best = Math.max(best, manualLength);
         return best;
     }
 

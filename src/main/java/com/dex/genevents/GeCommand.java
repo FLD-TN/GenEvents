@@ -55,6 +55,17 @@ public final class GeCommand implements TabExecutor {
             case "zone" -> zone(s, a);
             case "holo" -> holo(s, a);
             case "start" -> {
+                if (a.length > 1 && outpostArg(a[1])) {
+                    int minutes = a.length > 2 ? parse(a[2], 0) : plugin.events().outpostWindowMinutes();
+                    if (minutes <= 0) minutes = plugin.events().outpostWindowMinutes();
+                    if (plugin.events().outpostWindowLeft() > 0) {
+                        say(s, "&#FF6B6B✘ Khung giờ Cứ Điểm đang mở rồi (/ge stop outpost để đóng)");
+                        return true;
+                    }
+                    plugin.events().startOutpostWindow(minutes);
+                    say(s, "&#7CFC9A✔ Đã mở khung giờ cả 4 Cứ Điểm trong " + minutes + " phút");
+                    return true;
+                }
                 Zones.Zone z = a.length > 1 ? plugin.zones().get(a[1]) : null;
                 if (z == null) {
                     say(s, "&#FF6B6B✘ /ge start <zone> [phút]");
@@ -67,6 +78,11 @@ public final class GeCommand implements TabExecutor {
             case "stop" -> {
                 if (a.length < 2) {
                     say(s, "&#FF6B6B✘ /ge stop <zone>");
+                    return true;
+                }
+                if (outpostArg(a[1])) {
+                    say(s, plugin.events().stopOutpostWindow() ? "&#7CFC9A✔ Đã đóng khung giờ cả 4 Cứ Điểm (chốt kết quả như hết giờ)"
+                            : "&#FF6B6B✘ Khung giờ Cứ Điểm đang không mở");
                     return true;
                 }
                 plugin.events().stop(a[1], null);
@@ -109,6 +125,7 @@ public final class GeCommand implements TabExecutor {
         say(s, "&e/ge holo <ranking|info> <movehere|reset> <vùng KOTH> &7- dời holo bảng xếp hạng / trận kế tiếp");
         say(s, "&e/ge holo outpost <movehere|reset> <outpost> &7- dời holo của outpost");
         say(s, "&e/ge start <zone> [phút] &7| &estop <zone>");
+        say(s, "&e/ge start outpost [phút] &7| &estop outpost &7- mở / đóng khung giờ cả 4 Cứ Điểm");
         say(s, "&e/ge points <người> <số> [lý do] &7- cộng điểm cho bang của người đó (boss, level...)");
         say(s, "&e/ge points clan <mã bang> <số> [lý do]");
         say(s, "&e/ge payout [đợt] &7| &ereload &7| &ewipe confirm");
@@ -279,7 +296,8 @@ public final class GeCommand implements TabExecutor {
             for (Zones.Zone z : plugin.zones().all()) out.add(z.id());
         }
         else if (a.length == 2 && (a[0].equalsIgnoreCase("start") || a[0].equalsIgnoreCase("stop"))) {
-            for (Zones.Zone z : plugin.zones().all()) out.add(z.id());
+            out.add("outpost");
+            for (Zones.Zone z : plugin.zones().all()) if (z.type() != Zones.Type.OUTPOST) out.add(z.id());
         } else if (a.length == 3 && a[0].equalsIgnoreCase("zone") && !a[1].equalsIgnoreCase("create")) {
             for (Zones.Zone z : plugin.zones().all()) out.add(z.id());
         } else if (a.length == 4 && a[0].equalsIgnoreCase("zone") && a[1].equalsIgnoreCase("create")) {
@@ -290,5 +308,12 @@ public final class GeCommand implements TabExecutor {
         String last = a[a.length - 1].toLowerCase(Locale.ROOT);
         out.removeIf(x -> !x.toLowerCase(Locale.ROOT).startsWith(last));
         return out;
+    }
+
+    /** "outpost" or the id of a Cứ Điểm: the shared window of all 4. */
+    private boolean outpostArg(String arg) {
+        if (arg.equalsIgnoreCase("outpost") || arg.equalsIgnoreCase("outposts")) return true;
+        Zones.Zone z = plugin.zones().get(arg);
+        return z != null && z.type() == Zones.Type.OUTPOST;
     }
 }
