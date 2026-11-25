@@ -103,8 +103,11 @@ public final class Outposts implements Listener {
         UUID lastOwner;
         /** the owner was taken down to 0%: clans claim it, the owner has no buffs until it pushes them all back */
         boolean claimPhase;
-        /** the capture / hold reward was given in this window (one per window: no farming with a friendly clan) */
+        /** the clan owning it when the window opened: only it can "hold" (Giữ thành công) */
+        UUID windowOwner;
+        /** this window's Giữ thành công / Chiếm thành công reward was given (one each: no farming with a friendly clan) */
         boolean holdRewarded;
+        boolean captureRewarded;
         /** players on the platform last tick (display) */
         List<Player> on = List.of();
     }
@@ -159,6 +162,7 @@ public final class Outposts implements Listener {
             s.lastOwner = s.owner != null ? null : uuid(plugin.points().kv("outpost-last:" + z.id()));
             s.claimPhase = s.owner != null && "1".equals(plugin.points().kv("outpost-claimphase:" + z.id()));
             if (s.claimPhase) s.ownerPct = 0;
+            s.windowOwner = uuid(plugin.points().kv("outpost-window-owner:" + z.id()));
             String claims = plugin.points().kv("outpost-claims:" + z.id());
             if ((s.owner == null || s.claimPhase) && claims != null && !claims.isBlank()) {
                 for (String part : claims.split(";")) {
@@ -348,6 +352,7 @@ public final class Outposts implements Listener {
             if (s.owner != null && !s.claimPhase) {
                 s.ownerPct = FULL;
                 s.attackers.clear();
+                if (announce) holdReward(z, s);
             } else {
                 List<Map.Entry<UUID, Claim>> top = top(z.id());
                 // owned: only a full 100% (taken at once in the window) changes the owner, so the owner keeps it;
@@ -368,8 +373,10 @@ public final class Outposts implements Listener {
                     s.claims.clear();
                     plugin.points().kv("outpost-claims:" + z.id(), "");
                     plugin.points().kv("outpost-gapple:" + z.id(), String.valueOf(s.nextGapple));
-                    if (announce) sendClan(s.owner, "outpost-recovered", "name", z.name());
-                    holdReward(z, s);
+                    if (announce) {
+                        sendClan(s.owner, "outpost-recovered", "name", z.name());
+                        holdReward(z, s);
+                    }
                 } else {
                     s.claims.clear();
                     plugin.points().kv("outpost-claims:" + z.id(), "");
@@ -561,7 +568,6 @@ public final class Outposts implements Listener {
             plugin.points().kv("outpost-gapple:" + z.id(), String.valueOf(s.nextGapple));
             plugin.points().kv("outpost-claims:" + z.id(), "");
             sendClan(owner, "outpost-recovered", "name", z.name());
-            holdReward(z, s);
             soundClan(owner, "outposts.captured-sound");
             return;
         }
@@ -640,13 +646,19 @@ public final class Outposts implements Listener {
                 Math.max(1, cfg().integer("outposts.gapple.amount", 1)), z.name(), false);
     }
 
-    /** GAPPLE outpost just captured: the capture reward (x1 Enchanted Golden Apple). */
+    /**
+     * GAPPLE outpost just taken to 100%: the window owner taking it back = Giữ thành công, another clan = Chiếm thành
+     * công. One of each per outpost per window: passing it back and forth earns nothing more.
+     */
     private void captureReward(Zones.Zone z, UUID clan) {
         if (z.buff() != Zones.Buff.GAPPLE || clan == null) return;
-        // one Enchanted Golden Apple per outpost per window (capture or hold): passing it back and forth earns nothing
         St s = st(z.id());
-        if (s.holdRewarded) return;
-        s.holdRewarded = true;
+        if (clan.equals(s.windowOwner)) {
+            holdReward(z, s);
+            return;
+        }
+        if (s.captureRewarded) return;
+        s.captureRewarded = true;
         int n = cfg().integer("outposts.gapple.capture-amount", 1);
         if (n > 0) {
             give(clan, material("outposts.gapple.capture-item", Material.ENCHANTED_GOLDEN_APPLE), n, z.name(), false,
@@ -655,11 +667,11 @@ public final class Outposts implements Listener {
     }
 
     /**
-     * GAPPLE outpost held: the owner pushed every claim back, or the window closed with claims under
-     * nobody reaching 100% before it closed. Same reward as a capture, once per window.
+     * GAPPLE outpost held (Giữ thành công): the clan owning it when the window opened took it back to 100%, or still
+     * owns it when the window closes (nobody took 100%). Once per window.
      */
     private void holdReward(Zones.Zone z, St s) {
-        if (z.buff() != Zones.Buff.GAPPLE || s.owner == null || s.holdRewarded) return;
+        if (z.buff() != Zones.Buff.GAPPLE || s.owner == null || !s.owner.equals(s.windowOwner) || s.holdRewarded) return;
         s.holdRewarded = true;
         int n = cfg().integer("outposts.gapple.capture-amount", 1);
         if (n > 0) {
@@ -668,9 +680,15 @@ public final class Outposts implements Listener {
         }
     }
 
-    /** A Cứ Điểm window opened: hold rewards can be earned again. */
+    /** A Cứ Điểm window opened: the current owners are the ones who can hold; rewards can be earned again. */
     public void windowOpened() {
-        for (St s : states.values()) s.holdRewarded = false;
+        for (Zones.Zone z : zones()) {
+            St s = st(z.id());
+            s.holdRewarded = false;
+            s.captureRewarded = false;
+            s.windowOwner = s.owner;
+            plugin.points().kv("outpost-window-owner:" + z.id(), s.owner == null ? "" : s.owner.toString());
+        }
     }
 
     private Material material(String path, Material def) {
