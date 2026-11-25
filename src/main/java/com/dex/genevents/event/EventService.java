@@ -109,7 +109,7 @@ public final class EventService {
      * type START (zone event), COMMANDS (commands only, bosses), OUTPOST (the Cứ Điểm windows: times + minutes).
      */
     public record Schedule(String id, String zone, String type, List<String> times, Set<DayOfWeek> days,
-                           int minutes, List<String> commands, int every, int first, int maxPerDay) {
+                           int minutes, List<String> commands, int every, int first) {
 
         public boolean interval() {
             return every > 0;
@@ -149,7 +149,7 @@ public final class EventService {
             int every = Math.max(0, s.integer("every-minutes-after-end", 0));
             out.add(new Schedule(id, s.str("zone", ""), s.str("type", "START").toUpperCase(Locale.ROOT),
                     s.list("times"), days, Math.max(1, s.integer("minutes", 15)), s.list("commands"), every,
-                    Math.max(1, s.integer("first-minutes", Math.max(1, every))), Math.max(0, s.integer("max-per-day", 0))));
+                    Math.max(1, s.integer("first-minutes", Math.max(1, every)))));
         }
         schedules = List.copyOf(out);
     }
@@ -225,12 +225,6 @@ public final class EventService {
 
     // ------------------------------------------------------------------ interval schedules
 
-    /** Last end of a big event (Bang Hội Chiến, Cứ Điểm window) and of a small one. */
-    private long lastBigEnd;
-    private long lastSmallEnd;
-    /** a boss (COMMANDS) counts as a running small event for this long */
-    private long bossBusyUntil;
-
     /** Next run of an interval schedule (epoch ms), kept in genevents.db so a restart does not reset it. */
     private long nextRun(Schedule s) {
         String v = plugin.points().kv("sched-next:" + s.id());
@@ -253,70 +247,10 @@ public final class EventService {
         plugin.points().kv("sched-next:" + s.id(), String.valueOf(at));
     }
 
-    private static boolean big(Zones.Zone z) {
-        return z != null && z.type() == Zones.Type.STRONGHOLD;
-    }
-
-    /** First start of a fixed schedule at or after {@code from} (epoch ms), -1 when none within 8 days. */
-    private long startAtOrAfter(Schedule s, long from) {
-        ZonedDateTime base = java.time.Instant.ofEpochMilli(from).atZone(zoneId());
-        long best = -1;
-        for (int d = 0; d <= 8; d++) {
-            ZonedDateTime day = base.plusDays(d);
-            if (!s.days().isEmpty() && !s.days().contains(day.getDayOfWeek())) continue;
-            for (String t : s.times()) {
-                String[] hm = t.trim().split(":");
-                try {
-                    long at = day.withHour(Integer.parseInt(hm[0])).withMinute(Integer.parseInt(hm[1]))
-                            .withSecond(0).withNano(0).toInstant().toEpochMilli();
-                    if (at >= from && (best < 0 || at < best)) best = at;
-                } catch (RuntimeException ignored) {
-                    // bad time
-                }
-            }
-            if (best >= 0) break;
-        }
-        return best;
-    }
-
-    /** {start, end} of the first big event (Bang Hội Chiến, Cứ Điểm window) starting at or after {@code from}. */
-    private long[] nextBigAfter(long from) {
-        long[] best = null;
-        for (Schedule s : schedules) {
-            boolean isBig = s.type().equals("OUTPOST") || (s.type().equals("START") && big(plugin.zones().get(s.zone())));
-            if (!isBig || s.interval()) continue;
-            long at = startAtOrAfter(s, from);
-            if (at >= 0 && (best == null || at < best[0])) best = new long[]{at, at + s.minutes() * 60_000L};
-        }
-        return best;
-    }
-
     /**
-     * When a small event of {@code length} ms may start: after the running big event / Cứ Điểm window +
-     * schedule-gaps.after-big-minutes, after a running small event (or boss) + after-small-minutes, and not if a big
-     * event would start before it ends (then after that one).
-     */
-    private long freeAt(long now, long length) {
-        long gapBig = Math.max(0, cfg().longValue("schedule-gaps.after-big-minutes", 15)) * 60_000L;
-        long gapSmall = Math.max(0, cfg().longValue("schedule-gaps.after-small-minutes", 5)) * 60_000L;
-        long t = now;
-        long win = outpostWindowLeft();
-        if (win > 0) t = Math.max(t, now + win + gapBig);
-        t = Math.max(t, lastBigEnd + gapBig);
-        t = Math.max(t, Math.max(bossBusyUntil, lastSmallEnd) + gapSmall);
-        for (Running r : running.values()) t = Math.max(t, r.endsAt + (big(r.zone) ? gapBig : gapSmall));
-        for (int i = 0; i < 6; i++) {
-            // running ones are covered above; a coming one that starts before this one would end (+ gap) pushes it after
-            long[] nb = nextBigAfter(t);
-            if (nb == null || nb[0] >= t + length + gapBig) break;
-            t = nb[1] + gapBig;
-        }
-        return t;
-    }
-
-    /**
-     * Every second: a due interval schedule starts when {@link #freeAt} allows it; otherwise its next start moves to
-     * that time (so the countdown and the reminders show the real start).
+     * Every second: an interval schedule runs every-minutes-after-end after its last run ended, whatever else is
+     * running (owner 25/11/2026: no postponing). START: the next run is set when the event ends; COMMANDS (bosses):
+     * counted from when the commands ran.
      */
     private void checkIntervals() {
         long now = System.currentTimeMillis();
@@ -324,54 +258,20 @@ public final class EventService {
             if (!s.interval()) continue;
             Zones.Zone z = s.zone().isEmpty() ? null : plugin.zones().get(s.zone());
             if (s.type().equals("START") && (z == null || running.containsKey(z.id()))) continue;
-            long next = nextRun(s);
-            if (now < next) continue;
-            // max-per-day reached: next one tomorrow (not before its normal time)
-            if (s.maxPerDay() > 0 && runsToday(s) >= s.maxPerDay()) {
-                long tomorrow = java.time.LocalDate.now(zoneId()).plusDays(1).atStartOfDay(zoneId()).toInstant().toEpochMilli();
-                setNext(s, Math.max(next, tomorrow));
-                continue;
-            }
-            long length = (s.type().equals("START") ? s.minutes() : cfg().longValue("schedule-gaps.boss-minutes", 15)) * 60_000L;
-            long free = freeAt(now, length);
-            if (free > now + 999) {
-                setNext(s, free);
-                continue;
-            }
+            if (now < nextRun(s)) continue;
             for (String c : s.commands()) Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c);
             if (s.type().equals("START")) {
-                // next run is set when it ends (stop)
                 setNext(s, Long.MAX_VALUE);
-                countRun(s);
                 start(z, s.minutes());
             } else {
-                bossBusyUntil = now + length;
-                countRun(s);
-                setNext(s, now + length + s.every() * 60_000L);
+                setNext(s, now + s.every() * 60_000L);
             }
-            return;
         }
-    }
-
-    /** Runs of a schedule today (server timezone), kept in genevents.db. */
-    private int runsToday(Schedule s) {
-        String v = plugin.points().kv("sched-runs:" + s.id() + ":" + java.time.LocalDate.now(zoneId()));
-        try {
-            return v == null || v.isBlank() ? 0 : Integer.parseInt(v.trim());
-        } catch (NumberFormatException ex) {
-            return 0;
-        }
-    }
-
-    private void countRun(Schedule s) {
-        plugin.points().kv("sched-runs:" + s.id() + ":" + java.time.LocalDate.now(zoneId()), String.valueOf(runsToday(s) + 1));
     }
 
     /** An event ended: interval schedules of its zone run again every-minutes-after-end from now. */
     private void ended(Zones.Zone z) {
         long now = System.currentTimeMillis();
-        if (big(z)) lastBigEnd = now;
-        else lastSmallEnd = now;
         for (Schedule s : schedules) {
             if (s.interval() && s.zone().equals(z.id())) setNext(s, now + s.every() * 60_000L);
         }
@@ -452,7 +352,6 @@ public final class EventService {
             plugin.messages().broadcast("outpost-open", "minutes", minutes);
             for (Player p : Bukkit.getOnlinePlayers()) plugin.messages().title(p, "outpost-open-title", "minutes", minutes);
         } else if (!open && windowWasOpen) {
-            lastBigEnd = System.currentTimeMillis();
             plugin.outposts().windowClosed(true);
         }
         windowWasOpen = open;

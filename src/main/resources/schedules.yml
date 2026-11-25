@@ -4,9 +4,7 @@
 # Giờ cố định: times + days (để trống = mọi ngày; hoặc [MONDAY, TUESDAY, ..., SUNDAY]).
 # Theo chu kỳ: every-minutes-after-end = mở lại bấy nhiêu phút SAU KHI lần trước kết thúc (không theo giờ cố định).
 #   first-minutes = lần đầu sau khi bật server (chỉ lần đầu tiên, sau đó giờ kế tiếp được lưu lại qua restart).
-#   max-per-day = tối đa bấy nhiêu lần mỗi ngày (đủ rồi thì lần sau qua ngày mới). 0 = không giới hạn.
-#   Tới giờ mà đang có Bang Hội Chiến / Cứ Điểm (hoặc sắp tới) hay sự kiện nhỏ khác: chờ, mở ngay khi rảnh
-#   (khoảng cách: config.yml schedule-gaps).
+#   Tới giờ là mở, kể cả khi đang có sự kiện khác.
 # enabled: false = tạm tắt lịch này (không cần xoá). commands: lệnh console chạy lúc bắt đầu.
 schedules:
   # Cứ Điểm: 12:00 và 21:00 mọi ngày, mỗi khung 45 phút
@@ -26,21 +24,19 @@ schedules:
     times: ['10:00', '15:00', '20:00']
     days: [SATURDAY, SUNDAY]
     minutes: 20
-  # KOTH: tối đa 5 lần / ngày, mở lại 4 tiếng 10 phút sau khi lần trước kết thúc (1 vòng khoảng 4 tiếng rưỡi)
+  # KOTH: mở lại 220 phút sau khi lần trước kết thúc (1 vòng 4 tiếng = 6 lần / ngày)
   koth:
     type: START
     zone: koth
-    every-minutes-after-end: 250
+    every-minutes-after-end: 220
     first-minutes: 60
-    max-per-day: 5
     minutes: 20
-  # Treasure Room: tối đa 6 lần / ngày, mở lại 3 tiếng 20 phút sau khi lần trước kết thúc (1 vòng khoảng 3 tiếng rưỡi)
+  # Treasure Room: mở lại 225 phút sau khi lần trước kết thúc (1 vòng 4 tiếng = 6 lần / ngày)
   treasure:
     type: START
     zone: treasure
-    every-minutes-after-end: 200
+    every-minutes-after-end: 225
     first-minutes: 30
-    max-per-day: 6
     minutes: 15
   warzone:
     enabled: false
@@ -48,7 +44,7 @@ schedules:
     zone: warzone
     times: ['22:00']
     minutes: 20
-  # Boss: 6 tiếng sau lần trước (tính thêm schedule-gaps.boss-minutes cho trận đánh)
+  # Boss: 6 tiếng sau lần gọi trước
   dragon-boss:
     type: COMMANDS
     every-minutes-after-end: 360

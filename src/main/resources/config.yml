@@ -10,14 +10,6 @@ menu:
 # Số phút mặc định khi /ge start không ghi thời gian
 default-minutes: 15
 
-# Lịch theo chu kỳ (schedules.yml every-minutes-after-end): sự kiện nhỏ (KOTH, Treasure, boss) chỉ mở khi
-# Bang Hội Chiến / Cứ Điểm đã kết thúc ít nhất after-big-minutes phút và không bắt đầu trước khi nó kịp kết thúc,
-# và sự kiện nhỏ trước đã kết thúc ít nhất after-small-minutes phút. Boss tính là đang diễn ra boss-minutes phút.
-schedule-gaps:
-  after-big-minutes: 15
-  after-small-minutes: 5
-  boss-minutes: 15
-
 # KOTH / Bang Hội Chiến (owner 22/11/2026): người vào đầu tiên giữ vùng tới khi ra khỏi vùng, sau đó random 1 người
 # trong vùng. KOTH tính giây cho từng người, Bang Hội Chiến tính cho bang (người không có bang bị đẩy ra).
 # Hết giờ sự kiện, người / bang giữ lâu nhất thắng (bằng nhau: ai đạt tới trước). Outpost: mục outposts bên dưới.
