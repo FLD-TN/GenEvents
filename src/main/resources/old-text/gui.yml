@@ -948,3 +948,4 @@ outpost-display.rewards.gapple~3:
   - '&a+1 &eGolden Apple &fmỗi &e%value% phút'
   - '&a+1 &dEnchanted Golden Apple'
   - '&fmỗi lần chiếm được.'
+outpost-display.nobody: '&cChưa có'

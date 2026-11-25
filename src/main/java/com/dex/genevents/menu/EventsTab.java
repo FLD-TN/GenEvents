@@ -180,6 +180,7 @@ public final class EventsTab implements MenuTab {
             case CAPPED, PROTECTED -> "capped";
             case CAPTURING -> "capturing";
             case CAPPING -> "capping";
+            case CONTESTED -> "contested";
             case NEUTRAL -> "neutral";
         };
         long at = op.capturedAt(z.id());
@@ -192,7 +193,7 @@ public final class EventsTab implements MenuTab {
         Object[] ph = {"next", nextWindow, "state", gui().str("games.states." + state, state),
                 "progress", com.dex.genevents.event.Outposts.pct(op.percent(z.id())),
                 "capper", names.isEmpty() ? nobody : String.join("&7, ", names.subList(0, Math.min(3, names.size()))),
-                "owner", owner == null ? nobody : plugin.clanName(owner),
+                "owner", op.ownerName(z.id()),
                 "held", owner == null || at <= 0 ? "-" : clock(System.currentTimeMillis() - at),
                 "x", l == null ? "?" : l.getBlockX(), "z", l == null ? "?" : l.getBlockZ(), "warp", c.str("warp-text", "")};
         List<String> out = new java.util.ArrayList<>();

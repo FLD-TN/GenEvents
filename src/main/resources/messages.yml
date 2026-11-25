@@ -28,26 +28,24 @@ koth-end-none: '&fSự kiện &c&lKing Of The Hills &fkết thúc, không ai th�
 treasure-reward: '&#7CFC9A✔ Nhận phần thưởng Treasure Room'
 
 # Outpost. %name% = tên outpost, %clan% = bang, %owner% = bang đang giữ, %percent% = % còn lại của bang giữ
-# Bang chiếm được (cả server). %minutes% = phút được bảo vệ
-outpost-captured: '&#7CFC9A(!) Bang hội %clan% &#7CFC9Ađã chiếm Cứ Điểm &e%name%&#7CFC9A! &7(bảo vệ %minutes% phút)'
+# Bang chiếm được (cả server). %minutes% = phút được bảo vệ (protect-minutes)
+outpost-captured: '&#7CFC9A(!) Bang hội %clan% &#7CFC9Ađã chiếm Cứ Điểm &e%name%&#7CFC9A!'
+# Chủ lúc mở khung đạt 100% / thắng khi hết khung (cả server)
+outpost-held: '&#7CFC9A(!) Bang hội %clan% &#7CFC9Ađã giữ vững Cứ Điểm &e%name%&#7CFC9A!'
 # Cho bang bắt đầu cướp (kèm âm thanh outposts.attack-sound)
 outpost-attack-start: '&#7CFC9ABang bạn bắt đầu cướp Cứ Điểm &e%name% &#7CFC9Atừ %owner%&#7CFC9A!'
 # Cho cả bang đang giữ, mỗi outposts.alert-seconds giây khi đang bị cướp (kèm âm thanh outposts.alert-sound)
 outpost-under-attack: '&#FF6B6B(!) Cứ Điểm &e%name% &#FF6B6Bđang bị %clan% &#FF6B6Bcướp! &7(còn %percent%%)'
 # Cho bang đang giữ khi kẻ cướp đã rời bệ
 outpost-defended: '&#7CFC9A✔ Đã giữ được Cứ Điểm &e%name%&#7CFC9A!'
-# Bang giữ bị cướp về 0% (cả server): vẫn là chủ nhưng mất buff, các bang bắt đầu chiếm
-outpost-lost: '&#FF6B6B(!) Cứ Điểm &e%name% &#FF6B6Bcủa bang hội %owner% &#FF6B6Bđã bị cướp, tạm mất buff! Các bang có thể chiếm.'
-# Cho bang giữ khi mọi bang tấn công bị đẩy về 0%
-outpost-recovered: '&#7CFC9A✔ Đã đẩy lùi mọi bang đang chiếm Cứ Điểm &e%name%&#7CFC9A!'
-# Một bang bắt đầu chiếm outpost không chủ (cả server)
+# Bang giữ bị cướp về 0% (cả server): Cứ Điểm thành Vô Chủ, mọi bang (cả chủ cũ) tranh nhau chiếm
+outpost-lost: '&#FF6B6B(!) Cứ Điểm &e%name% &#FF6B6Bcủa bang hội %owner% &#FF6B6Bđã bị cướp, giờ là Vô Chủ! Mọi bang đều có thể chiếm.'
+# Một bang bắt đầu chiếm (lần đầu đứng một mình trên bệ, cả server)
 outpost-claim-start: '&#FFD166(!) Bang hội %clan% &#FFD166đang bắt đầu chiếm Cứ Điểm &e%name%&#FFD166!'
 # Bang chiếm tới mốc config.yml outposts.claim-milestones (cả server). %percent% = mốc (25 / 50 / 75)
 outpost-claim-progress: '&#FFD166(!) Bang hội %clan% &#FFD166đang chiếm Cứ Điểm &e%name%&#FFD166! Tiến độ: &e%percent%%'
-# Cho bang giữ (đang mất buff), mỗi outposts.alert-seconds giây khi bang khác đang chiếm. %percent% = bang dẫn đầu
+# Cho chủ cũ, mỗi outposts.alert-seconds giây khi bang khác đang ở trên bệ. %percent% = bang dẫn đầu
 outpost-under-claim: '&#FF6B6B(!) Cứ Điểm &e%name% &#FF6B6Bđang bị %clan% &#FF6B6Bchiếm! &7(tiến độ %percent%%)'
-# Nhiều bang cùng chạm 100.00% trong 1 tick: bang bắt đầu chiếm trước thắng. %clans% %clan%
-outpost-tie: '&#FFD166(!) %clans% &#FFD166cùng đạt 100.00% tại &e%name%&#FFD166. Bang hội %clan% &#FFD166bắt đầu chiếm trước nên thắng!'
 # Người không có bang đi vào khu outpost
 outpost-need-clan: '&cBạn cần có bang hội để vào khu vực này &c(&e/clan create&c)'
 # Táo của Cứ Điểm GAPPLE: vào túi Minh Chủ; túi đầy / offline thì vào Kho bang hội. %amount% %item%

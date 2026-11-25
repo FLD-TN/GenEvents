@@ -46,17 +46,16 @@ import java.util.UUID;
  *   <li><b>Đang cướp</b>: the owner's % drops {@code rob-percent-per-player} (2) each second for every player on the
  *   platform not in the owner clan (any clans together, max {@code rob-max-players} = 5). Owner members never raise
  *   it: they must push the robbers off. Nobody robbing: back to 100% at once. 0% = claim phase.</li>
- *   <li><b>Đang chiếm</b>: the owner keeps the outpost but has no buffs (no damage / money buff, no points, the gapple
- *   timer stops). Every attacking clan has its own %: +(its members, max-counted 3) - (owner members, max 3) times
- *   {@code claim-percent-per-second}, never below 0; away from the platform it only loses (owner members, and after
- *   {@code claim-decay-after-seconds} also the decay), 0% = gone. The first clan at 100% takes it (same tick: the
- *   clan that started first). Every attacking clan back at 0% and none on the platform: the owner holds it again.
- *   An outpost without owner (new, disbanded clan, reset) is claimed the same way without defenders.</li>
+ *   <li><b>Đang chiếm</b> (neutral, shown as Vô Chủ; an outpost without owner starts here): every clan, the old owner
+ *   too, has its own %. Only a clan standing alone on the platform gains {@code claim-percent-per-second}; 2+ clans =
+ *   Đang tranh chấp, nobody moves. A % never goes down in the window. The first clan at 100% wins and the outpost is
+ *   locked until the window closes.</li>
  *   <li><b>Đã chiếm</b>: {@code protect-minutes} of protection (0 = none), then open again.</li>
  * </ul>
  * With an OUTPOST schedule in schedules.yml the outposts can only be fought in its windows; outside them the owner
- * keeps the buffs and nobody attacks. When a window closes an owned outpost stays with its owner (only 100% takes
- * it); one without owner goes to the clan with the highest % (owner 25/11/2026, after a Thương Hội rule).
+ * keeps the buffs and nobody attacks, inside them nobody has the buffs. When a window closes: never robbed = the
+ * owner keeps it; in the claim phase the highest % wins (same % as the old owner, or nobody has any = the old owner
+ * keeps it). The window owner keeping it = Giữ thành công, another clan = Chiếm thành công (owner 25/11/2026).
  * Players without a clan cannot enter the outpost area ({@code area} region, else the platform). The owner clan is
  * told every {@code alert-seconds} while attacked. GAPPLE outposts give the leader a Golden Apple every buff-value
  * minutes held and one Enchanted Golden Apple per window for a capture or a hold (full inventory or offline = Kho
@@ -66,13 +65,13 @@ public final class Outposts implements Listener {
 
     public static final int FULL = 10_000;
 
-    public enum Phase { NEUTRAL, CAPPED, PROTECTED, CAPTURING, CAPPING }
+    public enum Phase { NEUTRAL, CAPPED, PROTECTED, CAPTURING, CAPPING, CONTESTED }
 
     /** A clan's claim on an ownerless outpost. */
     public static final class Claim {
         int pct;
         final long started;
-        /** last time a member stood on the platform (decay after outposts.claim-decay-after-seconds) */
+        /** last time the clan stood alone on the platform */
         long seen;
         /** last milestone announced (25 / 50 / 75), lowered when the claim decays */
         int milestone;
@@ -109,6 +108,10 @@ public final class Outposts implements Listener {
         boolean holdRewarded;
         /** clans given the Chiếm thành công reward in this window (once each: no farming with a friendly clan) */
         final Set<UUID> captureRewarded = new HashSet<>();
+        /** taken to 100% in this window: nobody fights it until the window closes */
+        boolean locked;
+        /** claim phase: 2+ clans on the platform, nobody gains (display) */
+        boolean contested;
         /** players on the platform last tick (display) */
         List<Player> on = List.of();
     }
@@ -165,6 +168,7 @@ public final class Outposts implements Listener {
             if (s.claimPhase) s.ownerPct = 0;
             s.windowOwner = uuid(plugin.points().kv("outpost-window-owner:" + z.id()));
             s.lost = "1".equals(plugin.points().kv("outpost-window-lost:" + z.id()));
+            s.locked = s.owner != null && "1".equals(plugin.points().kv("outpost-locked:" + z.id()));
             String claims = plugin.points().kv("outpost-claims:" + z.id());
             if ((s.owner == null || s.claimPhase) && claims != null && !claims.isBlank()) {
                 for (String part : claims.split(";")) {
@@ -238,11 +242,6 @@ public final class Outposts implements Listener {
         plugin.points().kv("outpost-claimphase:" + z.id(), on ? "1" : "");
     }
 
-    /** At most this many players of one side count on the platform. */
-    private int maxCounted() {
-        return Math.max(1, cfg().integer("outposts.max-counted", 3));
-    }
-
     // ------------------------------------------------------------------ reading
 
     public UUID owner(String id) {
@@ -271,10 +270,12 @@ public final class Outposts implements Listener {
         St s = states.get(id);
         if (s == null) return Phase.NEUTRAL;
         if (s.owner != null) {
+            if (s.locked) return Phase.CAPPED;
             if (System.currentTimeMillis() < s.protectedUntil) return Phase.PROTECTED;
-            if (s.claimPhase) return Phase.CAPPING;
+            if (s.claimPhase) return s.contested ? Phase.CONTESTED : Phase.CAPPING;
             return s.ownerPct < FULL ? Phase.CAPTURING : Phase.CAPPED;
         }
+        if (s.contested) return Phase.CONTESTED;
         return s.claims.isEmpty() ? Phase.NEUTRAL : Phase.CAPPING;
     }
 
@@ -351,32 +352,33 @@ public final class Outposts implements Listener {
         List<String> lines = new ArrayList<>();
         for (Zones.Zone z : zones()) {
             St s = st(z.id());
-            if (s.owner != null && !s.claimPhase) {
+            s.contested = false;
+            if (s.locked) {
+                // taken to 100% in the window: decided (rewards given then)
+                locked(z, s, false);
+            } else if (s.owner != null && !s.claimPhase) {
+                // never robbed down to 0%: the owner keeps it
                 s.ownerPct = FULL;
                 s.attackers.clear();
                 if (announce) holdReward(z, s);
             } else {
+                // claim phase: the highest % wins; same % as the old owner / nobody has any = the old owner keeps it;
+                // same % between other clans = who started first
                 List<Map.Entry<UUID, Claim>> top = top(z.id());
-                // owned: only a full 100% (taken at once in the window) changes the owner, so the owner keeps it;
-                // no owner: the clan with the highest % takes it (same %: who started first)
-                if (s.owner == null && !top.isEmpty() && top.get(0).getValue().pct > 0) {
-                    UUID winner = top.get(0).getKey();
-                    setOwner(z, s, winner);
-                    captureReward(z, winner);
-                    if (announce) {
-                        plugin.messages().broadcast("outpost-captured", "name", z.name(), "clan", plugin.clanName(winner),
-                                "minutes", cfg().longValue("outposts.protect-minutes", 0));
-                        soundClan(winner, "outposts.captured-sound");
-                    }
-                } else if (s.owner != null) {
-                    claimPhase(z, s, false);
-                    s.ownerPct = FULL;
-                    s.attackers.clear();
+                UUID winner = s.owner;
+                if (!top.isEmpty() && top.get(0).getValue().pct > 0) {
+                    Claim own = s.owner == null ? null : s.claims.get(s.owner);
+                    winner = own != null && own.pct >= top.get(0).getValue().pct ? s.owner : top.get(0).getKey();
+                }
+                if (winner == null) {
                     s.claims.clear();
                     plugin.points().kv("outpost-claims:" + z.id(), "");
-                    plugin.points().kv("outpost-gapple:" + z.id(), String.valueOf(s.nextGapple));
-                    if (announce) holdReward(z, s);
+                } else if (announce) {
+                    win(z, s, winner, false);
                 } else {
+                    if (!winner.equals(s.owner)) setOwner(z, s, winner);
+                    claimPhase(z, s, false);
+                    s.ownerPct = FULL;
                     s.claims.clear();
                     plugin.points().kv("outpost-claims:" + z.id(), "");
                 }
@@ -418,6 +420,9 @@ public final class Outposts implements Listener {
             if (!open) {
                 // closed: nobody attacks
                 if (s.owner != null && !s.claimPhase) s.ownerPct = FULL;
+            } else if (s.locked && s.owner != null) {
+                // taken to 100% in this window: locked until it closes
+                s.ownerPct = FULL;
             } else if (s.owner != null && !s.claimPhase) {
                 attack(z, s, byClan, capRate, now);
             } else {
@@ -508,42 +513,22 @@ public final class Outposts implements Listener {
         return best;
     }
 
+    /**
+     * Neutral claim (owner 25/11/2026): every clan, the old owner too, has its own %. Only a clan standing alone on the
+     * platform gains claim-percent-per-second; 2+ clans = contested, nobody moves. A % never goes down in the window.
+     */
     private void claim(Zones.Zone z, St s, Map<UUID, List<Player>> byClan, int rate, long now) {
-        int max = maxCounted();
-        UUID owner = s.owner;
-        // owner members on the platform push every claim back (max 3 counted)
-        int def = owner == null ? 0 : Math.min(max, byClan.getOrDefault(owner, List.of()).size());
-        // a clan away from the platform for claim-decay-after-seconds also loses claim-decay-percent-per-second
-        long after = Math.max(0, cfg().longValue("outposts.claim-decay-after-seconds", 15)) * 1000L;
-        int decay = (int) Math.max(0, Math.round(cfg().num("outposts.claim-decay-percent-per-second", 1.0) * 100 / 20));
-        for (var it = s.claims.entrySet().iterator(); it.hasNext(); ) {
-            var e = it.next();
-            if (byClan.containsKey(e.getKey())) continue;
-            Claim cl = e.getValue();
-            cl.pct -= def * rate + (decay > 0 && now - cl.seen >= after ? decay : 0);
-            if (cl.pct <= 0) {
-                it.remove();
-                continue;
-            }
-            cl.milestone = Math.min(cl.milestone, milestoneAt(cl.pct));
-        }
-        List<UUID> done = new ArrayList<>();
-        boolean attackersOn = false;
-        for (Map.Entry<UUID, List<Player>> e : byClan.entrySet()) {
-            UUID c = e.getKey();
-            if (c.equals(owner)) continue;
-            attackersOn = true;
-            int delta = (Math.min(max, e.getValue().size()) - def) * rate;
+        s.contested = byClan.size() > 1;
+        if (byClan.size() == 1) {
+            UUID c = byClan.keySet().iterator().next();
             Claim cl = s.claims.get(c);
             if (cl == null) {
-                // held back by as many defenders: not started yet
-                if (delta <= 0) continue;
                 cl = new Claim(0, now);
                 s.claims.put(c, cl);
                 plugin.messages().broadcast("outpost-claim-start", "name", z.name(), "clan", plugin.clanName(c));
             }
             cl.seen = now;
-            cl.pct = Math.max(0, Math.min(FULL, cl.pct + delta));
+            cl.pct = Math.min(FULL, cl.pct + rate);
             int m = milestoneAt(cl.pct);
             if (m > cl.milestone) {
                 cl.milestone = m;
@@ -555,41 +540,44 @@ public final class Outposts implements Listener {
                                 "percent", m);
                     }
                 }
-            } else if (m < cl.milestone) {
-                cl.milestone = m;
             }
-            if (cl.pct >= FULL) done.add(c);
+            claimAlert(z, s, byClan, now);
+            // only one clan gains in a tick: no ties at 100%
+            if (cl.pct >= FULL) win(z, s, c, true);
+            return;
         }
         claimAlert(z, s, byClan, now);
-        if (owner != null && s.claimPhase && s.claims.isEmpty() && !attackersOn) {
-            // every attacking clan pushed back to 0% and nobody left on the platform: the owner holds it again
+    }
+
+    /**
+     * {@code clan} wins the outpost: 100% first ({@code lock}: nobody fights it until the window closes) or the highest
+     * % when it closes. The clan owning it when the window opened = Giữ thành công, any other = Chiếm thành công.
+     */
+    private void win(Zones.Zone z, St s, UUID clan, boolean lock) {
+        boolean held = clan.equals(s.owner) || (plugin.events().outpostWindowsUsed() && clan.equals(s.windowOwner) && !s.lost);
+        if (clan.equals(s.owner)) {
+            // same owner: keeps its time held and gapple timer
             claimPhase(z, s, false);
             s.ownerPct = FULL;
             s.attackers.clear();
-            plugin.points().kv("outpost-gapple:" + z.id(), String.valueOf(s.nextGapple));
+            s.claims.clear();
             plugin.points().kv("outpost-claims:" + z.id(), "");
-            sendClan(owner, "outpost-recovered", "name", z.name());
-            soundClan(owner, "outposts.captured-sound");
-            return;
+        } else {
+            setOwner(z, s, clan);
         }
-        if (done.isEmpty()) return;
-        // the same tick: who started claiming first, then more members on the platform
-        done.sort((a, b) -> {
-            int c = Long.compare(s.claims.get(a).started, s.claims.get(b).started);
-            return c != 0 ? c : Integer.compare(byClan.get(b).size(), byClan.get(a).size());
-        });
-        UUID winner = done.get(0);
-        if (done.size() > 1) {
-            List<String> names = new ArrayList<>();
-            for (UUID c : done) names.add(plugin.clanName(c));
-            plugin.messages().broadcast("outpost-tie", "name", z.name(), "clans", String.join("&7, ", names),
-                    "clan", plugin.clanName(winner));
-        }
-        setOwner(z, s, winner);
-        plugin.messages().broadcast("outpost-captured", "name", z.name(), "clan", plugin.clanName(winner),
-                "minutes", cfg().longValue("outposts.protect-minutes", 0));
-        soundClan(winner, "outposts.captured-sound");
-        captureReward(z, winner);
+        s.contested = false;
+        // without windows (always open) the outpost is fought again at once
+        if (lock && plugin.events().outpostWindowsUsed()) locked(z, s, true);
+        plugin.messages().broadcast(held ? "outpost-held" : "outpost-captured", "name", z.name(), "clan",
+                plugin.clanName(clan), "minutes", cfg().longValue("outposts.protect-minutes", 0));
+        soundClan(clan, "outposts.captured-sound");
+        if (held) holdReward(z, s);
+        else captureReward(z, clan);
+    }
+
+    private void locked(Zones.Zone z, St s, boolean on) {
+        s.locked = on;
+        plugin.points().kv("outpost-locked:" + z.id(), on ? "1" : "");
     }
 
     /** The owner (claim phase) hears every alert-seconds who is claiming it and how far the leader is. */
@@ -654,6 +642,10 @@ public final class Outposts implements Listener {
     private void captureReward(Zones.Zone z, UUID clan) {
         if (clan == null) return;
         St s = st(z.id());
+        if (clan.equals(s.windowOwner) && !s.lost) {
+            holdReward(z, s);
+            return;
+        }
         if (!s.lost) {
             s.lost = true;
             plugin.points().kv("outpost-window-lost:" + z.id(), "1");
@@ -691,6 +683,8 @@ public final class Outposts implements Listener {
             s.holdRewarded = false;
             s.captureRewarded.clear();
             s.lost = false;
+            s.contested = false;
+            if (s.locked) locked(z, s, false);
             plugin.points().kv("outpost-window-lost:" + z.id(), "");
             s.windowOwner = s.owner;
             plugin.points().kv("outpost-window-owner:" + z.id(), s.owner == null ? "" : s.owner.toString());
@@ -856,13 +850,16 @@ public final class Outposts implements Listener {
             case CAPPED, PROTECTED -> upper ? "&aĐÃ CHIẾM" : "&aĐã chiếm";
             case CAPTURING -> upper ? "&cĐANG CƯỚP" : "&cĐang cướp";
             case CAPPING -> upper ? "&eĐANG CHIẾM" : "&eĐang chiếm";
+            case CONTESTED -> upper ? "&cTRANH CHẤP" : "&cĐang tranh chấp";
         };
         return Text.fill(gui().str(path, def), "time", WeekClock.duration(protectLeft(id)));
     }
 
+    /** Owner shown on holo / scoreboard / menu: robbed down to 0% (claim phase) = Vô Chủ. */
     public String ownerName(String id) {
         UUID o = owner(id);
-        return o == null ? gui().str("outpost-display.nobody", "&cChưa có") : plugin.clanName(o);
+        St s = states.get(id);
+        return o == null || (s != null && s.claimPhase) ? gui().str("outpost-display.nobody", "&7Vô Chủ") : plugin.clanName(o);
     }
 
     /** Reward lines of an outpost ({@code outpost-display.rewards.<buff>}, %value%). */

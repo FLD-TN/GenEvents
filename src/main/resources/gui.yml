@@ -97,6 +97,8 @@ games:
     capturing: '&cĐANG CƯỚP'
     # không chủ, các bang đang chiếm
     capping: '&eĐANG CHIẾM'
+    # từ 2 bang trở lên trên bệ (giai đoạn chiếm)
+    contested: '&cTRANH CHẤP'
     neutral: '&7TRUNG LẬP'
     # ngoài khung giờ Cứ Điểm
     closed: '&7ĐANG ĐÓNG'
@@ -568,6 +570,7 @@ outpost-display:
     protected: '&aĐÃ CHIẾM'
     capturing: '&cĐANG CƯỚP'
     capping: '&eĐANG CHIẾM'
+    contested: '&cTRANH CHẤP'
     closed: '&7ĐANG ĐÓNG'
   # Holo, scoreboard. protected: %time% = thời gian bảo vệ còn lại
   states:
@@ -576,9 +579,11 @@ outpost-display:
     protected: '&aĐã chiếm &7(bảo vệ %time%)'
     capturing: '&cĐang cướp'
     capping: '&eĐang chiếm'
+    # từ 2 bang trở lên trên bệ
+    contested: '&cĐang tranh chấp'
     # ngoài khung giờ. %open% = giờ mở kế tiếp
     closed: '&7Đang đóng &8(mở lúc %open%)'
-  nobody: '&cChưa có'
+  nobody: '&7Vô Chủ'
   # Holo trên bệ (dời: /ge holo outpost movehere <outpost>). %name% %owner% %percent% %state%; dòng %reward% = các dòng rewards
   hologram:
     - '%name%'

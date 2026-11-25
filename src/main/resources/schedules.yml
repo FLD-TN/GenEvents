@@ -7,11 +7,11 @@
 #   Tới giờ là mở, kể cả khi đang có sự kiện khác.
 # enabled: false = tạm tắt lịch này (không cần xoá). commands: lệnh console chạy lúc bắt đầu.
 schedules:
-  # Cứ Điểm: 12:00 và 21:00 mọi ngày, mỗi khung 30 phút
+  # Cứ Điểm: 12:00 và 21:00 mọi ngày, mỗi khung 20 phút
   outpost:
     type: OUTPOST
     times: ['12:00', '21:00']
-    minutes: 30
+    minutes: 20
   stronghold-weekday:
     type: START
     zone: stronghold
