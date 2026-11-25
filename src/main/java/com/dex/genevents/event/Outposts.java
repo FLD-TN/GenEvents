@@ -104,9 +104,11 @@ public final class Outposts implements Listener {
         boolean claimPhase;
         /** the clan owning it when the window opened: only it can "hold" (Giữ thành công) */
         UUID windowOwner;
-        /** this window's Giữ thành công / Chiếm thành công reward was given (one each: no farming with a friendly clan) */
+        /** taken by a clan in this window: no Giữ thành công any more (taking it back is a Chiếm thành công) */
+        boolean lost;
         boolean holdRewarded;
-        boolean captureRewarded;
+        /** clans given the Chiếm thành công reward in this window (once each: no farming with a friendly clan) */
+        final Set<UUID> captureRewarded = new HashSet<>();
         /** players on the platform last tick (display) */
         List<Player> on = List.of();
     }
@@ -162,6 +164,7 @@ public final class Outposts implements Listener {
             s.claimPhase = s.owner != null && "1".equals(plugin.points().kv("outpost-claimphase:" + z.id()));
             if (s.claimPhase) s.ownerPct = 0;
             s.windowOwner = uuid(plugin.points().kv("outpost-window-owner:" + z.id()));
+            s.lost = "1".equals(plugin.points().kv("outpost-window-lost:" + z.id()));
             String claims = plugin.points().kv("outpost-claims:" + z.id());
             if ((s.owner == null || s.claimPhase) && claims != null && !claims.isBlank()) {
                 for (String part : claims.split(";")) {
@@ -645,18 +648,17 @@ public final class Outposts implements Listener {
     }
 
     /**
-     * Outpost just taken to 100% (every Cứ Điểm; only GAPPLE gives the apple): the window owner taking it back = Giữ thành công, another clan = Chiếm thành
-     * công. One of each per outpost per window: passing it back and forth earns nothing more.
+     * Outpost just taken to 100% (every Cứ Điểm; only GAPPLE gives the apple): Chiếm thành công, also for the clan that
+     * owned it when the window opened and takes it back. Once per clan per window.
      */
     private void captureReward(Zones.Zone z, UUID clan) {
         if (clan == null) return;
         St s = st(z.id());
-        if (clan.equals(s.windowOwner)) {
-            holdReward(z, s);
-            return;
+        if (!s.lost) {
+            s.lost = true;
+            plugin.points().kv("outpost-window-lost:" + z.id(), "1");
         }
-        if (s.captureRewarded) return;
-        s.captureRewarded = true;
+        if (!s.captureRewarded.add(clan)) return;
         int n = cfg().integer("outposts.gapple.capture-amount", 1);
         if (z.buff() != Zones.Buff.GAPPLE || n <= 0) {
             sendClan(clan, "outpost-capture-done", "name", z.name());
@@ -667,11 +669,11 @@ public final class Outposts implements Listener {
     }
 
     /**
-     * Outpost held (Giữ thành công; every Cứ Điểm, only GAPPLE gives the apple): the clan owning it when the window opened took it back to 100%, or still
-     * owns it when the window closes (nobody took 100%). Once per window.
+     * Outpost held (Giữ thành công; every Cứ Điểm, only GAPPLE gives the apple): the clan owning it when the window
+     * opened still owns it when the window closes and nobody took it in between.
      */
     private void holdReward(Zones.Zone z, St s) {
-        if (s.owner == null || !s.owner.equals(s.windowOwner) || s.holdRewarded) return;
+        if (s.owner == null || !s.owner.equals(s.windowOwner) || s.lost || s.holdRewarded) return;
         s.holdRewarded = true;
         int n = cfg().integer("outposts.gapple.capture-amount", 1);
         if (z.buff() != Zones.Buff.GAPPLE || n <= 0) {
@@ -687,7 +689,9 @@ public final class Outposts implements Listener {
         for (Zones.Zone z : zones()) {
             St s = st(z.id());
             s.holdRewarded = false;
-            s.captureRewarded = false;
+            s.captureRewarded.clear();
+            s.lost = false;
+            plugin.points().kv("outpost-window-lost:" + z.id(), "");
             s.windowOwner = s.owner;
             plugin.points().kv("outpost-window-owner:" + z.id(), s.owner == null ? "" : s.owner.toString());
         }
