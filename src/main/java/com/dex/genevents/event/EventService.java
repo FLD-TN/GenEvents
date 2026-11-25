@@ -109,7 +109,7 @@ public final class EventService {
      * type START (zone event), COMMANDS (commands only, bosses), OUTPOST (the Cứ Điểm windows: times + minutes).
      */
     public record Schedule(String id, String zone, String type, List<String> times, Set<DayOfWeek> days,
-                           int minutes, List<String> commands, int every, int first) {
+                           int minutes, List<String> commands, int every, int first, int maxPerDay) {
 
         public boolean interval() {
             return every > 0;
@@ -149,7 +149,7 @@ public final class EventService {
             int every = Math.max(0, s.integer("every-minutes-after-end", 0));
             out.add(new Schedule(id, s.str("zone", ""), s.str("type", "START").toUpperCase(Locale.ROOT),
                     s.list("times"), days, Math.max(1, s.integer("minutes", 15)), s.list("commands"), every,
-                    Math.max(1, s.integer("first-minutes", Math.max(1, every)))));
+                    Math.max(1, s.integer("first-minutes", Math.max(1, every))), Math.max(0, s.integer("max-per-day", 0))));
         }
         schedules = List.copyOf(out);
     }
@@ -326,6 +326,12 @@ public final class EventService {
             if (s.type().equals("START") && (z == null || running.containsKey(z.id()))) continue;
             long next = nextRun(s);
             if (now < next) continue;
+            // max-per-day reached: next one tomorrow (not before its normal time)
+            if (s.maxPerDay() > 0 && runsToday(s) >= s.maxPerDay()) {
+                long tomorrow = java.time.LocalDate.now(zoneId()).plusDays(1).atStartOfDay(zoneId()).toInstant().toEpochMilli();
+                setNext(s, Math.max(next, tomorrow));
+                continue;
+            }
             long length = (s.type().equals("START") ? s.minutes() : cfg().longValue("schedule-gaps.boss-minutes", 15)) * 60_000L;
             long free = freeAt(now, length);
             if (free > now + 999) {
@@ -336,13 +342,29 @@ public final class EventService {
             if (s.type().equals("START")) {
                 // next run is set when it ends (stop)
                 setNext(s, Long.MAX_VALUE);
+                countRun(s);
                 start(z, s.minutes());
             } else {
                 bossBusyUntil = now + length;
+                countRun(s);
                 setNext(s, now + length + s.every() * 60_000L);
             }
             return;
         }
+    }
+
+    /** Runs of a schedule today (server timezone), kept in genevents.db. */
+    private int runsToday(Schedule s) {
+        String v = plugin.points().kv("sched-runs:" + s.id() + ":" + java.time.LocalDate.now(zoneId()));
+        try {
+            return v == null || v.isBlank() ? 0 : Integer.parseInt(v.trim());
+        } catch (NumberFormatException ex) {
+            return 0;
+        }
+    }
+
+    private void countRun(Schedule s) {
+        plugin.points().kv("sched-runs:" + s.id() + ":" + java.time.LocalDate.now(zoneId()), String.valueOf(runsToday(s) + 1));
     }
 
     /** An event ended: interval schedules of its zone run again every-minutes-after-end from now. */

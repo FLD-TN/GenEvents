@@ -4,6 +4,7 @@
 # Giờ cố định: times + days (để trống = mọi ngày; hoặc [MONDAY, TUESDAY, ..., SUNDAY]).
 # Theo chu kỳ: every-minutes-after-end = mở lại bấy nhiêu phút SAU KHI lần trước kết thúc (không theo giờ cố định).
 #   first-minutes = lần đầu sau khi bật server (chỉ lần đầu tiên, sau đó giờ kế tiếp được lưu lại qua restart).
+#   max-per-day = tối đa bấy nhiêu lần mỗi ngày (đủ rồi thì lần sau qua ngày mới). 0 = không giới hạn.
 #   Tới giờ mà đang có Bang Hội Chiến / Cứ Điểm (hoặc sắp tới) hay sự kiện nhỏ khác: chờ, mở ngay khi rảnh
 #   (khoảng cách: config.yml schedule-gaps).
 # enabled: false = tạm tắt lịch này (không cần xoá). commands: lệnh console chạy lúc bắt đầu.
@@ -25,19 +26,21 @@ schedules:
     times: ['10:00', '15:00', '20:00']
     days: [SATURDAY, SUNDAY]
     minutes: 20
-  # KOTH: mở lại 3 tiếng sau khi lần trước kết thúc
+  # KOTH: tối đa 5 lần / ngày, mở lại 4 tiếng 10 phút sau khi lần trước kết thúc (1 vòng khoảng 4 tiếng rưỡi)
   koth:
     type: START
     zone: koth
-    every-minutes-after-end: 180
+    every-minutes-after-end: 250
     first-minutes: 60
+    max-per-day: 5
     minutes: 20
-  # Treasure Room: mở lại 2 tiếng sau khi lần trước kết thúc
+  # Treasure Room: tối đa 6 lần / ngày, mở lại 3 tiếng 20 phút sau khi lần trước kết thúc (1 vòng khoảng 3 tiếng rưỡi)
   treasure:
     type: START
     zone: treasure
-    every-minutes-after-end: 120
+    every-minutes-after-end: 200
     first-minutes: 30
+    max-per-day: 6
     minutes: 15
   warzone:
     enabled: false
