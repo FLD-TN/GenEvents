@@ -341,7 +341,7 @@ public final class EventService {
         return best;
     }
 
-    /** While a window is open: bossbar for the players in the Cứ Điểm worlds, chat before it closes. */
+    /** While a window is open: bossbar for everyone online, chat before it closes. */
     private void windowBar(long left) {
         if (left <= 0) {
             if (windowBar != null) windowBar.removeAll();
@@ -354,10 +354,8 @@ public final class EventService {
                 "&6Tranh Đoạt Cứ Điểm &7| Còn lại: &f%left%"), "left", clock((int) secs))));
         windowBar.setProgress(Math.max(0, Math.min(1, left / (double) windowLength())));
         Set<Player> should = new HashSet<>();
-        for (Zones.Zone z : plugin.zones().of(Zones.Type.OUTPOST)) {
-            org.bukkit.World w = Bukkit.getWorld(z.world());
-            if (w != null) should.addAll(w.getPlayers());
-        }
+        // every player online sees it (owner 25/11/2026)
+        should.addAll(Bukkit.getOnlinePlayers());
         for (Player p : List.copyOf(windowBar.getPlayers())) if (!should.contains(p)) windowBar.removePlayer(p);
         for (Player p : should) if (!windowBar.getPlayers().contains(p)) windowBar.addPlayer(p);
         for (String at : cfg().list("outposts.close-warning-seconds")) {

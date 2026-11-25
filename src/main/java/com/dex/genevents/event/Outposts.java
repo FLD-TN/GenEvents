@@ -252,7 +252,8 @@ public final class Outposts implements Listener {
     /** Outposts whose buffs a clan has now: owned and not in the claim phase. */
     public List<Zones.Zone> ownedBy(UUID clan) {
         List<Zones.Zone> out = new ArrayList<>();
-        if (clan == null) return out;
+        // while a Cứ Điểm window is open nobody has the buffs (owner 25/11/2026)
+        if (clan == null || (plugin.events().outpostWindowsUsed() && plugin.events().outpostWindowLeft() > 0)) return out;
         for (Zones.Zone z : zones()) {
             St s = states.get(z.id());
             if (s != null && clan.equals(s.owner) && !s.claimPhase) out.add(z);
@@ -419,7 +420,8 @@ public final class Outposts implements Listener {
             if (second) {
                 for (Player p : on) seconds.merge(p.getUniqueId(), 1, Integer::sum);
                 // claim phase: the gapple timer stops (holds where it was)
-                if (s.owner != null && s.claimPhase) s.nextGapple += 1000;
+                // claim phase / window open (no buffs): the gapple timer stops
+                if (s.owner != null && (s.claimPhase || (open && plugin.events().outpostWindowsUsed()))) s.nextGapple += 1000;
                 else if (s.owner != null) gapple(z, s, now);
             }
         }
@@ -537,8 +539,14 @@ public final class Outposts implements Listener {
             int m = milestoneAt(cl.pct);
             if (m > cl.milestone) {
                 cl.milestone = m;
-                plugin.messages().broadcast("outpost-claim-progress", "name", z.name(), "clan", plugin.clanName(c),
-                        "percent", m);
+                // milestones: only the players in the Cứ Điểm world (no chat spam elsewhere)
+                World w = Bukkit.getWorld(z.world());
+                if (w != null) {
+                    for (Player p : w.getPlayers()) {
+                        plugin.messages().send(p, "outpost-claim-progress", "name", z.name(), "clan", plugin.clanName(c),
+                                "percent", m);
+                    }
+                }
             } else if (m < cl.milestone) {
                 cl.milestone = m;
             }
