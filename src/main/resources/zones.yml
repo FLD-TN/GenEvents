@@ -1,0 +1,73 @@
+# GenEvents - zones.yml: vùng sự kiện. Tạo bằng /ge pos1, /ge pos2, /ge zone create <id> <loại>.
+# type: KOTH / STRONGHOLD / OUTPOST / WARZONE / TREASURE. name: tên hiển thị.
+# Outpost: buff = DAMAGE_DEALT / DAMAGE_TAKEN (buff-value = %), GEN_MONEY (buff-value = hệ số, 2 = x2),
+# GAPPLE (buff-value = số phút giữa 2 lần Minh Chủ nhận Golden Apple; chiếm được = x1 Enchanted Golden Apple;
+# túi đầy thì vào Kho bang hội).
+# Outpost: region = region WorldGuard của bệ chiếm (thay cho pos1/pos2), area = region WorldGuard của khu outpost
+# (đổi scoreboard, đẩy người không có bang). /ge zone region <id> <region>, /ge zone area <id> <region>.
+
+zones:
+  abyss:
+    type: OUTPOST
+    name: '&#FF4D4D&lBLOODPEAK'
+    world: Outpost2
+    min:
+      x: -34
+      y: 89
+      z: 38
+    max:
+      x: -28
+      y: 93
+      z: 44
+    buff: DAMAGE_DEALT
+    buff-value: 5.0
+    region: cd_bloodpeak
+    area: cd_bloodpeak_khu
+  watcher:
+    type: OUTPOST
+    name: '&#8FB8D9&lIRONWALL'
+    world: Outpost2
+    min:
+      x: -48
+      y: 89
+      z: -136
+    max:
+      x: -42
+      y: 93
+      z: -130
+    buff: DAMAGE_TAKEN
+    buff-value: 5.0
+    region: cd_ironwall
+    area: cd_ironwall_khu
+  crystal:
+    type: OUTPOST
+    name: '&#7CFC9A&lLIFESPRING'
+    world: Outpost2
+    min:
+      x: 88
+      y: 89
+      z: 37
+    max:
+      x: 94
+      y: 93
+      z: 43
+    buff: GAPPLE
+    buff-value: 30.0
+    region: cd_lifespring
+    area: cd_lifespring_khu
+  dragon:
+    type: OUTPOST
+    name: '&#FFD24C&lGOLDRUSH'
+    world: Outpost2
+    min:
+      x: 89
+      y: 89
+      z: -138
+    max:
+      x: 95
+      y: 93
+      z: -132
+    buff: GEN_MONEY
+    buff-value: 1.15
+    region: cd_goldrush
+    area: cd_goldrush_khu

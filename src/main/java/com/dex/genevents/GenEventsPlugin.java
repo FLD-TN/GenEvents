@@ -72,6 +72,10 @@ public final class GenEventsPlugin extends JavaPlugin {
             return;
         }
         clans = rsp.getProvider();
+        // fresh install: the server's 4 Cứ Điểm (names, boxes, WorldGuard regions, buffs) come with the jar
+        if (!new File(getDataFolder(), "zones.yml").exists() && getResource("zones.yml") != null) {
+            saveResource("zones.yml", false);
+        }
         zones = new Zones(new File(getDataFolder(), "zones.yml"), getLogger());
         points = new Points(getLogger());
         try {
