@@ -102,7 +102,7 @@ public final class Outposts implements Listener {
         UUID lastOwner;
         /** the owner was taken down to 0%: clans claim it, the owner has no buffs until it pushes them all back */
         boolean claimPhase;
-        /** the hold reward was given in this window (one per window: no farming with a friendly clan) */
+        /** the capture / hold reward was given in this window (one per window: no farming with a friendly clan) */
         boolean holdRewarded;
         /** players on the platform last tick (display) */
         List<Player> on = List.of();
@@ -633,7 +633,10 @@ public final class Outposts implements Listener {
     /** GAPPLE outpost just captured: the capture reward (x1 Enchanted Golden Apple). */
     private void captureReward(Zones.Zone z, UUID clan) {
         if (z.buff() != Zones.Buff.GAPPLE || clan == null) return;
-        st(z.id()).holdRewarded = true;
+        // one Enchanted Golden Apple per outpost per window (capture or hold): passing it back and forth earns nothing
+        St s = st(z.id());
+        if (s.holdRewarded) return;
+        s.holdRewarded = true;
         int n = cfg().integer("outposts.gapple.capture-amount", 1);
         if (n > 0) {
             give(clan, material("outposts.gapple.capture-item", Material.ENCHANTED_GOLDEN_APPLE), n, z.name(), false,

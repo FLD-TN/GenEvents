@@ -62,6 +62,8 @@ outpost-hold-vault: '&#7CFC9A✔ Giữ thành công Cứ Điểm &e%name%&#7CFC9
 # Khung giờ Cứ Điểm (schedules.yml type OUTPOST). %minutes% %time% %next%
 outpost-reminder: '&fCác &6Cứ Điểm &fsẽ mở sau &6%time%&f!'
 outpost-open: '&fCác &6Cứ Điểm &fđã mở, kéo dài &6%minutes% phút&f!'
+# Trước khi khung giờ đóng (config outposts.close-warning-seconds). %time%
+outpost-closing: '&fCác &6Cứ Điểm &fsẽ đóng sau &6%time%&f!'
 outpost-open-title:
   title: '&6Cứ Điểm'
   subtitle: '&fĐã mở trong %minutes% phút'

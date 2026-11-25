@@ -112,6 +112,8 @@ outposts:
   window-win-percent: 50
   # Nhắc trước khi Cứ Điểm mở (giây)
   reminder-seconds: [900, 300, 60]
+  # Báo chat trước khi khung giờ đóng (giây còn lại)
+  close-warning-seconds: [300, 60]
   # Báo cho cả bang giữ (online) khi đang bị cướp / đang bị chiếm, mỗi bấy nhiêu giây
   alert-seconds: 15
   # Âm thanh báo bang giữ đang bị cướp
@@ -131,8 +133,8 @@ outposts:
     pitch: 1.0
   # Holo của Cứ Điểm: text display có khung nền như Pika. /ge reload để áp dụng.
   # Cứ Điểm GAPPLE (Lifespring): mỗi buff-value phút giữ (dừng khi đang bị chiếm) Minh Chủ nhận item x amount;
-  # mỗi lần chiếm được, hoặc giữ thành công (đẩy hết bang chiếm về 0% / hết khung dưới window-win-percent; tối đa
-  # 1 lần mỗi khung) nhận capture-item x capture-amount (0 = tắt). Túi đầy / offline = Kho bang hội.
+  # chiếm được, hoặc giữ thành công (đẩy hết bang chiếm về 0% / hết khung dưới window-win-percent) nhận capture-item
+  # x capture-amount, tối đa 1 lần mỗi khung cho mỗi Cứ Điểm (0 = tắt). Túi đầy / offline = Kho bang hội.
   gapple:
     item: GOLDEN_APPLE
     amount: 1

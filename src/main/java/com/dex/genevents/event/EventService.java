@@ -331,6 +331,40 @@ public final class EventService {
     }
 
     private Boolean windowWasOpen;
+    private BossBar windowBar;
+    private final Set<String> closeWarned = new HashSet<>();
+
+    /** Length (ms) of the open window (the longest OUTPOST schedule), for the bossbar progress. */
+    private long windowLength() {
+        long best = 1;
+        for (Schedule s : schedules) if (s.type().equals("OUTPOST")) best = Math.max(best, s.minutes() * 60_000L);
+        return best;
+    }
+
+    /** While a window is open: bossbar for the players in the Cứ Điểm worlds, chat before it closes. */
+    private void windowBar(long left) {
+        if (left <= 0) {
+            if (windowBar != null) windowBar.removeAll();
+            closeWarned.clear();
+            return;
+        }
+        long secs = (left + 999) / 1000;
+        if (windowBar == null) windowBar = Bukkit.createBossBar("", BarColor.YELLOW, BarStyle.SOLID);
+        windowBar.setTitle(Text.legacy(Text.fill(plugin.gui().str("outpost-display.bossbar",
+                "&6Tranh Đoạt Cứ Điểm &7| Còn lại: &f%left%"), "left", clock((int) secs))));
+        windowBar.setProgress(Math.max(0, Math.min(1, left / (double) windowLength())));
+        Set<Player> should = new HashSet<>();
+        for (Zones.Zone z : plugin.zones().of(Zones.Type.OUTPOST)) {
+            org.bukkit.World w = Bukkit.getWorld(z.world());
+            if (w != null) should.addAll(w.getPlayers());
+        }
+        for (Player p : List.copyOf(windowBar.getPlayers())) if (!should.contains(p)) windowBar.removePlayer(p);
+        for (Player p : should) if (!windowBar.getPlayers().contains(p)) windowBar.addPlayer(p);
+        for (String at : cfg().list("outposts.close-warning-seconds")) {
+            if (!at.trim().equals(String.valueOf(secs)) || !closeWarned.add(at.trim())) continue;
+            plugin.messages().broadcast("outpost-closing", "time", com.dex.gencore.season.WeekClock.duration(secs * 1000));
+        }
+    }
     private final Set<String> windowReminded = new HashSet<>();
 
     /** Every second: window opened / closed, reminders before it opens. */
@@ -356,6 +390,7 @@ public final class EventService {
             plugin.outposts().windowClosed(true);
         }
         windowWasOpen = open;
+        windowBar(left);
         if (open) return;
         long ms = untilOutpostWindow();
         if (ms <= 0) return;
@@ -699,6 +734,7 @@ public final class EventService {
             // GenCore already gone
         }
         for (Running r : running.values()) r.bar.removeAll();
+        if (windowBar != null) windowBar.removeAll();
         running.clear();
     }
 }
