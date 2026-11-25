@@ -25,8 +25,8 @@ tabs:
       - '&fChiếm mục tiêu, tranh đoạt'
       - '&fchiến trường để lấy chiến lợi phẩm.'
       - ''
-      - '&#FF5555KOTH tiếp theo: &f%koth%'
-      - '&#FF5555Bang Hội Chiến tiếp theo: &f%stronghold%'
+      - '&#FF5555KOTH: %koth%'
+      - '&#FF5555Bang Hội Chiến: %stronghold%'
       - ''
       - '&#FF6EC7Gồm có:'
       - '&#FFD24C&l◦&#FFD24C &fSự kiện KOTH'
@@ -80,6 +80,8 @@ games:
       - 'OOOOOOOOO'
       - '....B....'
   not-scheduled: '&7Chưa có lịch'
+  # Đếm ngược lần tới trong menu Sự kiện (cập nhật mỗi giây). %time% = X giờ X phút X giây
+  countdown: '&fSẽ diễn ra sau &e%time%'
   running-now: '&aĐang diễn ra'
   nobody: '&cChưa có ai'
   active: '&aĐang diễn ra'
@@ -108,12 +110,13 @@ games:
     stronghold: 'Bang Hội Chiến'
     warzone: 'Warzone'
     treasure: 'Phòng kho báu'
-  # %state% %progress% (% của bang giữ, hoặc bang chiếm dẫn đầu) %capper% (bang đang cướp / đang chiếm) %owner%
+  # %next% (khung giờ Cứ Điểm kế tiếp / Đang diễn ra) %state% %progress% (% của bang giữ, hoặc bang chiếm dẫn đầu) %capper% (bang đang cướp / đang chiếm) %owner%
   # %held% %x% %z% %warp% %reward%
   outpost-lore:
     - ''
     - '&#FFAA00Trạng thái:'
     - ' &fTình trạng: %state%'
+    - ' %next%'
     - ' &fTiến độ: &a%progress%%'
     - ''
     - ' &fBang giữ: %owner%'
@@ -135,7 +138,7 @@ games:
     - ''
     - '&c&lToạ Độ'
     - '&c&l◦&c &fVị trí: &eX: %x%, Z: %z%'
-    - '&c&l◦&c &fBắt đầu sau: &e%next%'
+    - '&c&l◦&c %next%'
     - ''
   koth-click:
     - '&8[&#7CFC9AChuột trái để dịch chuyển&8]'
@@ -145,7 +148,7 @@ games:
     - '&#FA912E&lT&#F99832&lr&#F89F36&lạ&#F8A73A&ln&#F7AE3E&lg &#F6B542&lT&#F5BC46&lh&#F4C44A&lá&#F4CB4D&li &#F3D251&lS&#F2D955&lự &#F1E059&lK&#F1E85D&li&#F0EF61&lệ&#EFF665&ln'
     - '&#FA912E&l◦&#FA912E &fĐang diễn ra: %status%'
     - '&#FA912E&l◦&#FA912E &fBang dẫn đầu: %leader% &7(%capture%)'
-    - '&#FA912E&l◦&#FA912E &fLần tới: &e%next%'
+    - '&#FA912E&l◦&#FA912E %next%'
     - ''
   stronghold-click:
     - '&8[&#7CFC9AChuột trái để dịch chuyển&8]'
@@ -154,15 +157,15 @@ games:
     - ''
     - '&#FF5555Trạng thái sự kiện'
     - '&7&l◦&7 &fĐang diễn ra: %status%'
-    - '&7&l◦&7 &fLần tới: &e%next%'
+    - '&7&l◦&7 %next%'
     - ''
   warzone-click:
     - '&8[&#7CFC9AChuột trái để tới Warzone&8]'
     - '&8[&#7FDBFFChuột phải để xem quà&8]'
   treasure-lore:
     - ''
-    - '&#55FFFFMở sau'
-    - '&#55FFFF&l◦&#55FFFF &f%next%'
+    - '&#55FFFFLần tới'
+    - '&#55FFFF&l◦&#55FFFF %next%'
     - ''
     - '&#7CFC00Vật phẩm rơi'
   treasure-click: []
@@ -174,7 +177,7 @@ games:
     - ''
     - '&#FFB0FFThông tin boss:'
     - ' &fMáu: &c%health%/%max% ❤'
-    - ' &fXuất hiện sau: &e%next%'
+    - ' %next%'
     - ' &fBoss rơi:'
   drop-line: ' &7&l◦&7 %line%'
   boss-bottom:
@@ -183,7 +186,7 @@ games:
     - ' &7&l◦&7 &e%location%'
     - ''
     - '&8[&#7CFC9AChuột trái để xem quà Boss Loot Bag&8]'
-  schedule-line: '&#FFD24C&l◦&#FFD24C &f%type%: &e%next%'
+  schedule-line: '&#FFD24C&l◦&#FFD24C &f%type%: %next%'
   preview-title: 'Quà %name%'
   preview-back:
     material: ARROW

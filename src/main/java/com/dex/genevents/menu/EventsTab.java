@@ -59,8 +59,58 @@ public final class EventsTab implements MenuTab {
         return gui().str("tabs.events.title", "Sự kiện");
     }
 
+    /** "Sẽ diễn ra sau 2 giờ 5 phút 30 giây" (games.countdown), or the not-scheduled text. */
     private String next(long ms) {
-        return ms < 0 ? gui().str("games.not-scheduled", "&7Chưa có lịch") : WeekClock.duration(ms);
+        if (ms < 0) return gui().str("games.not-scheduled", "&7Chưa có lịch");
+        return Text.fill(gui().str("games.countdown", "&fSẽ diễn ra sau &e%time%"), "time", hms(ms));
+    }
+
+    /** X ngày X giờ X phút X giây, leading zero units left out. */
+    static String hms(long ms) {
+        long s = Math.max(0, (ms + 999) / 1000);
+        long d = s / 86400;
+        long h = (s % 86400) / 3600;
+        long m = (s % 3600) / 60;
+        long sec = s % 60;
+        StringBuilder b = new StringBuilder();
+        if (d > 0) b.append(d).append(" ngày ");
+        if (d > 0 || h > 0) b.append(h).append(" giờ ");
+        if (d > 0 || h > 0 || m > 0) b.append(m).append(" phút ");
+        return b.append(sec).append(" giây").toString();
+    }
+
+    // ------------------------------------------------------------------ live countdown
+
+    /** viewers with this tab open: redrawn every second so the countdowns tick */
+    private final java.util.Map<UUID, Pane> live = new java.util.HashMap<>();
+    private org.bukkit.scheduler.BukkitTask liveTask;
+
+    private void live(Player viewer, Pane pane) {
+        live.put(viewer.getUniqueId(), pane);
+        if (liveTask == null) liveTask = Bukkit.getScheduler().runTaskTimer(plugin, this::tickLive, 20L, 20L);
+    }
+
+    private void tickLive() {
+        for (var it = live.entrySet().iterator(); it.hasNext(); ) {
+            var e = it.next();
+            Player p = Bukkit.getPlayer(e.getKey());
+            boolean open = p != null && p.getOpenInventory().getTopInventory().getHolder(false)
+                    instanceof com.dex.gencore.menu.MenuFrame f && id().equals(f.currentTabId());
+            if (!open) {
+                it.remove();
+                continue;
+            }
+            e.getValue().redraw();
+        }
+        if (live.isEmpty() && liveTask != null) {
+            liveTask.cancel();
+            liveTask = null;
+        }
+    }
+
+    @Override
+    public void left(Player viewer) {
+        live.remove(viewer.getUniqueId());
     }
 
     private static String clock(long ms) {
@@ -70,6 +120,7 @@ public final class EventsTab implements MenuTab {
 
     @Override
     public void render(Player viewer, int page, Pane pane) {
+        live(viewer, pane);
         Cfg items = gui().section("games.items");
         if (items == null) return;
         for (String key : items.keys()) {
@@ -131,7 +182,9 @@ public final class EventsTab implements MenuTab {
         String nobody = gui().str("games.nobody", "&cChưa có ai");
         List<String> names = new java.util.ArrayList<>();
         for (UUID cl : contenders) names.add(plugin.clanName(cl));
-        Object[] ph = {"state", gui().str("games.states." + state, state),
+        String nextWindow = !plugin.events().outpostWindowsUsed() || op.open()
+                ? gui().str("games.running-now", "&aĐang diễn ra") : next(plugin.events().untilOutpostWindow());
+        Object[] ph = {"next", nextWindow, "state", gui().str("games.states." + state, state),
                 "progress", com.dex.genevents.event.Outposts.pct(op.percent(z.id())),
                 "capper", names.isEmpty() ? nobody : String.join("&7, ", names.subList(0, Math.min(3, names.size()))),
                 "owner", owner == null ? nobody : plugin.clanName(owner),
