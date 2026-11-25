@@ -81,7 +81,9 @@ games:
       - '....B....'
   not-scheduled: '&7Chưa có lịch'
   # Đếm ngược lần tới trong menu Sự kiện (cập nhật mỗi giây). %time% = X giờ X phút X giây
-  countdown: '&fSẽ diễn ra sau &e%time%'
+  countdown: '&fDiễn ra sau: &e%time%'
+  # Boss
+  countdown-boss: '&fXuất hiện sau: &e%time%'
   running-now: '&aĐang diễn ra'
   nobody: '&cChưa có ai'
   active: '&aĐang diễn ra'

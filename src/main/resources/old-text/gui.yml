@@ -906,3 +906,4 @@ games.boss-top~2:
   - ' &fXuất hiện sau: &e%next%'
   - ' &fBoss rơi:'
 games.schedule-line~2: '&#FFD24C&l◦&#FFD24C &f%type%: &e%next%'
+games.countdown: '&fSẽ diễn ra sau &e%time%'

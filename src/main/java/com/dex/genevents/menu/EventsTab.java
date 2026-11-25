@@ -59,10 +59,15 @@ public final class EventsTab implements MenuTab {
         return gui().str("tabs.events.title", "Sự kiện");
     }
 
-    /** "Sẽ diễn ra sau 2 giờ 5 phút 30 giây" (games.countdown), or the not-scheduled text. */
+    /** "Diễn ra sau: 2 giờ 5 phút 30 giây" (games.countdown), or the not-scheduled text. */
     private String next(long ms) {
+        return next(ms, "games.countdown", "&fDiễn ra sau: &e%time%");
+    }
+
+    /** Countdown text of {@code path} (%time%), or the not-scheduled text. */
+    private String next(long ms, String path, String def) {
         if (ms < 0) return gui().str("games.not-scheduled", "&7Chưa có lịch");
-        return Text.fill(gui().str("games.countdown", "&fSẽ diễn ra sau &e%time%"), "time", hms(ms));
+        return Text.fill(gui().str(path, def), "time", hms(ms));
     }
 
     /** X ngày X giờ X phút X giây, leading zero units left out. */
@@ -241,7 +246,8 @@ public final class EventsTab implements MenuTab {
             }
         }
         Object[] ph = {"health", health, "max", Numbers.grouped(c.longValue("max-health", 2000)),
-                "next", next(plugin.events().untilNextSchedule(c.str("schedule", ""))),
+                "next", next(plugin.events().untilNextSchedule(c.str("schedule", "")), "games.countdown-boss",
+                        "&fXuất hiện sau: &e%time%"),
                 "location", c.str("location", "-")};
         List<String> lore = new ArrayList<>(Text.fill(gui().list("games.boss-top"), ph));
         for (String d : c.list("drops")) lore.add(Text.fill(gui().str("games.drop-line", "&#FFD24C&l◦&#FFD24C %line%"), "line", d));
