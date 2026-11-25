@@ -94,6 +94,8 @@ games:
     # không chủ, các bang đang chiếm
     capping: '&eĐANG CHIẾM'
     neutral: '&7TRUNG LẬP'
+    # ngoài khung giờ Cứ Điểm
+    closed: '&7ĐANG ĐÓNG'
   # %value% = buff-value của vùng
   rewards:
     damage_dealt: '&a+%value%% &fsát thương lên kẻ địch'
@@ -550,6 +552,8 @@ outpost-display:
   actionbar: '&6CỨ ĐIỂM &7➜ %name% &8| &fTrạng thái: %state% &7· &f%percent%% &8|'
   # Đang được bảo vệ (người không thuộc bang giữ đứng trên bệ). %time%
   actionbar-protected: '&6CỨ ĐIỂM &7➜ %name% &8| &fĐang được bảo vệ. Thử lại sau &e%time% &8|'
+  # Ngoài khung giờ. %open% = giờ mở kế tiếp
+  actionbar-closed: '&6CỨ ĐIỂM &7➜ %name% &8| &fĐang đóng. Mở lúc &e%open% &8|'
   # Actionbar
   states-upper:
     neutral: '&7TRUNG LẬP'
@@ -557,6 +561,7 @@ outpost-display:
     protected: '&aĐÃ CHIẾM'
     capturing: '&cĐANG CƯỚP'
     capping: '&eĐANG CHIẾM'
+    closed: '&7ĐANG ĐÓNG'
   # Holo, scoreboard. protected: %time% = thời gian bảo vệ còn lại
   states:
     neutral: '&7Trung lập'
@@ -564,6 +569,8 @@ outpost-display:
     protected: '&aĐã chiếm &7(bảo vệ %time%)'
     capturing: '&cĐang cướp'
     capping: '&eĐang chiếm'
+    # ngoài khung giờ. %open% = giờ mở kế tiếp
+    closed: '&7Đang đóng &8(mở lúc %open%)'
   nobody: '&cChưa có'
   # Holo trên bệ (dời: /ge holo outpost movehere <outpost>). %name% %owner% %percent% %state%; dòng %reward% = các dòng rewards
   hologram:

@@ -10,6 +10,14 @@ menu:
 # Số phút mặc định khi /ge start không ghi thời gian
 default-minutes: 15
 
+# Lịch theo chu kỳ (schedules.yml every-minutes-after-end): sự kiện nhỏ (KOTH, Treasure, boss) chỉ mở khi
+# Bang Hội Chiến / Cứ Điểm đã kết thúc ít nhất after-big-minutes phút và không bắt đầu trước khi nó kịp kết thúc,
+# và sự kiện nhỏ trước đã kết thúc ít nhất after-small-minutes phút. Boss tính là đang diễn ra boss-minutes phút.
+schedule-gaps:
+  after-big-minutes: 15
+  after-small-minutes: 5
+  boss-minutes: 15
+
 # KOTH / Bang Hội Chiến (owner 22/11/2026): người vào đầu tiên giữ vùng tới khi ra khỏi vùng, sau đó random 1 người
 # trong vùng. KOTH tính giây cho từng người, Bang Hội Chiến tính cho bang (người không có bang bị đẩy ra).
 # Hết giờ sự kiện, người / bang giữ lâu nhất thắng (bằng nhau: ai đạt tới trước). Outpost: mục outposts bên dưới.
@@ -91,7 +99,9 @@ treasure:
 #   người bang giữ trừ, vắng quá claim-decay-after-seconds giây thì trừ thêm claim-decay-percent-per-second; 0% = xoá.
 #   Bang đạt 100% trước chiếm được (cùng tick: bang bắt đầu chiếm trước). Mọi bang tấn công về 0% và không còn ai
 #   trên bệ: bang giữ giữ được, buff hoạt động lại.
-# - Đã chiếm: được bảo vệ protect-minutes phút, không ai cướp được.
+# - Đã chiếm: được bảo vệ protect-minutes phút, không ai cướp được (0 = không bảo vệ).
+# Khung giờ (schedules.yml type OUTPOST): chỉ cướp / chiếm được trong khung; ngoài khung bang giữ hưởng buff bình thường.
+# Hết khung: bang chiếm có >= window-win-percent % chiếm được, không thì bang giữ cũ giữ được.
 # Người không có bang không vào được khu (area của vùng, /ge zone area). Bệ / khu dùng region WorldGuard:
 # /ge zone region <id> <region>, /ge zone area <id> <region>.
 outposts:
@@ -106,7 +116,10 @@ outposts:
   # về 0% thì xoá (vào lại = chiếm từ đầu, báo chat lại). 0 = không giảm
   claim-decay-after-seconds: 15
   claim-decay-percent-per-second: 1.0
-  protect-minutes: 5
+  protect-minutes: 0
+  window-win-percent: 50
+  # Nhắc trước khi Cứ Điểm mở (giây)
+  reminder-seconds: [900, 300, 60]
   # Báo cho cả bang giữ (online) khi đang bị cướp / đang bị chiếm, mỗi bấy nhiêu giây
   alert-seconds: 15
   # Âm thanh báo bang giữ đang bị cướp

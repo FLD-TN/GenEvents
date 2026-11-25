@@ -10,7 +10,8 @@ import java.util.UUID;
 
 /**
  * {@code %genevents_points%} (this payout), {@code %genevents_total%}, {@code %genevents_period%},
- * {@code %genevents_next_koth%}, {@code %genevents_next_stronghold%}, {@code %genevents_outpost_<id>%} (owner),
+ * {@code %genevents_next_koth%}, {@code %genevents_next_stronghold%}, {@code %genevents_next_treasure%},
+ * {@code %genevents_next_outpost%} (next Cứ Điểm window, "Đang diễn ra" while open), {@code %genevents_outpost_<id>%} (owner),
  * {@code %genevents_outpost_<id>_<name|owner|state|state_upper|percent|x|z|line>%}, {@code %genevents_op_<key>%} (the
  * outpost area the player is in, see {@link com.dex.genevents.event.Outposts#placeholder}),
  * {@code %genevents_koth_<near|active|zone|holder|time_left|top_<1-5>_name|top_<1-5>_time|my_rank|my_time|next|next_in>%}
@@ -69,6 +70,14 @@ public final class PapiHook extends PlaceholderExpansion {
         if (p.equals("period")) return String.valueOf(period);
         if (p.equals("next_koth")) return next(Zones.Type.KOTH);
         if (p.equals("next_stronghold")) return next(Zones.Type.STRONGHOLD);
+        if (p.equals("next_treasure")) return next(Zones.Type.TREASURE);
+        if (p.equals("next_outpost")) {
+            if (plugin.events().outpostWindowLeft() > 0) {
+                return com.dex.gencore.util.Text.legacy(plugin.gui().str("games.running-now", "&aĐang diễn ra"));
+            }
+            long ms = plugin.events().untilOutpostWindow();
+            return ms < 0 ? "-" : WeekClock.duration(ms);
+        }
         if (p.startsWith("koth_") && plugin.kothDisplay() != null) {
             return plugin.kothDisplay().placeholder(player == null ? null : player.getUniqueId(), p.substring(5));
         }

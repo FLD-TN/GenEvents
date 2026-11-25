@@ -120,7 +120,7 @@ public final class EventsTab implements MenuTab {
         com.dex.genevents.event.Outposts op = plugin.outposts();
         UUID owner = op.owner(z.id());
         List<UUID> contenders = op.contenders(z.id());
-        String state = switch (op.phase(z.id())) {
+        String state = !op.open() ? "closed" : switch (op.phase(z.id())) {
             case CAPPED, PROTECTED -> "capped";
             case CAPTURING -> "capturing";
             case CAPPING -> "capping";

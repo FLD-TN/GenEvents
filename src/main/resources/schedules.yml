@@ -1,15 +1,18 @@
-# GenEvents - schedules.yml: lịch sự kiện (giờ theo timezone trong config.yml).
-# type: START = bắt đầu sự kiện trên vùng 'zone' trong 'minutes' phút; COMMANDS = chỉ chạy 'commands' (boss...)
-# enabled: false = tạm tắt lịch này (không cần xoá)
-# days: để trống = mọi ngày; hoặc [MONDAY, TUESDAY, ..., SUNDAY]
-# commands: lệnh console chạy lúc bắt đầu (cả với START), ví dụ gọi boss MythicMobs
-# Pika: KOTH 6 lần / ngày, Stronghold (Bang Hội Chiến) 1 lần / ngày (cuối tuần 3 lần), Treasure mỗi 3 giờ (15 phút).
+# GenEvents - schedules.yml: lịch sự kiện (giờ theo timezone trong config.yml). Lịch chủ server 25/11/2026.
+# type: START = bắt đầu sự kiện trên vùng 'zone' trong 'minutes' phút; COMMANDS = chỉ chạy 'commands' (boss...);
+#       OUTPOST = khung giờ mở Cứ Điểm (times + minutes; ngoài khung không ai cướp / chiếm được)
+# Giờ cố định: times + days (để trống = mọi ngày; hoặc [MONDAY, TUESDAY, ..., SUNDAY]).
+# Theo chu kỳ: every-minutes-after-end = mở lại bấy nhiêu phút SAU KHI lần trước kết thúc (không theo giờ cố định).
+#   first-minutes = lần đầu sau khi bật server (chỉ lần đầu tiên, sau đó giờ kế tiếp được lưu lại qua restart).
+#   Tới giờ mà đang có Bang Hội Chiến / Cứ Điểm (hoặc sắp tới) hay sự kiện nhỏ khác: chờ, mở ngay khi rảnh
+#   (khoảng cách: config.yml schedule-gaps).
+# enabled: false = tạm tắt lịch này (không cần xoá). commands: lệnh console chạy lúc bắt đầu.
 schedules:
-  koth:
-    type: START
-    zone: koth
-    times: ['10:00', '13:00', '16:00', '19:00', '21:00', '23:00']
-    minutes: 20
+  # Cứ Điểm: 12:00 và 21:00 mọi ngày, mỗi khung 45 phút
+  outpost:
+    type: OUTPOST
+    times: ['12:00', '21:00']
+    minutes: 45
   stronghold-weekday:
     type: START
     zone: stronghold
@@ -19,15 +22,22 @@ schedules:
   stronghold-weekend:
     type: START
     zone: stronghold
-    times: ['14:00', '18:00', '21:00']
+    times: ['10:00', '15:00', '20:00']
     days: [SATURDAY, SUNDAY]
     minutes: 20
-  # Tạm tắt (chủ server 24/11/2026): hiện chỉ chạy KOTH, Bang Hội Chiến, Outpost. Bật lại: enabled: true
+  # KOTH: mở lại 3 tiếng sau khi lần trước kết thúc
+  koth:
+    type: START
+    zone: koth
+    every-minutes-after-end: 180
+    first-minutes: 60
+    minutes: 20
+  # Treasure Room: mở lại 2 tiếng sau khi lần trước kết thúc
   treasure:
-    enabled: false
     type: START
     zone: treasure
-    times: ['00:00', '03:00', '06:00', '09:00', '12:00', '15:00', '18:00', '21:00']
+    every-minutes-after-end: 120
+    first-minutes: 30
     minutes: 15
   warzone:
     enabled: false
@@ -35,13 +45,16 @@ schedules:
     zone: warzone
     times: ['22:00']
     minutes: 20
+  # Boss: 6 tiếng sau lần trước (tính thêm schedule-gaps.boss-minutes cho trận đánh)
   dragon-boss:
     type: COMMANDS
-    times: ['10:00', '14:00']
+    every-minutes-after-end: 360
+    first-minutes: 90
     commands: []
     #  - 'mm mobs spawn DragonBoss 1 genpvp_events,0,80,0'
   venom-boss:
     type: COMMANDS
-    times: ['12:00', '18:00']
+    every-minutes-after-end: 360
+    first-minutes: 270
     commands: []
     #  - 'mm mobs spawn VenomBoss 1 genpvp_events,-5,84,-24'

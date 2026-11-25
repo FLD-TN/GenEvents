@@ -53,8 +53,11 @@ import java.util.UUID;
  *   {@code claim-decay-after-seconds} also the decay), 0% = gone. The first clan at 100% takes it (same tick: the
  *   clan that started first). Every attacking clan back at 0% and none on the platform: the owner holds it again.
  *   An outpost without owner (new, disbanded clan, reset) is claimed the same way without defenders.</li>
- *   <li><b>Đã chiếm</b>: {@code protect-minutes} (5) of protection, then open again.</li>
+ *   <li><b>Đã chiếm</b>: {@code protect-minutes} of protection (0 = none), then open again.</li>
  * </ul>
+ * With an OUTPOST schedule in schedules.yml the outposts can only be fought in its windows; outside them the owner
+ * keeps the buffs and nobody attacks. When a window closes: a claiming clan at {@code outposts.window-win-percent}
+ * (50) or more takes it, else the owner keeps it (claims cleared).
  * Players without a clan cannot enter the outpost area ({@code area} region, else the platform). The owner clan is
  * told every {@code alert-seconds} while attacked. GAPPLE outposts give the leader one Enchanted Golden Apple every
  * buff-value minutes held (full inventory or offline = Kho bang hội; full vault = kept and given later).
@@ -212,7 +215,7 @@ public final class Outposts implements Listener {
         s.claims.clear();
         long now = System.currentTimeMillis();
         s.capturedAt = owner == null ? 0 : now;
-        s.protectedUntil = owner == null ? 0 : now + Math.max(0, cfg().longValue("outposts.protect-minutes", 5)) * 60_000L;
+        s.protectedUntil = owner == null ? 0 : now + Math.max(0, cfg().longValue("outposts.protect-minutes", 0)) * 60_000L;
         s.nextGapple = owner == null ? 0 : now + gappleEvery(z);
         plugin.points().kv("outpost:" + z.id(), owner == null ? "" : owner.toString());
         plugin.points().kv("outpost-at:" + z.id(), String.valueOf(s.capturedAt));
@@ -325,10 +328,60 @@ public final class Outposts implements Listener {
 
     // ------------------------------------------------------------------ tick
 
+    /** The outposts can be fought now: no windows in schedules.yml, or a window is open. */
+    public boolean open() {
+        return !plugin.events().outpostWindowsUsed() || plugin.events().outpostWindowLeft() > 0;
+    }
+
+    /**
+     * A Cứ Điểm window closed: attacks stop (owner back to 100%); a claim at window-win-percent or more takes the
+     * outpost, else the owner keeps it. {@code announce}: messages (false at start-up for a window the server missed).
+     */
+    public void windowClosed(boolean announce) {
+        int win = (int) Math.round(Math.max(0, Math.min(100, cfg().num("outposts.window-win-percent", 50))) * 100);
+        List<String> lines = new ArrayList<>();
+        for (Zones.Zone z : zones()) {
+            St s = st(z.id());
+            if (s.owner != null && !s.claimPhase) {
+                s.ownerPct = FULL;
+                s.attackers.clear();
+            } else {
+                List<Map.Entry<UUID, Claim>> top = top(z.id());
+                if (!top.isEmpty() && top.get(0).getValue().pct >= win) {
+                    UUID winner = top.get(0).getKey();
+                    setOwner(z, s, winner);
+                    if (announce) {
+                        plugin.messages().broadcast("outpost-captured", "name", z.name(), "clan", plugin.clanName(winner),
+                                "minutes", cfg().longValue("outposts.protect-minutes", 0));
+                        soundClan(winner, "outposts.captured-sound");
+                    }
+                } else if (s.owner != null) {
+                    claimPhase(z, s, false);
+                    s.ownerPct = FULL;
+                    s.attackers.clear();
+                    s.claims.clear();
+                    plugin.points().kv("outpost-claims:" + z.id(), "");
+                    plugin.points().kv("outpost-gapple:" + z.id(), String.valueOf(s.nextGapple));
+                    if (announce) sendClan(s.owner, "outpost-recovered", "name", z.name());
+                } else {
+                    s.claims.clear();
+                    plugin.points().kv("outpost-claims:" + z.id(), "");
+                }
+            }
+            lines.add(Text.fill(plugin.messages().raw("outpost-closed-line"), "name", z.name(), "owner", ownerName(z.id())));
+        }
+        if (!announce) return;
+        plugin.messages().broadcast("outpost-closed", "next", plugin.events().nextOutpostClock());
+        for (String line : lines) {
+            for (Player p : Bukkit.getOnlinePlayers()) p.sendMessage(Text.color(line));
+        }
+    }
+
     /** Every server tick. */
     public void tick() {
         tick++;
         long now = System.currentTimeMillis();
+        boolean open = open();
         int capRate = rate("outposts.capture-percent-per-second");
         int claimRate = rate("outposts.claim-percent-per-second");
         boolean second = tick % 20 == 0;
@@ -345,8 +398,14 @@ public final class Outposts implements Listener {
                 byClan.computeIfAbsent(c, k -> new ArrayList<>()).add(p);
             }
             s.on = on;
-            if (s.owner != null && !s.claimPhase) attack(z, s, byClan, capRate, now);
-            else claim(z, s, byClan, claimRate, now);
+            if (!open) {
+                // closed: nobody attacks
+                if (s.owner != null && !s.claimPhase) s.ownerPct = FULL;
+            } else if (s.owner != null && !s.claimPhase) {
+                attack(z, s, byClan, capRate, now);
+            } else {
+                claim(z, s, byClan, claimRate, now);
+            }
             if (second) {
                 for (Player p : on) seconds.merge(p.getUniqueId(), 1, Integer::sum);
                 // claim phase: the gapple timer stops (holds where it was)
@@ -506,7 +565,7 @@ public final class Outposts implements Listener {
         }
         setOwner(z, s, winner);
         plugin.messages().broadcast("outpost-captured", "name", z.name(), "clan", plugin.clanName(winner),
-                "minutes", cfg().longValue("outposts.protect-minutes", 5));
+                "minutes", cfg().longValue("outposts.protect-minutes", 0));
         soundClan(winner, "outposts.captured-sound");
     }
 
@@ -683,6 +742,10 @@ public final class Outposts implements Listener {
 
     /** State text: {@code outpost-display.states[-upper].<phase>}. */
     public String state(String id, boolean upper) {
+        if (!open()) {
+            return Text.fill(gui().str("outpost-display." + (upper ? "states-upper." : "states.") + "closed",
+                    upper ? "&7ĐANG ĐÓNG" : "&7Đang đóng &8(mở lúc %open%)"), "open", plugin.events().nextOutpostClock());
+        }
         Phase ph = phase(id);
         String path = "outpost-display." + (upper ? "states-upper." : "states.") + ph.name().toLowerCase(Locale.ROOT);
         String def = switch (ph) {
@@ -710,10 +773,15 @@ public final class Outposts implements Listener {
             St s = states.get(z.id());
             if (s == null) continue;
             boolean prot = phase(z.id()) == Phase.PROTECTED;
+            boolean open = open();
             for (Player p : z.players()) {
                 UUID c = plugin.clanOf(p.getUniqueId());
                 String text;
-                if (prot && (c == null || !c.equals(s.owner))) {
+                if (!open) {
+                    text = Text.fill(gui().str("outpost-display.actionbar-closed",
+                                    "&6CỨ ĐIỂM &7➜ %name% &8| &fĐang đóng. Mở lúc &e%open% &8|"),
+                            "name", z.name(), "open", plugin.events().nextOutpostClock());
+                } else if (prot && (c == null || !c.equals(s.owner))) {
                     text = Text.fill(gui().str("outpost-display.actionbar-protected",
                                     "&6CỨ ĐIỂM &7➜ %name% &8| &fĐang được bảo vệ. Thử lại sau &e%time% &8|"),
                             "name", z.name(), "time", WeekClock.duration(protectLeft(z.id())));
