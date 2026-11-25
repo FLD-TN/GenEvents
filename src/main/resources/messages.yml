@@ -39,7 +39,7 @@ outpost-defended: '&#7CFC9A✔ Đã giữ được Cứ Điểm &e%name%&#7CFC9A
 # Bang giữ bị cướp về 0% (cả server): vẫn là chủ nhưng mất buff, các bang bắt đầu chiếm
 outpost-lost: '&#FF6B6B(!) Cứ Điểm &e%name% &#FF6B6Bcủa bang hội %owner% &#FF6B6Bđã bị cướp, tạm mất buff! Các bang có thể chiếm.'
 # Cho bang giữ khi mọi bang tấn công bị đẩy về 0%
-outpost-recovered: '&#7CFC9A✔ Đã giữ được Cứ Điểm &e%name%&#7CFC9A, buff hoạt động lại!'
+outpost-recovered: '&#7CFC9A✔ Đã đẩy lùi mọi bang đang chiếm Cứ Điểm &e%name%&#7CFC9A!'
 # Một bang bắt đầu chiếm outpost không chủ (cả server)
 outpost-claim-start: '&#FFD166(!) Bang hội %clan% &#FFD166đang bắt đầu chiếm Cứ Điểm &e%name%&#FFD166!'
 # Bang chiếm tới mốc config.yml outposts.claim-milestones (cả server). %percent% = mốc (25 / 50 / 75)
@@ -59,6 +59,9 @@ outpost-capture-leader: '&#7CFC9A✔ Chiếm thành công Cứ Điểm &e%name%&
 outpost-capture-vault: '&#7CFC9A✔ Chiếm thành công Cứ Điểm &e%name%&#7CFC9A! &fx%amount% %item% &#7CFC9Ađã vào Kho bang hội'
 outpost-hold-leader: '&#7CFC9A✔ Giữ thành công Cứ Điểm &e%name%&#7CFC9A! Nhận &fx%amount% %item%'
 outpost-hold-vault: '&#7CFC9A✔ Giữ thành công Cứ Điểm &e%name%&#7CFC9A! &fx%amount% %item% &#7CFC9Ađã vào Kho bang hội'
+# Chiếm / Giữ thành công Cứ Điểm không có quà (Ironwall, Bloodpeak, Goldrush). %name%
+outpost-capture-done: '&#7CFC9A✔ Chiếm thành công Cứ Điểm &e%name%&#7CFC9A!'
+outpost-hold-done: '&#7CFC9A✔ Giữ thành công Cứ Điểm &e%name%&#7CFC9A!'
 # Khung giờ Cứ Điểm (schedules.yml type OUTPOST). %minutes% %time% %next%
 outpost-reminder: '&fCác &6Cứ Điểm &fsẽ mở sau &6%time%&f!'
 outpost-open: '&fCác &6Cứ Điểm &fđã mở, kéo dài &6%minutes% phút&f!'

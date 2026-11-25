@@ -373,10 +373,7 @@ public final class Outposts implements Listener {
                     s.claims.clear();
                     plugin.points().kv("outpost-claims:" + z.id(), "");
                     plugin.points().kv("outpost-gapple:" + z.id(), String.valueOf(s.nextGapple));
-                    if (announce) {
-                        sendClan(s.owner, "outpost-recovered", "name", z.name());
-                        holdReward(z, s);
-                    }
+                    if (announce) holdReward(z, s);
                 } else {
                     s.claims.clear();
                     plugin.points().kv("outpost-claims:" + z.id(), "");
@@ -647,11 +644,11 @@ public final class Outposts implements Listener {
     }
 
     /**
-     * GAPPLE outpost just taken to 100%: the window owner taking it back = Giữ thành công, another clan = Chiếm thành
+     * Outpost just taken to 100% (every Cứ Điểm; only GAPPLE gives the apple): the window owner taking it back = Giữ thành công, another clan = Chiếm thành
      * công. One of each per outpost per window: passing it back and forth earns nothing more.
      */
     private void captureReward(Zones.Zone z, UUID clan) {
-        if (z.buff() != Zones.Buff.GAPPLE || clan == null) return;
+        if (clan == null) return;
         St s = st(z.id());
         if (clan.equals(s.windowOwner)) {
             holdReward(z, s);
@@ -660,21 +657,25 @@ public final class Outposts implements Listener {
         if (s.captureRewarded) return;
         s.captureRewarded = true;
         int n = cfg().integer("outposts.gapple.capture-amount", 1);
-        if (n > 0) {
+        if (z.buff() != Zones.Buff.GAPPLE || n <= 0) {
+            sendClan(clan, "outpost-capture-done", "name", z.name());
+        } else {
             give(clan, material("outposts.gapple.capture-item", Material.ENCHANTED_GOLDEN_APPLE), n, z.name(), false,
                     "outpost-capture");
         }
     }
 
     /**
-     * GAPPLE outpost held (Giữ thành công): the clan owning it when the window opened took it back to 100%, or still
+     * Outpost held (Giữ thành công; every Cứ Điểm, only GAPPLE gives the apple): the clan owning it when the window opened took it back to 100%, or still
      * owns it when the window closes (nobody took 100%). Once per window.
      */
     private void holdReward(Zones.Zone z, St s) {
-        if (z.buff() != Zones.Buff.GAPPLE || s.owner == null || !s.owner.equals(s.windowOwner) || s.holdRewarded) return;
+        if (s.owner == null || !s.owner.equals(s.windowOwner) || s.holdRewarded) return;
         s.holdRewarded = true;
         int n = cfg().integer("outposts.gapple.capture-amount", 1);
-        if (n > 0) {
+        if (z.buff() != Zones.Buff.GAPPLE || n <= 0) {
+            sendClan(s.owner, "outpost-hold-done", "name", z.name());
+        } else {
             give(s.owner, material("outposts.gapple.capture-item", Material.ENCHANTED_GOLDEN_APPLE), n, z.name(), false,
                     "outpost-hold");
         }
