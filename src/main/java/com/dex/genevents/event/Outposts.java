@@ -59,8 +59,9 @@ import java.util.UUID;
  * keeps the buffs and nobody attacks. When a window closes an owned outpost stays with its owner (only 100% takes
  * it); one without owner goes to the clan with the highest % (owner 25/11/2026, after a Thương Hội rule).
  * Players without a clan cannot enter the outpost area ({@code area} region, else the platform). The owner clan is
- * told every {@code alert-seconds} while attacked. GAPPLE outposts give the leader one Enchanted Golden Apple every
- * buff-value minutes held (full inventory or offline = Kho bang hội; full vault = kept and given later).
+ * told every {@code alert-seconds} while attacked. GAPPLE outposts give the leader a Golden Apple every buff-value
+ * minutes held and one Enchanted Golden Apple per window for a capture or a hold (full inventory or offline = Kho
+ * bang hội; full vault = kept and given later).
  */
 public final class Outposts implements Listener {
 
