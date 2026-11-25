@@ -202,7 +202,7 @@ games:
       type: outpost
       zone: watcher
       material: ENDER_EYE
-      name: '&#8FB8D9Ironwall'
+      name: '&#8FB8D9IRONWALL'
       warp: 'warp outpost'
       warp-text: '/warp outpost'
     abyss-outpost:
@@ -210,7 +210,7 @@ games:
       type: outpost
       zone: abyss
       material: CRYING_OBSIDIAN
-      name: '&#FF4D4DBloodpeak'
+      name: '&#FF4D4DBLOODPEAK'
       warp: 'warp outpost'
       warp-text: '/warp outpost'
     dragon-outpost:
@@ -218,7 +218,7 @@ games:
       type: outpost
       zone: dragon
       material: GILDED_BLACKSTONE
-      name: '&#FFD24CGoldrush'
+      name: '&#FFD24CGOLDRUSH'
       warp: 'warp outpost'
       warp-text: '/warp outpost'
     crystal-outpost:
@@ -226,7 +226,7 @@ games:
       type: outpost
       zone: crystal
       material: PINK_GLAZED_TERRACOTTA
-      name: '&#7CFC9ALifespring'
+      name: '&#7CFC9ALIFESPRING'
       warp: 'warp outpost'
       warp-text: '/warp outpost'
     gate-koth:
@@ -613,8 +613,12 @@ outpost-display:
     none:
       - '&7Không có'
   # Dòng của từng outpost trên scoreboard ngoài bệ (%genevents_outpost_<id>_line%). %name% %state% %owner% %percent% %x% %z%
-  scoreboard-line: '%name% %state% &7(%x%, %z%)'
-  # Như trên nhưng ngoài khung giờ Cứ Điểm: hiện bang đang giữ thay cho trạng thái Đang đóng
-  scoreboard-line-closed: '%name% %owner% &7(%x%, %z%)'
+  scoreboard-line: '%name% &7➜ %state%'
+  # Như trên nhưng ngoài khung giờ Cứ Điểm: hiện bang đang giữ (Vô Chủ nếu chưa có)
+  scoreboard-line-closed: '%name% &7➜ %owner%'
+  # %genevents_outpost_window%: ngoài khung = đếm ngược tới khung kế tiếp, trong khung = thời gian còn lại. %time%
+  window-line:
+    closed: '&fMở chiếm đóng sau: &e%time%'
+    open: '&aĐang diễn ra &7(còn %time%)'
   # BXH chiếm (%genevents_op_top_<n>_name%) khi chưa có bang ở hạng đó
   top-empty: '&7---'

@@ -12,7 +12,8 @@ import java.util.UUID;
  * {@code %genevents_points%} (this payout), {@code %genevents_total%}, {@code %genevents_period%},
  * {@code %genevents_next_koth%}, {@code %genevents_next_stronghold%}, {@code %genevents_next_treasure%},
  * {@code %genevents_next_outpost%} (time until the next Cứ Điểm window, "Đang diễn ra" while open),
- * {@code %genevents_next_outpost_clock%} (its clock time "12:00", "Đang diễn ra" while open), {@code %genevents_outpost_<id>%} (owner),
+ * {@code %genevents_next_outpost_clock%} (its clock time "12:00", "Đang diễn ra" while open),
+ * {@code %genevents_outpost_window%} (outpost-display.window-line: countdown to the window / time left in it), {@code %genevents_outpost_<id>%} (owner),
  * {@code %genevents_outpost_<id>_<name|owner|state|state_upper|percent|x|z|line>%}, {@code %genevents_op_<key>%} (the
  * outpost area the player is in, see {@link com.dex.genevents.event.Outposts#placeholder}),
  * {@code %genevents_koth_<near|active|zone|holder|time_left|top_<1-5>_name|top_<1-5>_time|my_rank|my_time|next|next_in>%}
@@ -72,6 +73,15 @@ public final class PapiHook extends PlaceholderExpansion {
         if (p.equals("next_koth")) return next(Zones.Type.KOTH);
         if (p.equals("next_stronghold")) return next(Zones.Type.STRONGHOLD);
         if (p.equals("next_treasure")) return next(Zones.Type.TREASURE);
+        if (p.equals("outpost_window")) {
+            long left = plugin.events().outpostWindowLeft();
+            boolean open = left > 0;
+            long ms = open ? left : plugin.events().untilOutpostWindow();
+            if (ms < 0) return "-";
+            return com.dex.gencore.util.Text.legacy(com.dex.gencore.util.Text.fill(plugin.gui().str(
+                    "outpost-display.window-line." + (open ? "open" : "closed"),
+                    open ? "&aĐang diễn ra &7(còn %time%)" : "&fMở chiếm đóng sau: &e%time%"), "time", WeekClock.duration(ms)));
+        }
         if (p.equals("next_outpost_clock")) {
             if (plugin.events().outpostWindowLeft() > 0) {
                 return com.dex.gencore.util.Text.legacy(plugin.gui().str("games.running-now", "&aĐang diễn ra"));
