@@ -17,3 +17,4 @@ __pycache__/
 
 # File config lấy từ server (chỉ để ở máy)
 ServerFile*/
+/GenEvents/

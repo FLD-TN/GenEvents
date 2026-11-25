@@ -1044,7 +1044,7 @@ public final class Outposts implements Listener {
 
     /**
      * {@code %genevents_op_<key>%}: the outpost area the player is in. here (true/false), name, owner, state,
-     * state_upper, percent, my_percent, claiming (true while clans claim it), reward_<n>, top_<n>_name, top_<n>_percent (with %).
+     * state_upper, percent, my_percent, claiming (true in the claim phase, contested too), reward_<n>, top_<n>_name, top_<n>_percent (with %).
      */
     public String placeholder(UUID player, String key) {
         Zones.Zone z = areaOf(player);
@@ -1082,8 +1082,11 @@ public final class Outposts implements Listener {
                 return pct(percent(z.id()));
             case "my_percent":
                 return pct(percentFor(z.id(), player));
-            case "claiming":
-                return String.valueOf(phase(z.id()) == Phase.CAPPING);
+            case "claiming": {
+                // claim phase, also while 2+ clans contest it (keeps the claim ranking scoreboard)
+                Phase ph = phase(z.id());
+                return String.valueOf(ph == Phase.CAPPING || ph == Phase.CONTESTED);
+            }
             default:
                 break;
         }
