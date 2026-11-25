@@ -194,10 +194,17 @@ public final class EventsTab implements MenuTab {
                 "capper", names.isEmpty() ? nobody : String.join("&7, ", names.subList(0, Math.min(3, names.size()))),
                 "owner", owner == null ? nobody : plugin.clanName(owner),
                 "held", owner == null || at <= 0 ? "-" : clock(System.currentTimeMillis() - at),
-                "x", l == null ? "?" : l.getBlockX(), "z", l == null ? "?" : l.getBlockZ(), "warp", c.str("warp-text", ""),
-                "reward", Text.fill(gui().str("games.rewards." + z.buff().name().toLowerCase(Locale.ROOT), "%value%"),
-                "value", Numbers.format(z.buffValue()))};
-        return Text.fill(gui().list("games.outpost-lore"), ph);
+                "x", l == null ? "?" : l.getBlockX(), "z", l == null ? "?" : l.getBlockZ(), "warp", c.str("warp-text", "")};
+        List<String> out = new java.util.ArrayList<>();
+        for (String line : Text.fill(gui().list("games.outpost-lore"), ph)) {
+            // %reward% = every reward line of the outpost (outpost-display.rewards, as on its hologram)
+            if (line.contains("%reward%")) {
+                for (String r : op.rewards(z)) out.add(line.replace("%reward%", r));
+            } else {
+                out.add(line);
+            }
+        }
+        return out;
     }
 
     private List<String> timed(Cfg c, String type) {

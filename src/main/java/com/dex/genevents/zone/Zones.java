@@ -163,7 +163,8 @@ public final class Zones {
                 "GenEvents - zones.yml: vùng sự kiện. Tạo bằng /ge pos1, /ge pos2, /ge zone create <id> <loại>.",
                 "type: KOTH / STRONGHOLD / OUTPOST / WARZONE / TREASURE. name: tên hiển thị.",
                 "Outpost: buff = DAMAGE_DEALT / DAMAGE_TAKEN (buff-value = %), GEN_MONEY (buff-value = hệ số, 2 = x2),",
-                "GAPPLE (buff-value = số phút giữa 2 lần Minh Chủ nhận táo vàng phù phép, túi đầy thì vào Kho bang hội).",
+                "GAPPLE (buff-value = số phút giữa 2 lần Minh Chủ nhận Golden Apple; chiếm được = x1 Enchanted Golden Apple;",
+                "túi đầy thì vào Kho bang hội).",
                 "Outpost: region = region WorldGuard của bệ chiếm (thay cho pos1/pos2), area = region WorldGuard của khu outpost",
                 "(đổi scoreboard, đẩy người không có bang). /ge zone region <id> <region>, /ge zone area <id> <region>."));
         for (Zone z : zones.values()) {

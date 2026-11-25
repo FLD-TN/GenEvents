@@ -937,3 +937,10 @@ team-menu.points.lore~8:
   - '&#FADD5D&l◦&#FADD5D &fThắng Warzone: &#FF6EC7+%warzone% điểm'
   - '&#FADD5D&l◦&#FADD5D &fHạ boss: &#FF6EC7+%boss% điểm'
   - '&#FADD5D&l◦&#FADD5D &fLên Level: &#FF6EC7+%level% điểm'
+buffs.gapple: 'Enchanted Golden Apple'
+games.rewards.gapple~4: '&a+1 &dEnchanted Golden Apple &fmỗi &e%value% phút &fgiữ Cứ Điểm'
+outpost-display.rewards.gapple~2:
+  - '&a+1 &dEnchanted Golden Apple &fmỗi'
+  - '&e%value% phút &fgiữ Cứ Điểm.'
+outpost-display.rewards.gen_money:
+  - '&a%value%x &ftiền từ Generators'

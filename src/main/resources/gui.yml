@@ -12,7 +12,7 @@ buffs:
   damage_dealt: '+% sát thương gây ra'
   damage_taken: '-% sát thương nhận từ kẻ địch'
   gen_money: 'Hệ số tiền từ Generators'
-  gapple: 'Enchanted Golden Apple'
+  gapple: 'Golden Apple'
   none: 'Không có'
 
 tabs:
@@ -105,7 +105,7 @@ games:
     damage_dealt: '&a+%value%% &fsát thương lên kẻ địch'
     damage_taken: '&c-%value%% &fsát thương nhận từ kẻ địch'
     gen_money: '&a%value%x &ftiền từ Generators'
-    gapple: '&a+1 &dEnchanted Golden Apple &fmỗi &e%value% phút &fgiữ Cứ Điểm'
+    gapple: '&a+1 &eGolden Apple &fmỗi &e%value% phút &fgiữ Cứ Điểm'
     none: '&7Không có'
   types:
     koth: 'KOTH'
@@ -586,17 +586,23 @@ outpost-display:
     - ''
     - '&#FFAA00Phần thưởng:'
     - '%reward%'
-  # Phần thưởng theo buff của outpost (holo, %genevents_op_reward_<n>%). %value% = buff-value
+  # Tên vật phẩm trong tin nhắn táo của Cứ Điểm (%item%)
+  items:
+    GOLDEN_APPLE: '&eGolden Apple'
+    ENCHANTED_GOLDEN_APPLE: '&dEnchanted Golden Apple'
+  # Phần thưởng theo buff (holo, menu Sự kiện, %genevents_op_reward_<n>%). %value% = buff-value,
+  # %bonus% = (buff-value - 1) x 100 (GEN_MONEY 1.15 = +15)
   rewards:
     gapple:
-      - '&a+1 &dEnchanted Golden Apple &fmỗi'
-      - '&e%value% phút &fgiữ Cứ Điểm.'
+      - '&a+1 &eGolden Apple &fmỗi &e%value% phút'
+      - '&a+1 &dEnchanted Golden Apple'
+      - '&fmỗi lần chiếm được.'
     damage_dealt:
       - '&a+%value%% &fsát thương lên kẻ địch'
     damage_taken:
       - '&c-%value%% &fsát thương nhận từ kẻ địch'
     gen_money:
-      - '&a%value%x &ftiền từ Generators'
+      - '&a+%bonus%% &ftiền từ Generators'
     none:
       - '&7Không có'
   # Dòng của từng outpost trên scoreboard ngoài bệ (%genevents_outpost_<id>_line%). %name% %state% %owner% %percent% %x% %z%

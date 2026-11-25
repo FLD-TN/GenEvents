@@ -350,6 +350,7 @@ public final class Outposts implements Listener {
                 if (!top.isEmpty() && top.get(0).getValue().pct >= win) {
                     UUID winner = top.get(0).getKey();
                     setOwner(z, s, winner);
+                    captureReward(z, winner);
                     if (announce) {
                         plugin.messages().broadcast("outpost-captured", "name", z.name(), "clan", plugin.clanName(winner),
                                 "minutes", cfg().longValue("outposts.protect-minutes", 0));
@@ -567,6 +568,7 @@ public final class Outposts implements Listener {
         plugin.messages().broadcast("outpost-captured", "name", z.name(), "clan", plugin.clanName(winner),
                 "minutes", cfg().longValue("outposts.protect-minutes", 0));
         soundClan(winner, "outposts.captured-sound");
+        captureReward(z, winner);
     }
 
     /** The owner (claim phase) hears every alert-seconds who is claiming it and how far the leader is. */
@@ -620,31 +622,51 @@ public final class Outposts implements Listener {
         if (now < s.nextGapple) return;
         s.nextGapple = now + gappleEvery(z);
         plugin.points().kv("outpost-gapple:" + z.id(), String.valueOf(s.nextGapple));
-        give(s.owner, 1, z.name(), false);
+        give(s.owner, material("outposts.gapple.item", Material.GOLDEN_APPLE),
+                Math.max(1, cfg().integer("outposts.gapple.amount", 1)), z.name(), false);
     }
 
-    /** Leader's inventory, else Kho bang hội, else kept for later ({@code outpost-owed:<clan>}). */
-    private void give(UUID clan, int amount, String from, boolean retry) {
+    /** GAPPLE outpost just captured: the capture reward (x1 Enchanted Golden Apple). */
+    private void captureReward(Zones.Zone z, UUID clan) {
+        if (z.buff() != Zones.Buff.GAPPLE || clan == null) return;
+        int n = cfg().integer("outposts.gapple.capture-amount", 1);
+        if (n > 0) give(clan, material("outposts.gapple.capture-item", Material.ENCHANTED_GOLDEN_APPLE), n, z.name(), false);
+    }
+
+    private Material material(String path, Material def) {
+        Material m = Material.matchMaterial(cfg().str(path, def.name()));
+        return m == null || !m.isItem() ? def : m;
+    }
+
+    /** Display name of a reward item: outpost-display.items.<MATERIAL>. */
+    private String itemName(Material m) {
+        return gui().str("outpost-display.items." + m.name(), m == Material.ENCHANTED_GOLDEN_APPLE ? "&dEnchanted Golden Apple"
+                : m == Material.GOLDEN_APPLE ? "&eGolden Apple" : "&f" + m.name());
+    }
+
+    /** Leader's inventory, else Kho bang hội, else kept for later ({@code outpost-owed:<clan>:<MATERIAL>}). */
+    private void give(UUID clan, Material item, int amount, String from, boolean retry) {
         Clan c = plugin.clan(clan).orElse(null);
         if (c == null) return;
         Player leader = Bukkit.getPlayer(c.leader());
+        String name = itemName(item);
         int left = amount;
         if (leader != null) {
-            var rest = leader.getInventory().addItem(new ItemStack(Material.ENCHANTED_GOLDEN_APPLE, left)).values();
+            var rest = leader.getInventory().addItem(new ItemStack(item, left)).values();
             int given = left - rest.stream().mapToInt(ItemStack::getAmount).sum();
             left -= given;
-            if (given > 0) plugin.messages().send(leader, "outpost-gapple-leader", "name", from, "amount", given);
+            if (given > 0) plugin.messages().send(leader, "outpost-gapple-leader", "name", from, "amount", given, "item", name);
         }
         if (left > 0) {
-            ItemStack rest = plugin.clanService().depositVault(clan, new ItemStack(Material.ENCHANTED_GOLDEN_APPLE, left));
+            ItemStack rest = plugin.clanService().depositVault(clan, new ItemStack(item, left));
             int stored = left - (rest == null ? 0 : rest.getAmount());
             left -= stored;
-            if (stored > 0) sendClan(clan, "outpost-gapple-vault", "name", from, "amount", stored);
+            if (stored > 0) sendClan(clan, "outpost-gapple-vault", "name", from, "amount", stored, "item", name);
         }
         if (left > 0) {
-            String key = "outpost-owed:" + clan;
+            String key = "outpost-owed:" + clan + ":" + item.name();
             long owed = num(plugin.points().kv(key));
-            if (owed == 0 && !retry) sendClan(clan, "outpost-gapple-full", "name", from);
+            if (owed == 0 && !retry) sendClan(clan, "outpost-gapple-full", "name", from, "item", name);
             plugin.points().kv(key, String.valueOf(owed + left));
         }
     }
@@ -652,12 +674,24 @@ public final class Outposts implements Listener {
     /** Every minute: apples that did not fit before go to the leader / vault when there is room now. */
     private void owed() {
         for (Clan c : plugin.clanService().clans()) {
-            String key = "outpost-owed:" + c.uuid();
-            long owed = num(plugin.points().kv(key));
-            if (owed <= 0) continue;
-            int batch = (int) Math.min(owed, 64);
-            plugin.points().kv(key, String.valueOf(owed - batch));
-            give(c.uuid(), batch, "outpost", true);
+            // older jars kept Enchanted Golden Apples under outpost-owed:<clan>
+            String old = "outpost-owed:" + c.uuid();
+            long legacy = num(plugin.points().kv(old));
+            if (legacy > 0) {
+                String key = old + ":" + Material.ENCHANTED_GOLDEN_APPLE.name();
+                plugin.points().kv(key, String.valueOf(num(plugin.points().kv(key)) + legacy));
+                plugin.points().kv(old, "");
+            }
+            for (Material m : new Material[]{Material.GOLDEN_APPLE, Material.ENCHANTED_GOLDEN_APPLE,
+                    material("outposts.gapple.item", Material.GOLDEN_APPLE),
+                    material("outposts.gapple.capture-item", Material.ENCHANTED_GOLDEN_APPLE)}) {
+                String key = "outpost-owed:" + c.uuid() + ":" + m.name();
+                long owed = num(plugin.points().kv(key));
+                if (owed <= 0) continue;
+                int batch = (int) Math.min(owed, 64);
+                plugin.points().kv(key, String.valueOf(owed - batch));
+                give(c.uuid(), m, batch, "Cứ Điểm", true);
+            }
         }
     }
 
@@ -765,7 +799,10 @@ public final class Outposts implements Listener {
     /** Reward lines of an outpost ({@code outpost-display.rewards.<buff>}, %value%). */
     public List<String> rewards(Zones.Zone z) {
         String v = com.dex.gencore.util.Numbers.format(z.buffValue());
-        return Text.fill(gui().list("outpost-display.rewards." + z.buff().name().toLowerCase(Locale.ROOT)), "value", v);
+        // GEN_MONEY 1.15 = +15%
+        String bonus = com.dex.gencore.util.Numbers.format(Math.round((z.buffValue() - 1) * 1000) / 10.0);
+        return Text.fill(gui().list("outpost-display.rewards." + z.buff().name().toLowerCase(Locale.ROOT)),
+                "value", v, "bonus", bonus);
     }
 
     private void actionbars() {
