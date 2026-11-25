@@ -56,6 +56,15 @@ public final class PapiHook extends PlaceholderExpansion {
         return true;
     }
 
+    /** "x giờ x phút" / "x phút", the last 60 seconds counted down one by one ("60 giây", "59 giây"...). */
+    static String windowTime(long ms) {
+        long secs = (ms + 999) / 1000;
+        if (secs <= 60) return secs + " giây";
+        long h = secs / 3600;
+        long m = (secs % 3600) / 60;
+        return h > 0 ? h + " giờ " + m + " phút" : m + " phút";
+    }
+
     private String next(Zones.Type t) {
         long ms = plugin.events().untilNextOf(t);
         return ms < 0 ? "-" : WeekClock.duration(ms);
@@ -80,7 +89,7 @@ public final class PapiHook extends PlaceholderExpansion {
             if (ms < 0) return "-";
             return com.dex.gencore.util.Text.legacy(com.dex.gencore.util.Text.fill(plugin.gui().str(
                     "outpost-display.window-line." + (open ? "open" : "closed"),
-                    open ? "&aĐang diễn ra &7(còn %time%)" : "&fMở chiếm đóng sau: &e%time%"), "time", WeekClock.duration(ms)));
+                    open ? "&aĐang diễn ra &7(còn %time%)" : "&fMở chiếm đóng sau: &e%time%"), "time", windowTime(ms)));
         }
         if (p.equals("next_outpost_clock")) {
             if (plugin.events().outpostWindowLeft() > 0) {

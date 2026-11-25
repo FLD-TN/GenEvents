@@ -955,3 +955,7 @@ games.items.dragon-outpost.name~2: '&#FFD24CGoldrush'
 games.items.crystal-outpost.name~2: '&#7CFC9ALifespring'
 outpost-display.scoreboard-line: '%name% %state% &7(%x%, %z%)'
 outpost-display.scoreboard-line-closed: '%name% %owner% &7(%x%, %z%)'
+outpost-display.rewards.gapple~4:
+  - '&a+1 &eGolden Apple &fmỗi &e%value% phút'
+  - '&a+1 &dEnchanted Golden Apple'
+  - '&fmỗi lần chiếm / giữ thành công.'

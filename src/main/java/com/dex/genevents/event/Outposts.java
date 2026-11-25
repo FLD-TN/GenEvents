@@ -1044,7 +1044,7 @@ public final class Outposts implements Listener {
 
     /**
      * {@code %genevents_op_<key>%}: the outpost area the player is in. here (true/false), name, owner, state,
-     * state_upper, percent, my_percent, claiming (true in the claim phase, contested too), reward_<n>, top_<n>_name, top_<n>_percent (with %).
+     * state_upper, percent, my_percent, status, sbreward_<n>, claiming (true in the claim phase, contested too), reward_<n>, top_<n>_name, top_<n>_percent (with %).
      */
     public String placeholder(UUID player, String key) {
         Zones.Zone z = areaOf(player);
@@ -1085,6 +1085,12 @@ public final class Outposts implements Listener {
                 return pct(percent(z.id()));
             case "my_percent":
                 return pct(percentFor(z.id(), player));
+            case "status":
+                // closed: no % (meaningless outside the window)
+                return Text.legacy(open()
+                        ? Text.fill(gui().str("outpost-display.status-open", "%state% &7%percent%%"),
+                                "state", state(z.id(), false), "percent", pct(percentFor(z.id(), player)))
+                        : gui().str("outpost-display.status-closed", "&7Đang đóng"));
             case "claiming": {
                 // claim phase, also while 2+ clans contest it (keeps the claim ranking scoreboard)
                 Phase ph = phase(z.id());
@@ -1092,6 +1098,15 @@ public final class Outposts implements Listener {
             }
             default:
                 break;
+        }
+        if (key.startsWith("sbreward_")) {
+            int n = parse(key.substring(9));
+            String v = com.dex.gencore.util.Numbers.format(z.buffValue());
+            String bonus = com.dex.gencore.util.Numbers.format(Math.round((z.buffValue() - 1) * 1000) / 10.0);
+            List<String> r = Text.fill(gui().list("outpost-display.scoreboard-rewards." + z.buff().name().toLowerCase(Locale.ROOT)),
+                    "value", v, "bonus", bonus);
+            if (r.isEmpty()) r = rewards(z).stream().map(l -> "&#FFD166• " + l).toList();
+            return n >= 1 && n <= r.size() ? Text.legacy(r.get(n - 1)) : "";
         }
         if (key.startsWith("reward_")) {
             int n = parse(key.substring(7));
