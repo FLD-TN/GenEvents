@@ -42,13 +42,12 @@ import java.util.UUID;
 /**
  * Outposts (owner 24/11/2026, after Pika GenPvP), always open, ticked every server tick. Percentages are kept in
  * hundredths ({@link #FULL} = 100.00%).
- * Each side counts at most {@code max-counted} (3) players on the platform.
  * <ul>
- *   <li><b>Đang cướp</b>: the owner's % changes by -(attackers, max 3) + (owner members, max 3) times
- *   {@code capture-percent-per-second} each second (attackers of any clans together). Nobody attacking: back to
- *   100% at once. 0% = claim phase.</li>
+ *   <li><b>Đang cướp</b>: the owner's % drops {@code rob-percent-per-player} (2) each second for every player on the
+ *   platform not in the owner clan (any clans together, max {@code rob-max-players} = 5). Owner members never raise
+ *   it: they must push the robbers off. Nobody robbing: back to 100% at once. 0% = claim phase.</li>
  *   <li><b>Đang chiếm</b>: the owner keeps the outpost but has no buffs (no damage / money buff, no points, the gapple
- *   timer stops). Every attacking clan has its own %: +(its members, max 3) - (owner members, max 3) times
+ *   timer stops). Every attacking clan has its own %: +(its members, max-counted 3) - (owner members, max 3) times
  *   {@code claim-percent-per-second}, never below 0; away from the platform it only loses (owner members, and after
  *   {@code claim-decay-after-seconds} also the decay), 0% = gone. The first clan at 100% takes it (same tick: the
  *   clan that started first). Every attacking clan back at 0% and none on the platform: the owner holds it again.
@@ -397,7 +396,7 @@ public final class Outposts implements Listener {
         tick++;
         long now = System.currentTimeMillis();
         boolean open = open();
-        int capRate = rate("outposts.capture-percent-per-second");
+        int capRate = rate("outposts.rob-percent-per-player", 2.0);
         int claimRate = rate("outposts.claim-percent-per-second");
         boolean second = tick % 20 == 0;
         for (Zones.Zone z : zones()) {
@@ -444,7 +443,11 @@ public final class Outposts implements Listener {
 
     /** % per second from config -> hundredths per tick. */
     private int rate(String path) {
-        return (int) Math.max(1, Math.round(cfg().num(path, 1.0) * 100 / 20));
+        return rate(path, 1.0);
+    }
+
+    private int rate(String path, double def) {
+        return (int) Math.max(1, Math.round(cfg().num(path, def) * 100 / 20));
     }
 
     private void attack(Zones.Zone z, St s, Map<UUID, List<Player>> byClan, int rate, long now) {
@@ -454,10 +457,8 @@ public final class Outposts implements Listener {
             return;
         }
         int attackers = 0;
-        int defenders = 0;
         for (Map.Entry<UUID, List<Player>> e : byClan.entrySet()) {
-            if (e.getKey().equals(s.owner)) defenders += e.getValue().size();
-            else attackers += e.getValue().size();
+            if (!e.getKey().equals(s.owner)) attackers += e.getValue().size();
         }
         if (attackers == 0) {
             if (s.ownerPct < FULL && !s.attackers.isEmpty()) sendClan(s.owner, "outpost-defended", "name", z.name());
@@ -471,9 +472,9 @@ public final class Outposts implements Listener {
             sendClan(c, "outpost-attack-start", "name", z.name(), "owner", plugin.clanName(s.owner));
             soundClan(c, "outposts.attack-sound");
         }
-        int max = maxCounted();
-        int net = Math.min(attackers, max) - Math.min(defenders, max);
-        s.ownerPct = Math.max(0, Math.min(FULL, s.ownerPct - net * rate));
+        // every robber counts (any clans, max rob-max-players); the owner's members never raise it back
+        int net = Math.min(attackers, Math.max(1, cfg().integer("outposts.rob-max-players", 5)));
+        s.ownerPct = Math.max(0, s.ownerPct - net * rate);
         long every = Math.max(1, cfg().longValue("outposts.alert-seconds", 15)) * 1000L;
         if (fresh || now - s.lastAlert >= every) {
             s.lastAlert = now;
