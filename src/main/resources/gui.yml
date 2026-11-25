@@ -614,5 +614,7 @@ outpost-display:
       - '&7Không có'
   # Dòng của từng outpost trên scoreboard ngoài bệ (%genevents_outpost_<id>_line%). %name% %state% %owner% %percent% %x% %z%
   scoreboard-line: '%name% %state% &7(%x%, %z%)'
+  # Như trên nhưng ngoài khung giờ Cứ Điểm: hiện bang đang giữ thay cho trạng thái Đang đóng
+  scoreboard-line-closed: '%name% %owner% &7(%x%, %z%)'
   # BXH chiếm (%genevents_op_top_<n>_name%) khi chưa có bang ở hạng đó
   top-empty: '&7---'

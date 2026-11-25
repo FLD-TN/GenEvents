@@ -1061,7 +1061,10 @@ public final class Outposts implements Listener {
         }
         if (field.equals("line")) {
             Location c = z.center();
-            return Text.legacy(Text.fill(gui().str("outpost-display.scoreboard-line", "%name% %state% &7(%x%, %z%)"),
+            // outside the window: who holds it instead of "Đang đóng" on every line
+            String line = open() ? gui().str("outpost-display.scoreboard-line", "%name% %state% &7(%x%, %z%)")
+                    : gui().str("outpost-display.scoreboard-line-closed", "%name% %owner% &7(%x%, %z%)");
+            return Text.legacy(Text.fill(line,
                     "name", z.name(), "state", state(z.id(), false), "owner", ownerName(z.id()),
                     "percent", pct(percent(z.id())), "x", c == null ? "?" : c.getBlockX(), "z", c == null ? "?" : c.getBlockZ()));
         }
