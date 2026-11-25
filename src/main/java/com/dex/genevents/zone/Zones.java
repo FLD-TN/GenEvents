@@ -197,7 +197,7 @@ public final class Zones {
                 Math.min(a.getBlockX(), b.getBlockX()), Math.min(a.getBlockY(), b.getBlockY()),
                 Math.min(a.getBlockZ(), b.getBlockZ()), Math.max(a.getBlockX(), b.getBlockX()),
                 Math.max(a.getBlockY(), b.getBlockY()), Math.max(a.getBlockZ(), b.getBlockZ()),
-                type == Type.OUTPOST ? Buff.DAMAGE_DEALT : Buff.NONE, type == Type.OUTPOST ? 4 : 0);
+                type == Type.OUTPOST ? Buff.DAMAGE_DEALT : Buff.NONE, type == Type.OUTPOST ? 5 : 0);
         zones.put(id, z);
         save();
         return z;
