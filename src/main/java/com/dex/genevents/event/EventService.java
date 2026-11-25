@@ -349,6 +349,7 @@ public final class EventService {
         }
         if (open && !windowWasOpen) {
             long minutes = (left + 59_999) / 60_000;
+            plugin.outposts().windowOpened();
             plugin.messages().broadcast("outpost-open", "minutes", minutes);
             for (Player p : Bukkit.getOnlinePlayers()) plugin.messages().title(p, "outpost-open-title", "minutes", minutes);
         } else if (!open && windowWasOpen) {

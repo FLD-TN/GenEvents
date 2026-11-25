@@ -944,3 +944,7 @@ outpost-display.rewards.gapple~2:
   - '&e%value% phút &fgiữ Cứ Điểm.'
 outpost-display.rewards.gen_money:
   - '&a%value%x &ftiền từ Generators'
+outpost-display.rewards.gapple~3:
+  - '&a+1 &eGolden Apple &fmỗi &e%value% phút'
+  - '&a+1 &dEnchanted Golden Apple'
+  - '&fmỗi lần chiếm được.'

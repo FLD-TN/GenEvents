@@ -54,6 +54,11 @@ outpost-need-clan: '&cBạn cần có bang hội để vào khu vực này &c(&e
 outpost-gapple-leader: '&#7CFC9A✔ Nhận &fx%amount% %item% &#7CFC9Atừ Cứ Điểm &e%name%'
 outpost-gapple-vault: '&#7CFC9A✔ &fx%amount% %item% &#7CFC9Atừ Cứ Điểm &e%name% &#7CFC9Ađã vào Kho bang hội'
 outpost-gapple-full: '&#FF6B6B✘ Túi Minh Chủ và Kho bang hội đều đầy, %item% &#FF6B6Btừ Cứ Điểm &e%name% &#FF6B6Bsẽ được gửi lại sau'
+# Chiếm được / giữ thành công Cứ Điểm GAPPLE (config outposts.gapple.capture-item). %name% %amount% %item%
+outpost-capture-leader: '&#7CFC9A✔ Chiếm thành công Cứ Điểm &e%name%&#7CFC9A! Nhận &fx%amount% %item%'
+outpost-capture-vault: '&#7CFC9A✔ Chiếm thành công Cứ Điểm &e%name%&#7CFC9A! &fx%amount% %item% &#7CFC9Ađã vào Kho bang hội'
+outpost-hold-leader: '&#7CFC9A✔ Giữ thành công Cứ Điểm &e%name%&#7CFC9A! Nhận &fx%amount% %item%'
+outpost-hold-vault: '&#7CFC9A✔ Giữ thành công Cứ Điểm &e%name%&#7CFC9A! &fx%amount% %item% &#7CFC9Ađã vào Kho bang hội'
 # Khung giờ Cứ Điểm (schedules.yml type OUTPOST). %minutes% %time% %next%
 outpost-reminder: '&fCác &6Cứ Điểm &fsẽ mở sau &6%time%&f!'
 outpost-open: '&fCác &6Cứ Điểm &fđã mở, kéo dài &6%minutes% phút&f!'
