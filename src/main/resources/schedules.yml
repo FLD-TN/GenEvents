@@ -31,11 +31,11 @@ schedules:
     every-minutes-after-end: 220
     first-minutes: 60
     minutes: 20
-  # Treasure Room: mở lại 225 phút sau khi lần trước kết thúc (1 vòng 4 tiếng = 6 lần / ngày)
+  # Treasure Room: mở lại 190 phút sau khi lần trước kết thúc (1 vòng khoảng 3 tiếng 25 phút = 7 lần / ngày)
   treasure:
     type: START
     zone: treasure
-    every-minutes-after-end: 225
+    every-minutes-after-end: 190
     first-minutes: 30
     minutes: 15
   warzone:
