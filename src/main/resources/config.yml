@@ -84,23 +84,23 @@ treasure:
 
 # Cứ Điểm (owner 24/11/2026): luôn mở, không theo lịch. Tính theo tick, % hiện 2 chữ số thập phân.
 # - Đang cướp: mỗi người không thuộc bang giữ đứng trên bệ trừ rob-percent-per-player %/giây (bang nào cũng được,
-#   cộng chung, tối đa rob-max-players người). Người bang giữ không làm tăng lại, phải đuổi kẻ cướp ra khỏi bệ.
+#   cộng chung, rob-max-players 0 = không giới hạn). Người bang giữ không làm tăng lại, phải đuổi kẻ cướp ra khỏi bệ.
 #   Không còn ai cướp: về lại 100%. Về 0%: sang giai đoạn chiếm.
 # - Đang chiếm (trung lập, hiện Vô Chủ; Cứ Điểm không chủ vào thẳng giai đoạn này): mọi bang, kể cả chủ cũ, có %
 #   riêng từ 0%. Chỉ khi trên bệ còn đúng 1 bang thì bang đó + claim-percent-per-second %/giây; từ 2 bang trở lên =
 #   Đang tranh chấp, không ai tăng. % không bao giờ giảm trong khung. Bang đạt 100% trước thắng, khoá tới hết khung.
 # - Đã chiếm: được bảo vệ protect-minutes phút, không ai cướp được (0 = không bảo vệ).
 # Khung giờ (schedules.yml type OUTPOST): chỉ cướp / chiếm được trong khung; trong khung không bang nào có buff.
-# Hết khung: chưa bị cướp về 0% thì chủ cũ giữ; đang chiếm thì bang có % cao nhất thắng (bằng % chủ cũ hoặc không ai
-# có % = chủ cũ giữ). Chủ lúc mở khung giữ được = Giữ thành công, bang khác = Chiếm thành công.
+# Hết khung: chưa bị cướp về 0% thì chủ cũ giữ; đang chiếm thì bang có % cao nhất thắng (bằng % chủ cũ = chủ cũ giữ;
+# không bang nào có % = Cứ Điểm thành trung lập, khung sau vào thẳng giai đoạn chiếm). Chủ lúc mở khung giữ được = Giữ thành công, bang khác = Chiếm thành công.
 # Người không có bang không vào được khu (area của vùng, /ge zone area). Bệ / khu dùng region WorldGuard:
 # /ge zone region <id> <region>, /ge zone area <id> <region>.
 outposts:
   # Sang tuần mới thì mọi outpost về không chủ
   reset-weekly: false
-  # Giai đoạn cướp: % mỗi giây cho mỗi người cướp, tối đa rob-max-players người (2 x 5 = 10%/giây)
+  # Giai đoạn cướp: % mỗi giây cho mỗi người cướp; rob-max-players = tối đa bao nhiêu người được tính (0 = không giới hạn)
   rob-percent-per-player: 2.0
-  rob-max-players: 5
+  rob-max-players: 0
   # Giai đoạn chiếm: % mỗi giây khi bệ chỉ còn 1 bang
   claim-percent-per-second: 1.0
   # Báo chat cả server khi 1 bang chiếm tới các mốc % này

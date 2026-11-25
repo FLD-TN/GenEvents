@@ -44,7 +44,7 @@ import java.util.UUID;
  * hundredths ({@link #FULL} = 100.00%).
  * <ul>
  *   <li><b>Đang cướp</b>: the owner's % drops {@code rob-percent-per-player} (2) each second for every player on the
- *   platform not in the owner clan (any clans together, max {@code rob-max-players} = 5). Owner members never raise
+ *   platform not in the owner clan (any clans together, {@code rob-max-players} 0 = no limit). Owner members never raise
  *   it: they must push the robbers off. Nobody robbing: back to 100% at once. 0% = claim phase.</li>
  *   <li><b>Đang chiếm</b> (neutral, shown as Vô Chủ; an outpost without owner starts here): every clan, the old owner
  *   too, has its own %. Only a clan standing alone on the platform gains {@code claim-percent-per-second}; 2+ clans =
@@ -54,8 +54,8 @@ import java.util.UUID;
  * </ul>
  * With an OUTPOST schedule in schedules.yml the outposts can only be fought in its windows; outside them the owner
  * keeps the buffs and nobody attacks, inside them nobody has the buffs. When a window closes: never robbed = the
- * owner keeps it; in the claim phase the highest % wins (same % as the old owner, or nobody has any = the old owner
- * keeps it). The window owner keeping it = Giữ thành công, another clan = Chiếm thành công (owner 25/11/2026).
+ * owner keeps it; in the claim phase the highest % wins (same % as the old owner = the old owner keeps it; nobody
+ * has any % = neutral, the next window starts with the claim phase). The window owner keeping it = Giữ thành công, another clan = Chiếm thành công (owner 25/11/2026).
  * Players without a clan cannot enter the outpost area ({@code area} region, else the platform). The owner clan is
  * told every {@code alert-seconds} while attacked. GAPPLE outposts give the leader a Golden Apple every buff-value
  * minutes held and one Enchanted Golden Apple per window for a capture or a hold (full inventory or offline = Kho
@@ -365,14 +365,19 @@ public final class Outposts implements Listener {
                 // claim phase: the highest % wins; same % as the old owner / nobody has any = the old owner keeps it;
                 // same % between other clans = who started first
                 List<Map.Entry<UUID, Claim>> top = top(z.id());
-                UUID winner = s.owner;
+                UUID winner = null;
                 if (!top.isEmpty() && top.get(0).getValue().pct > 0) {
                     Claim own = s.owner == null ? null : s.claims.get(s.owner);
                     winner = own != null && own.pct >= top.get(0).getValue().pct ? s.owner : top.get(0).getKey();
                 }
                 if (winner == null) {
+                    // robbed, then nobody claimed anything: the outpost becomes neutral (next window: claim at once)
+                    UUID old = s.owner;
+                    if (old != null) setOwner(z, s, null);
                     s.claims.clear();
                     plugin.points().kv("outpost-claims:" + z.id(), "");
+                    if (announce && old != null) plugin.messages().broadcast("outpost-neutral", "name", z.name(),
+                            "owner", plugin.clanName(old));
                 } else if (announce) {
                     win(z, s, winner, false);
                 } else {
@@ -480,8 +485,9 @@ public final class Outposts implements Listener {
             sendClan(c, "outpost-attack-start", "name", z.name(), "owner", plugin.clanName(s.owner));
             soundClan(c, "outposts.attack-sound");
         }
-        // every robber counts (any clans, max rob-max-players); the owner's members never raise it back
-        int net = Math.min(attackers, Math.max(1, cfg().integer("outposts.rob-max-players", 5)));
+        // every robber counts (any clans, rob-max-players 0 = no limit); the owner's members never raise it back
+        int cap = cfg().integer("outposts.rob-max-players", 0);
+        int net = cap > 0 ? Math.min(attackers, cap) : attackers;
         s.ownerPct = Math.max(0, s.ownerPct - net * rate);
         long every = Math.max(1, cfg().longValue("outposts.alert-seconds", 15)) * 1000L;
         if (fresh || now - s.lastAlert >= every) {
