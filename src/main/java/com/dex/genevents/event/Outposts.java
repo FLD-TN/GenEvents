@@ -56,8 +56,8 @@ import java.util.UUID;
  *   <li><b>Đã chiếm</b>: {@code protect-minutes} of protection (0 = none), then open again.</li>
  * </ul>
  * With an OUTPOST schedule in schedules.yml the outposts can only be fought in its windows; outside them the owner
- * keeps the buffs and nobody attacks. When a window closes: a claiming clan at {@code outposts.window-win-percent}
- * (50) or more takes it, else the owner keeps it (claims cleared).
+ * keeps the buffs and nobody attacks. When a window closes an owned outpost stays with its owner (only 100% takes
+ * it); one without owner goes to the clan with the highest % (owner 25/11/2026, after a Thương Hội rule).
  * Players without a clan cannot enter the outpost area ({@code area} region, else the platform). The owner clan is
  * told every {@code alert-seconds} while attacked. GAPPLE outposts give the leader one Enchanted Golden Apple every
  * buff-value minutes held (full inventory or offline = Kho bang hội; full vault = kept and given later).
@@ -336,11 +336,10 @@ public final class Outposts implements Listener {
     }
 
     /**
-     * A Cứ Điểm window closed: attacks stop (owner back to 100%); a claim at window-win-percent or more takes the
-     * outpost, else the owner keeps it. {@code announce}: messages (false at start-up for a window the server missed).
+     * A Cứ Điểm window closed: attacks stop (owner back to 100%); an owned outpost stays with its owner, one without
+     * owner goes to the highest claim. {@code announce}: messages (false at start-up for a window the server missed).
      */
     public void windowClosed(boolean announce) {
-        int win = (int) Math.round(Math.max(0, Math.min(100, cfg().num("outposts.window-win-percent", 50))) * 100);
         List<String> lines = new ArrayList<>();
         for (Zones.Zone z : zones()) {
             St s = st(z.id());
@@ -349,7 +348,9 @@ public final class Outposts implements Listener {
                 s.attackers.clear();
             } else {
                 List<Map.Entry<UUID, Claim>> top = top(z.id());
-                if (!top.isEmpty() && top.get(0).getValue().pct >= win) {
+                // owned: only a full 100% (taken at once in the window) changes the owner, so the owner keeps it;
+                // no owner: the clan with the highest % takes it (same %: who started first)
+                if (s.owner == null && !top.isEmpty() && top.get(0).getValue().pct > 0) {
                     UUID winner = top.get(0).getKey();
                     setOwner(z, s, winner);
                     captureReward(z, winner);
@@ -646,7 +647,7 @@ public final class Outposts implements Listener {
 
     /**
      * GAPPLE outpost held: the owner pushed every claim back, or the window closed with claims under
-     * window-win-percent. Same reward as a capture, once per window.
+     * nobody reaching 100% before it closed. Same reward as a capture, once per window.
      */
     private void holdReward(Zones.Zone z, St s) {
         if (z.buff() != Zones.Buff.GAPPLE || s.owner == null || s.holdRewarded) return;

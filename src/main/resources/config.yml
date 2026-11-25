@@ -93,7 +93,7 @@ treasure:
 #   trên bệ: bang giữ giữ được, buff hoạt động lại.
 # - Đã chiếm: được bảo vệ protect-minutes phút, không ai cướp được (0 = không bảo vệ).
 # Khung giờ (schedules.yml type OUTPOST): chỉ cướp / chiếm được trong khung; ngoài khung bang giữ hưởng buff bình thường.
-# Hết khung: bang chiếm có >= window-win-percent % chiếm được, không thì bang giữ cũ giữ được.
+# Hết khung: Cứ Điểm có chủ mà không bang nào đạt 100% thì chủ cũ giữ tiếp; Cứ Điểm vô chủ về tay bang có % cao nhất.
 # Người không có bang không vào được khu (area của vùng, /ge zone area). Bệ / khu dùng region WorldGuard:
 # /ge zone region <id> <region>, /ge zone area <id> <region>.
 outposts:
@@ -109,7 +109,6 @@ outposts:
   claim-decay-after-seconds: 15
   claim-decay-percent-per-second: 1.0
   protect-minutes: 0
-  window-win-percent: 50
   # Nhắc trước khi Cứ Điểm mở (giây)
   reminder-seconds: [900, 300, 60]
   # Báo chat trước khi khung giờ đóng (giây còn lại)
@@ -133,7 +132,7 @@ outposts:
     pitch: 1.0
   # Holo của Cứ Điểm: text display có khung nền như Pika. /ge reload để áp dụng.
   # Cứ Điểm GAPPLE (Lifespring): mỗi buff-value phút giữ (dừng khi đang bị chiếm) Minh Chủ nhận item x amount;
-  # chiếm được, hoặc giữ thành công (đẩy hết bang chiếm về 0% / hết khung dưới window-win-percent) nhận capture-item
+  # chiếm được, hoặc giữ thành công (đẩy hết bang chiếm về 0% / hết khung mà không ai đạt 100%) nhận capture-item
   # x capture-amount, tối đa 1 lần mỗi khung cho mỗi Cứ Điểm (0 = tắt). Túi đầy / offline = Kho bang hội.
   gapple:
     item: GOLDEN_APPLE
