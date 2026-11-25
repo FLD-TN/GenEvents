@@ -159,10 +159,13 @@ public final class GenEventsPlugin extends JavaPlugin {
     }
 
     public void reload() {
+        // old untouched default files -> the jar's new ones (owner 25/11/2026: a jar swap is enough)
+        Upgrade.files(this);
         cfg = Cfg.load(this, "config.yml");
         gui = Cfg.load(this, "gui.yml");
         messages = new Messages(Cfg.load(this, "messages.yml"));
         zones.load();
+        Upgrade.zones(this);
         events.loadSchedules(Cfg.load(this, "schedules.yml"));
         mapGens.load(cfg);
         if (kothDisplay != null) kothDisplay.reload();
