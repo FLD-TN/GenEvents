@@ -60,9 +60,9 @@ outpost-open: '&fCác &6Cứ Điểm &fđã mở, kéo dài &6%minutes% phút&f!
 outpost-open-title:
   title: '&6Cứ Điểm'
   subtitle: '&fĐã mở trong %minutes% phút'
-# Hết khung: dòng đầu rồi mỗi Cứ Điểm 1 dòng outpost-closed-line (%name% %owner%)
+# Hết khung: dòng đầu rồi mỗi Cứ Điểm 1 dòng outpost-closed-line (%name% %owner% %points% = điểm bang giữ nhận)
 outpost-closed: '&fCác &6Cứ Điểm &fđã đóng, mở lại lúc &6%next%&f:'
-outpost-closed-line: '&7  - %name% &7: %owner%'
+outpost-closed-line: '&7  - %name% &7: %owner% &7(+%points% điểm)'
 
 # %period%
 payout: '&#FFD166(!) Chốt điểm đợt %period%:'

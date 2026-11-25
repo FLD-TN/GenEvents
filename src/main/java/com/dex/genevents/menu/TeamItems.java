@@ -66,7 +66,7 @@ final class TeamItems {
         Cfg c = plugin.cfg();
         return Icons.of(plugin.gui(), path, Material.GOLDEN_SWORD,
                 "koth", c.longValue("points.koth", 0), "stronghold", c.longValue("points.stronghold", 0),
-                "warzone", c.longValue("points.warzone", 0), "outpost", c.longValue("points.outpost-per-minute", 0),
+                "warzone", c.longValue("points.warzone", 0), "outpost", c.longValue("points.outpost-hold", 50),
                 "boss", c.longValue("points.boss", 100), "level", c.longValue("points.level", 5));
     }
 }

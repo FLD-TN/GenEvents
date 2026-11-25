@@ -368,7 +368,11 @@ public final class Outposts implements Listener {
                     plugin.points().kv("outpost-claims:" + z.id(), "");
                 }
             }
-            lines.add(Text.fill(plugin.messages().raw("outpost-closed-line"), "name", z.name(), "owner", ownerName(z.id())));
+            // points: every outpost a clan holds when the window closes (owner 25/11/2026, no points per minute)
+            long pts = cfg().longValue("points.outpost-hold", 50);
+            if (announce && s.owner != null && pts > 0) plugin.addPoints(s.owner, pts, "outpost " + z.id());
+            lines.add(Text.fill(plugin.messages().raw("outpost-closed-line"), "name", z.name(), "owner", ownerName(z.id()),
+                    "points", s.owner != null && pts > 0 ? pts : 0));
         }
         if (!announce) return;
         plugin.messages().broadcast("outpost-closed", "next", plugin.events().nextOutpostClock());
@@ -411,10 +415,6 @@ public final class Outposts implements Listener {
                 // claim phase: the gapple timer stops (holds where it was)
                 if (s.owner != null && s.claimPhase) s.nextGapple += 1000;
                 else if (s.owner != null) gapple(z, s, now);
-            }
-            if (s.owner != null && !s.claimPhase && tick % 1200 == 0) {
-                long pts = cfg().longValue("points.outpost-per-minute", 0);
-                if (pts > 0) plugin.addPoints(s.owner, pts, "outpost " + z.id());
             }
         }
         if (tick % 10 == 0) {

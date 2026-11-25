@@ -37,3 +37,4 @@ outpost-lost~2: '&#FF6B6B(!) Bang %owner% &#FF6B6Bđã mất Cứ Điểm &e%nam
 outpost-claim-start~2: '&#FFD166(!) Bang %clan% &#FFD166bắt đầu chiếm Cứ Điểm &e%name%&#FFD166!'
 outpost-tie: '&#FFD166(!) %clans% &#FFD166cùng đạt 100.00% tại &e%name%&#FFD166. Bang %clan% &#FFD166bắt đầu chiếm trước nên thắng!'
 outpost-lost~3: '&#FF6B6B(!) Bang hội %owner% &#FF6B6Bđã mất Cứ Điểm &e%name%&#FF6B6B!'
+outpost-closed-line: '&7  - %name% &7: %owner%'

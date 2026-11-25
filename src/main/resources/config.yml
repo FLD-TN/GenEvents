@@ -50,8 +50,8 @@ points:
   koth: 100
   stronghold: 150
   warzone: 100
-  # Mỗi phút bang giữ 1 outpost
-  outpost-per-minute: 1
+  # Mỗi Cứ Điểm bang đang giữ lúc hết khung giờ (không còn điểm theo phút)
+  outpost-hold: 50
   # Mỗi kill (Pika đã bỏ điểm kill từ 01/2026)
   kill: 0
   # Boss: cho MythicMobs chạy lệnh khi boss chết: 'ge points <caster.killer.name> 100 boss'
