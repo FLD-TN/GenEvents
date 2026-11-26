@@ -564,8 +564,8 @@ outpost-display:
   actionbar-protected: '&6CỨ ĐIỂM &7➜ %name% &8| &fĐang được bảo vệ. Thử lại sau &e%time% &8|'
   # Bossbar suốt khung giờ cho người ở world Cứ Điểm. %left% = phút:giây còn lại
   bossbar: '&6Tranh Đoạt Cứ Điểm &7| Còn lại: &f%left%'
-  # Ngoài khung giờ. %open% = giờ mở kế tiếp
-  actionbar-closed: '&6CỨ ĐIỂM &7➜ %name% &8| &fĐang đóng. Mở lúc &e%open% &8|'
+  # Ngoài khung giờ. %time% = còn bao lâu (12h05m / 19m / 45s), %open% = giờ mở kế tiếp
+  actionbar-closed: '&6CỨ ĐIỂM &7➜ %name% &8| &fĐang đóng. Mở chiếm sau &e%time% &8|'
   # Actionbar
   states-upper:
     neutral: '&7TRUNG LẬP'

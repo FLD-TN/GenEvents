@@ -939,8 +939,9 @@ public final class Outposts implements Listener {
                 String text;
                 if (!open) {
                     text = Text.fill(gui().str("outpost-display.actionbar-closed",
-                                    "&6CỨ ĐIỂM &7➜ %name% &8| &fĐang đóng. Mở lúc &e%open% &8|"),
-                            "name", z.name(), "open", plugin.events().nextOutpostClock());
+                                    "&6CỨ ĐIỂM &7➜ %name% &8| &fĐang đóng. Mở chiếm sau &e%time% &8|"),
+                            "name", z.name(), "open", plugin.events().nextOutpostClock(),
+                            "time", com.dex.genevents.PapiHook.windowTime(Math.max(0, plugin.events().untilOutpostWindow())));
                 } else if (prot && (c == null || !c.equals(s.owner))) {
                     text = Text.fill(gui().str("outpost-display.actionbar-protected",
                                     "&6CỨ ĐIỂM &7➜ %name% &8| &fĐang được bảo vệ. Thử lại sau &e%time% &8|"),
