@@ -1016,3 +1016,4 @@ outpost-display.hologram:
   - '%reward%'
 outpost-display.window-line.closed: '&fMở chiếm đóng sau: &e%time%'
 outpost-display.actionbar-closed: '&6CỨ ĐIỂM &7➜ %name% &8| &fĐang đóng. Mở lúc &e%open% &8|'
+treasure-actionbar-paused: '&#E8AE31Phòng Kho Báu &#D6564Dtạm dừng! &fCó quá nhiều người trong vùng &7(còn %time%)'

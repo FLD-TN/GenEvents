@@ -738,7 +738,7 @@ public final class EventService {
                     ? Text.fill(plugin.gui().str("treasure-actionbar", "&fNhận &#FFD24CTreasure Gem &fsau &e%time%"),
                             "time", (every - t) + "s")
                     : Text.fill(plugin.gui().str("treasure-actionbar-paused",
-                            "&#E8AE31Phòng Kho Báu &#D6564Dtạm dừng! &fCó quá nhiều người trong vùng &7(còn %time%)"),
+                            "&#E8AE31Phòng Kho Báu &#D6564Dtạm dừng! &fCó quá nhiều người trong vùng"),
                             "time", (every - t) + "s")));
         }
     }
