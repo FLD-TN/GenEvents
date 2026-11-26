@@ -993,3 +993,15 @@ games.items.venom-boss.drops~2:
   - '&d25 Soul &f100%'
   - '&cBoss Loot Bag &f100%'
   - '&bOffline Generator Upgrade &fTop 1'
+games.items.gate-koth.loot~5:
+  - 'Chìa khoá crate'
+  - 'Bùa ngẫu nhiên'
+  - 'Trang bị'
+  - 'Phiếu Generators ngẫu nhiên'
+games.items.gate-koth.preview.totem.name~3: '&6Bùa ngẫu nhiên'
+games.items.stronghold.loot~5:
+  - 'Chìa khoá crate'
+  - 'Bùa ngẫu nhiên'
+  - 'Trang bị'
+  - 'Phiếu Generators ngẫu nhiên'
+games.items.stronghold.preview.totem.name~3: '&6Bùa ngẫu nhiên'
