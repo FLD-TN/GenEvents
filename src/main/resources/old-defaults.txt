@@ -1,4 +1,5 @@
 # Hash các bản mặc định cũ (mọi commit). File trên server trùng 1 dòng ở đây = chưa sửa tay, jar mới thay bằng bản mới.
+config.yml c6cd2dd9e29364d11d6b10a09b554e428c2be71f6686d54f2e4354d979f08403
 config.yml 5242fb61c17a247004c0ef0bbb9b566252faace1f86ed6655b33d4ec14100f3d
 config.yml 849b63506063e514d01d9702a19a48c214c5e42dcb138709f8f40f542976f790
 config.yml e80c8a08104b5887374f2923ca64b773514c0168d361d3c46989c2894a278dfa

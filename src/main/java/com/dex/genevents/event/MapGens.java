@@ -37,7 +37,7 @@ public final class MapGens {
             Cfg s = c.section("map-gens." + id);
             if (s == null) continue;
             out.add(new MapGen(id, s.str("world", "genpvp_events"), s.num("x", 0), s.num("y", 64), s.num("z", 0),
-                    s.str("generator", "nether_star"), Math.max(1, s.integer("interval-seconds", 10)),
+                    s.str("generator", "nether_star"), Math.max(1, s.integer("interval-seconds", 8)),
                     Math.max(1, s.integer("amount", 4)), Math.max(1, s.integer("max-items", 64))));
         }
         gens = List.copyOf(out);

@@ -211,6 +211,6 @@ map-gens: {}
 #    y: 70
 #    z: 100.5
 #    generator: nether_star
-#    interval-seconds: 10
+#    interval-seconds: 8
 #    amount: 4
 #    max-items: 64
