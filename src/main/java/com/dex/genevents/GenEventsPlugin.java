@@ -123,7 +123,18 @@ public final class GenEventsPlugin extends JavaPlugin {
             for (int i = 0; i < top.size(); i++) if (top.get(i).clan().equals(clan)) place = i + 1;
             return new long[]{points.of(period, clan), place};
         });
-        GenMenuApi.addIncomeBoost(p -> events.buff(p.getUniqueId(), Zones.Buff.GEN_MONEY));
+        // Goldrush (GEN_MONEY 1.15): +0.15 added to the cube's drops multiplier (owner 26/11/2026: Money Totem x3 +
+        // Bankrat x5 + 0.15 = x8.15), no longer a separate money multiplier when selling
+        try {
+            GenMenuApi.addClanDropBonus(clan -> {
+                double v = 1;
+                for (Zones.Zone z : events.outpostsOf(clan)) if (z.buff() == Zones.Buff.GEN_MONEY) v *= Math.max(1, z.buffValue());
+                return v - 1;
+            });
+        } catch (NoSuchMethodError older) {
+            // GenCore older than the drop bonus API: the old money multiplier
+            GenMenuApi.addIncomeBoost(p -> events.buff(p.getUniqueId(), Zones.Buff.GEN_MONEY));
+        }
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             try {
                 PapiHook hook = new PapiHook(this);
