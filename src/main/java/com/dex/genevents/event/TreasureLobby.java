@@ -73,7 +73,7 @@ public final class TreasureLobby {
     private List<String> lines() {
         var r = plugin.events().runningTreasure();
         long ms = r != null ? Math.max(0, r.endsAt() - System.currentTimeMillis()) : plugin.events().untilNextOf(Zones.Type.TREASURE);
-        String time = ms < 0 ? "-" : PapiHook.windowTime(ms);
+        String time = ms < 0 ? "-" : clock(ms);
         String state = r != null
                 ? plugin.gui().str("treasure-lobby.open", "&fĐóng sau: &#D6564D%time%")
                 : plugin.gui().str("treasure-lobby.closed", "&fMở sau: &e%time%");
@@ -83,6 +83,15 @@ public final class TreasureLobby {
                     Text.fill(state, "time", time), "value", shortMoney(gemValue())));
         }
         return out;
+    }
+
+    /** Lobby countdown with seconds (owner 26/11/2026): "2h05m", "14m47s", "45s". */
+    static String clock(long ms) {
+        long secs = (ms + 999) / 1000;
+        long h = secs / 3600, m = (secs % 3600) / 60, sec = secs % 60;
+        if (h > 0) return h + "h" + String.format("%02d", m) + "m";
+        if (m > 0) return m + "m" + String.format("%02d", sec) + "s";
+        return sec + "s";
     }
 
     /** The Treasure Gem's sell value this week (GenCore special-drops.treasure). */
