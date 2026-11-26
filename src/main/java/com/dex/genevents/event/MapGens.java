@@ -185,7 +185,7 @@ public final class MapGens {
         net.kyori.adventure.text.Component text = com.dex.gencore.util.Text.color(parts[0]);
         for (int i = 1; i < parts.length; i++) text = text.append(name).append(com.dex.gencore.util.Text.color(parts[i]));
         if (d == null || !d.isValid()) {
-            d = w.spawn(at.clone().add(0, plugin.cfg().num("map-gens-hologram-height", 1.2), 0),
+            d = w.spawn(at.clone().add(0, plugin.cfg().num("map-gens-hologram-height", 1.6), 0),
                     org.bukkit.entity.TextDisplay.class, t -> {
                         t.setPersistent(false);
                         t.setBillboard(org.bukkit.entity.Display.Billboard.CENTER);
