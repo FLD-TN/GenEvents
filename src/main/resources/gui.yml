@@ -314,21 +314,21 @@ games:
         souls: { material: NETHER_STAR, name: '&d25 Soul', lore: ['&7100%'] }
         bag: { material: BUNDLE, name: '&cBoss Loot Bag', lore: ['&7100%'] }
     treasure:
-      slot: 49
+      slot: 50
       type: treasure
       zone: treasure
       material: GOLD_BLOCK
-      name: '&#FFD24CVùng kho báu'
+      name: '&#FFD24CPhòng kho báu'
       description:
         - ''
-        - '&fChiến đấu trong &#FFD24CVùng kho báu &fđể nhận'
+        - '&fChiến đấu trong &#FFD24CPhòng kho báu &fđể nhận'
         - '&fquà lớn.'
         - ''
         - '&fCứ mỗi &#FFD24C30 giây &fđứng trong'
-        - '&fvùng kho báu, bạn nhận một'
-        - '&fBlaze Rod đặc biệt!'
+        - '&fphòng kho báu, bạn nhận một'
+        - '&#FFD24CTreasure Gem&f!'
       drops:
-        - '&#7CFC00&l◦&#7CFC00 &fBlaze Rod &a$10.000.000'
+        - '&#7CFC00&l◦&#7CFC00 &#FFD24CTreasure Gem &a$10.000.000'
 
 # ------------------------------------------------------------------ Team Top + Team Payouts (bố cục + màu Pika)
 # Thay cho các mục cũ tabs.team-top, tabs.team-payouts, team-top, payouts (không còn dùng).
@@ -377,6 +377,9 @@ team-menu:
       - '.......'
     max-teams: 30
     wrap: 30
+    # ô của nút Bang hội của bạn / Điểm theo tuần (hàng dưới của menu: 45-53)
+    your-team-slot: 49
+    weekly-points-slot: 51
     name: '&#55D8FF%clan%'
     # mô tả clan, mỗi dòng (%line%)
     description: '&#ADA7AE%line%'
@@ -404,7 +407,7 @@ team-menu:
       name: '&aTrang trước'
       lore: []
 
-  # Head của chính mình (Team Top ô 50, Team Payouts ô 49). %clan% %leader% %vices% %place% %points%
+  # Head của chính mình (Team Top: top.your-team-slot, Team Payouts ô 49). %clan% %leader% %vices% %place% %points%
   your-team:
     name: '&#55D8FFBang hội của bạn'
     lore:
@@ -425,7 +428,7 @@ team-menu:
       - ''
       - '&8[&#7CFC9AChuột trái để lập hoặc vào bang hội&8]'
 
-  # Team Top ô 52. %koth% %outpost% %stronghold% %warzone% %boss% %level%
+  # Team Top: top.weekly-points-slot. %koth% %outpost% %stronghold% %warzone% %boss% %level%
   weekly-points:
     material: GOLDEN_SWORD
     name: '&#FADD5DĐiểm theo tuần'

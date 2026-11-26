@@ -112,8 +112,9 @@ public final class TeamTopTab implements MenuTab {
         if (page > 0) {
             pane.slot(com.dex.gencore.gui.Layout.virtual(lay.slot('<')), Icons.of(gui(), "team-menu.top.previous", Material.ARROW), click -> pane.page(page - 1));
         }
-        pane.slot(50, TeamItems.yourTeam(plugin, viewer, all, period()), click -> pane.openTab("team-members"));
-        pane.slot(52, TeamItems.points(plugin, "team-menu.weekly-points"), null);
+        pane.slot(gui().integer("team-menu.top.your-team-slot", 49), TeamItems.yourTeam(plugin, viewer, all, period()),
+                click -> pane.openTab("team-members"));
+        pane.slot(gui().integer("team-menu.top.weekly-points-slot", 51), TeamItems.points(plugin, "team-menu.weekly-points"), null);
     }
 
     /** Splits a description into lines of about {@code width} characters (colour codes kept). */

@@ -5,7 +5,7 @@ prefix: '&8(&#E09A00&lG&#E6AA1C&le&#ECB938&ln&#F3C954&lP&#F9D870&lv&#FFE88C&lP&8
 event-start-koth: '&fSự kiện &c&lKing Of The Hills &fđã bắt đầu, kéo dài &c%minutes% phút&f!'
 event-start-stronghold: '&#FF8A8A(!) Bang Hội Chiến %name% &#FF8A8Ađã mở, kéo dài &f%minutes% phút'
 event-start-warzone: '&#C3A6FF(!) Warzone %name% &#C3A6FFbắt đầu, bang hạ gục nhiều nhất sẽ thắng'
-event-start-treasure: '&#FFB86B(!) Treasure Room %name% &#FFB86Bđã mở trong &f%minutes% phút'
+event-start-treasure: '&#FFB86B(!) Phòng kho báu %name% &#FFB86Bđã mở trong &f%minutes% phút'
 # %name% %clan%
 # Bang Hội Chiến: %player% của %clan% đang giữ vùng. KOTH: event-capturing-player
 event-capturing: '&#BFC7D5%player% &7(%clan%&7) &#BFC7D5đang chiếm %name%'
@@ -25,7 +25,7 @@ event-won-player-noclan: '&fSự kiện &c&lKing Of The Hills &fkết thúc, &c%
 event-end-none: '&#BFC7D5%name% &#BFC7D5kết thúc, không ai thắng'
 # KOTH kết thúc mà không ai chiếm
 koth-end-none: '&fSự kiện &c&lKing Of The Hills &fkết thúc, không ai thắng'
-treasure-reward: '&#7CFC9A✔ Nhận phần thưởng Treasure Room'
+treasure-reward: '&#7CFC9A✔ Nhận phần thưởng Phòng kho báu'
 
 # Outpost. %name% = tên outpost, %clan% = bang, %owner% = bang đang giữ, %percent% = % còn lại của bang giữ
 # Bang chiếm được (cả server). %minutes% = phút được bảo vệ (protect-minutes)

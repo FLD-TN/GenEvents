@@ -44,3 +44,5 @@ outpost-gapple-full~2: '&#FF6B6B✘ Túi Minh Chủ và Kho bang hội đều đ
 outpost-recovered: '&#7CFC9A✔ Đã giữ được Cứ Điểm &e%name%&#7CFC9A, buff hoạt động lại!'
 outpost-captured~4: '&#7CFC9A(!) Bang hội %clan% &#7CFC9Ađã chiếm Cứ Điểm &e%name%&#7CFC9A! &7(bảo vệ %minutes% phút)'
 outpost-lost~4: '&#FF6B6B(!) Cứ Điểm &e%name% &#FF6B6Bcủa bang hội %owner% &#FF6B6Bđã bị cướp, tạm mất buff! Các bang có thể chiếm.'
+event-start-treasure: '&#FFB86B(!) Treasure Room %name% &#FFB86Bđã mở trong &f%minutes% phút'
+treasure-reward: '&#7CFC9A✔ Nhận phần thưởng Treasure Room'
