@@ -120,7 +120,7 @@ public final class GeCommand implements TabExecutor {
         say(s, "&e/ge pos1 &7| &epos2 &7- chọn 2 góc vùng (đứng tại chỗ)");
         say(s, "&e/ge zone create <id> <KOTH|STRONGHOLD|OUTPOST|WARZONE|TREASURE> &7- tạo vùng từ pos1/pos2");
         say(s, "&e/ge zone name <id> <tên có màu> &7| &ebuff <id> <DAMAGE_DEALT|DAMAGE_TAKEN|GEN_MONEY|GAPPLE> <giá trị>");
-        say(s, "&e/ge zone region <outpost> <region|none> &7- bệ chiếm theo region WorldGuard (thay pos1/pos2)");
+        say(s, "&e/ge zone region <vùng> <region|none> &7- vùng theo region WorldGuard (thay pos1/pos2)");
         say(s, "&e/ge zone area <outpost> <region|none> &7- khu outpost (scoreboard, đẩy người không có bang)");
         say(s, "&e/ge zone delete <id> &7| &elist");
         say(s, "&e/ge holo <ranking|info> <movehere|reset> <vùng KOTH> &7- dời holo bảng xếp hạng / trận kế tiếp");
@@ -226,8 +226,9 @@ public final class GeCommand implements TabExecutor {
             }
             case "region", "area" -> {
                 Zones.Zone z = a.length > 3 ? plugin.zones().get(a[2]) : null;
-                if (z == null || z.type() != Zones.Type.OUTPOST) {
-                    say(s, "&#FF6B6B✘ /ge zone " + act + " <outpost> <region WorldGuard|none>");
+                // region: every zone type (treasure rooms, KOTH...); area: outposts only
+                if (z == null || (act.equals("area") && z.type() != Zones.Type.OUTPOST)) {
+                    say(s, "&#FF6B6B✘ /ge zone " + act + (act.equals("area") ? " <outpost>" : " <vùng>") + " <region WorldGuard|none>");
                     return;
                 }
                 String r = a[3].equalsIgnoreCase("none") ? "" : a[3];
@@ -240,7 +241,7 @@ public final class GeCommand implements TabExecutor {
                     return;
                 }
                 plugin.zones().put(act.equals("region") ? z.withRegion(r) : z.withArea(r));
-                say(s, "&#7CFC9A✔ " + (act.equals("region") ? "Bệ chiếm" : "Khu outpost") + " của " + z.id() + ": &f"
+                say(s, "&#7CFC9A✔ " + (act.equals("region") ? (z.type() == Zones.Type.OUTPOST ? "Bệ chiếm" : "Vùng") : "Khu outpost") + " của " + z.id() + ": &f"
                         + (r.isEmpty() ? (act.equals("region") ? "vùng pos1/pos2" : "bằng bệ chiếm") : r));
             }
             default -> {

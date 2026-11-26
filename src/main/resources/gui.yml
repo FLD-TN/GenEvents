@@ -174,7 +174,8 @@ games:
     - '&#55FFFF&l◦&#55FFFF %next%'
     - ''
     - '&#7CFC00Vật phẩm rơi'
-  treasure-click: []
+  treasure-click:
+    - '&8[&#7CFC9AChuột trái để tới Phòng kho báu&8]'
   loot-top:
     - '&#7CFC00Quà có thể nhận'
   loot-line: '&7&l◦&7 &f%line%'
@@ -319,6 +320,8 @@ games:
       slot: 50
       type: treasure
       zone: treasure
+      # Chuột trái = lệnh này (người chơi chạy). Đặt warp: /setwarp treasure (EssentialsX) ở sảnh
+      warp: 'warp treasure'
       material: GOLD_BLOCK
       name: '&#FFD24CPhòng kho báu'
       description:
