@@ -80,9 +80,30 @@ public final class TreasureLobby {
         List<String> out = new ArrayList<>();
         for (String line : plugin.gui().list("treasure-lobby.lines")) {
             out.add(Text.fill(line, "seconds", plugin.cfg().integer("treasure.reward-seconds", 30), "state",
-                    Text.fill(state, "time", time)));
+                    Text.fill(state, "time", time), "value", shortMoney(gemValue())));
         }
         return out;
+    }
+
+    /** The Treasure Gem's sell value this week (GenCore special-drops.treasure). */
+    private double gemValue() {
+        try {
+            return com.dex.gencore.api.GenMenuApi.specialDropValue(plugin.cfg().str("treasure.gem", "treasure"));
+        } catch (Throwable older) {
+            return 10_000_000;
+        }
+    }
+
+    /** $10M, $100M, $1B */
+    public static String shortMoney(double v) {
+        String[] u = {"", "K", "M", "B", "T"};
+        int i = 0;
+        while (v >= 1000 && i < u.length - 1) {
+            v /= 1000;
+            i++;
+        }
+        String n = v == Math.floor(v) ? String.valueOf((long) v) : String.format(java.util.Locale.ROOT, "%.1f", v).replace('.', ',');
+        return n + u[i];
     }
 
     public void remove() {

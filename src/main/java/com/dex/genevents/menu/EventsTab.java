@@ -227,7 +227,14 @@ public final class EventsTab implements MenuTab {
         List<String> lore = new ArrayList<>(c.list("description"));
         lore.addAll(Text.fill(gui().list("games." + type + "-lore"), ph));
         lore.addAll(loot(c));
-        for (String d : c.list("drops")) lore.add(d);
+        // %treasure_value% = Treasure Gem's sell value this week (GenCore special-drops value-by-week)
+        String gem = "";
+        try {
+            gem = com.dex.gencore.util.Numbers.money(com.dex.gencore.api.GenMenuApi.specialDropValue("treasure"));
+        } catch (Throwable older) {
+            // GenCore without special drop values
+        }
+        for (String d : c.list("drops")) lore.add(Text.fill(d, "treasure_value", gem));
         lore.addAll(Text.fill(gui().list("games." + type + "-click"), "name", Text.plain(c.str("name", ""))));
         return lore;
     }

@@ -330,7 +330,7 @@ games:
         - '&fphòng kho báu, bạn nhận một'
         - '&#E07BFFTreasure Gem&f!'
       drops:
-        - '&#7CFC00&l◦&#7CFC00 &#E07BFFTreasure Gem &a$10.000.000'
+        - '&#7CFC00&l◦&#7CFC00 &#E07BFFTreasure Gem &a%treasure_value%'
 
 # ------------------------------------------------------------------ Team Top + Team Payouts (bố cục + màu Pika)
 # Thay cho các mục cũ tabs.team-top, tabs.team-payouts, team-top, payouts (không còn dùng).
@@ -669,7 +669,7 @@ treasure-actionbar: '&#E8AE31Phòng Kho Báu &7➜ &fNhận thưởng sau &e%tim
 # Có từ 2 người trong vùng (config treasure.alone-only): tạm dừng, giữ nguyên thời gian đã đứng
 treasure-actionbar-paused: '&#E8AE31Phòng Kho Báu &7➜ &#D6564DTạm Dừng &8| &fCó quá nhiều người trong vùng.'
 # Chữ to ở sảnh Phòng kho báu (config.yml treasure.lobby-hologram). %seconds% = treasure.reward-seconds,
-# %state% = dòng open (đang mở) / closed (đang đóng), %time% = 14m47s / 2h10m
+# %state% = dòng open (đang mở) / closed (đang đóng), %time% = 14m47s / 2h10m, %value% = giá Treasure Gem tuần này
 treasure-lobby:
   lines:
     - '&#E8AE31&lPhòng Kho Báu'
@@ -682,7 +682,7 @@ treasure-lobby:
     - '&#D6564DHai người trở lên: tạm dừng.'
     - ''
     - '&#DEDAD1Nhận quà mỗi: &#88DB8B%seconds%s'
-    - '&#DEDAD1Phần quà: &#E07BFFTreasure Gem &2$&a10M'
+    - '&#DEDAD1Phần quà: &#E07BFFTreasure Gem &2$&a%value%'
     - ''
     - '&#DEDAD1Mỗi phòng có một vùng kho báu'
     - '&#DEDAD1◀  Hãy tìm ở hai bên  ▶'
