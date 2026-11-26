@@ -247,10 +247,10 @@ games:
       loot-top:
         - '&c&lPhần Thưởng Có Thể Nhận'
       loot-line: '&c&l◦&c &f%line%'
-      loot: ['Chìa khoá crate', 'Totem ngẫu nhiên', 'Trang bị', 'Phiếu Generators ngẫu nhiên']
+      loot: ['Chìa khoá crate', 'Bùa ngẫu nhiên', 'Trang bị', 'Phiếu Generators ngẫu nhiên']
       preview:
         keys: { material: TRIPWIRE_HOOK, name: '&eKey crate' }
-        totem: { material: TOTEM_OF_UNDYING, name: '&6Totem ngẫu nhiên' }
+        totem: { material: TOTEM_OF_UNDYING, name: '&6Bùa ngẫu nhiên' }
         gear: { material: DIAMOND_CHESTPLATE, name: '&bTrang bị' }
     stronghold:
       slot: 31
@@ -271,10 +271,10 @@ games:
       loot-top:
         - '&#FA912E&lP&#F99731&lh&#F99C34&lầ&#F8A237&ln &#F8A73A&lT&#F7AD3D&lh&#F6B340&lư&#F6B843&lở&#F5BE46&ln&#F4C44A&lg &#F4C94D&lC&#F3CF50&ló &#F3D453&lT&#F2DA56&lh&#F1E059&lể &#F1E55C&lN&#F0EB5F&lh&#F0F062&lậ&#EFF665&ln'
       loot-line: '&#FA912E&l◦&#FA912E &f%line%'
-      loot: ['Chìa khoá crate', 'Totem ngẫu nhiên', 'Trang bị', 'Phiếu Generators ngẫu nhiên']
+      loot: ['Chìa khoá crate', 'Bùa ngẫu nhiên', 'Trang bị', 'Phiếu Generators ngẫu nhiên']
       preview:
         keys: { material: TRIPWIRE_HOOK, name: '&eKey crate' }
-        totem: { material: TOTEM_OF_UNDYING, name: '&6Totem ngẫu nhiên' }
+        totem: { material: TOTEM_OF_UNDYING, name: '&6Bùa ngẫu nhiên' }
         gear: { material: NETHERITE_CHESTPLATE, name: '&bTrang bị' }
     dragon-boss:
       slot: 33
@@ -290,7 +290,7 @@ games:
         - '&bTotem Of Undying &f25%'
         - '&d25 Soul &f100%'
         - '&cBoss Loot Bag &f100%'
-        - '&bOffline Generator Upgrade &fTop 1'
+        - '&bNâng Cấp Offline &fTop 1'
       preview:
         totem: { material: TOTEM_OF_UNDYING, name: '&bTotem Of Undying', lore: ['&725%'] }
         souls: { material: NETHER_STAR, name: '&d25 Soul', lore: ['&7100%'] }
@@ -308,7 +308,7 @@ games:
         - '&bElytra &f25%'
         - '&d25 Soul &f100%'
         - '&cBoss Loot Bag &f100%'
-        - '&bOffline Generator Upgrade &fTop 1'
+        - '&bNâng Cấp Offline &fTop 1'
       preview:
         elytra: { material: ELYTRA, name: '&bElytra', lore: ['&725%'] }
         souls: { material: NETHER_STAR, name: '&d25 Soul', lore: ['&7100%'] }

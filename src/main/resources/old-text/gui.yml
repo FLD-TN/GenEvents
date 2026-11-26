@@ -971,3 +971,25 @@ games.items.treasure.description~2:
   - '&fBlaze Rod đặc biệt!'
 games.items.treasure.drops~2:
   - '&#7CFC00&l◦&#7CFC00 &fBlaze Rod &a$10.000.000'
+games.items.gate-koth.loot~4:
+  - 'Chìa khoá crate'
+  - 'Totem ngẫu nhiên'
+  - 'Trang bị'
+  - 'Phiếu Generators ngẫu nhiên'
+games.items.gate-koth.preview.totem.name~2: '&6Totem ngẫu nhiên'
+games.items.stronghold.loot~4:
+  - 'Chìa khoá crate'
+  - 'Totem ngẫu nhiên'
+  - 'Trang bị'
+  - 'Phiếu Generators ngẫu nhiên'
+games.items.stronghold.preview.totem.name~2: '&6Totem ngẫu nhiên'
+games.items.dragon-boss.drops~2:
+  - '&bTotem Of Undying &f25%'
+  - '&d25 Soul &f100%'
+  - '&cBoss Loot Bag &f100%'
+  - '&bOffline Generator Upgrade &fTop 1'
+games.items.venom-boss.drops~2:
+  - '&bElytra &f25%'
+  - '&d25 Soul &f100%'
+  - '&cBoss Loot Bag &f100%'
+  - '&bOffline Generator Upgrade &fTop 1'
