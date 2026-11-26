@@ -653,3 +653,6 @@ points-log:
   command: 'Quản trị viên %rest%'
   # Nguồn của táo Cứ Điểm (Kho nhận / Minh Chủ nhận)
   outpost-reward: 'Cứ Điểm %name%'
+
+# Chữ nổi trên đồ rơi của máy trên map (/ge mapgen), ẩn khi không có món nào. %name% = tên drop, %amount% = số món
+map-gen-hologram: '%name% &7x&e%amount%'

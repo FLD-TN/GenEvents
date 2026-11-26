@@ -38,6 +38,8 @@ public final class MapGens {
     /** {@code /ge mapgen} entries, by id (saved to mapgens.yml). */
     private final Map<String, MapGen> placed = new LinkedHashMap<>();
     private long tick;
+    /** Floating "name xamount" over each map generator's drops (not saved: spawned again when missing). */
+    private final Map<String, org.bukkit.entity.TextDisplay> holos = new java.util.HashMap<>();
 
     public MapGens(GenEventsPlugin plugin) {
         this.plugin = plugin;
@@ -69,6 +71,13 @@ public final class MapGens {
         }
         out.addAll(placed.values());
         gens = List.copyOf(out);
+        clearHolos();
+    }
+
+    /** Removes every floating name (reload, plugin disabled). */
+    public void clearHolos() {
+        for (var d : holos.values()) if (d != null && d.isValid()) d.remove();
+        holos.clear();
     }
 
     private void save() {
@@ -117,6 +126,8 @@ public final class MapGens {
     /** Removes a {@code /ge mapgen} generator; false when there is none (or it is in config.yml). */
     public boolean remove(String id) {
         if (placed.remove(id) == null) return false;
+        var holo = holos.remove(id);
+        if (holo != null && holo.isValid()) holo.remove();
         save();
         gens = gens.stream().filter(g -> !(g.fromCommand() && g.id().equals(id))).toList();
         return true;
@@ -130,19 +141,58 @@ public final class MapGens {
     public void tick() {
         tick++;
         for (MapGen g : gens) {
-            if (tick % g.interval() != 0) continue;
             World w = Bukkit.getWorld(g.world());
             if (w == null || !w.isChunkLoaded((int) Math.floor(g.x()) >> 4, (int) Math.floor(g.z()) >> 4)) continue;
             Location at = new Location(w, g.x(), g.y(), g.z());
-            int lying = 0;
-            for (Entity e : w.getNearbyEntities(at, 2, 2, 2)) {
-                if (e instanceof Item i) lying += i.getItemStack().getAmount();
+            int lying = lying(w, at, g.generator());
+            if (tick % g.interval() == 0 && lying < g.maxItems()) {
+                ItemStack drop = GenMenuApi.dropItem(g.generator(), Math.min(g.amount(), g.maxItems() - lying));
+                if (drop != null) {
+                    // dropped straight down, not flying off the platform
+                    w.dropItem(at, drop).setVelocity(new org.bukkit.util.Vector(0, 0, 0));
+                    lying += drop.getAmount();
+                }
             }
-            if (lying >= g.maxItems()) continue;
-            ItemStack drop = GenMenuApi.dropItem(g.generator(), Math.min(g.amount(), g.maxItems() - lying));
-            if (drop == null) continue;
-            // dropped straight down, not flying off the platform
-            w.dropItem(at, drop).setVelocity(new org.bukkit.util.Vector(0, 0, 0));
+            holo(g, w, at, lying);
         }
+    }
+
+    /** Drops of this generator lying around it. */
+    private static int lying(World w, Location at, String generator) {
+        ItemStack like = GenMenuApi.dropItem(generator, 1);
+        int n = 0;
+        for (Entity e : w.getNearbyEntities(at, 2, 2, 2)) {
+            if (e instanceof Item i && (like == null || i.getItemStack().isSimilar(like))) n += i.getItemStack().getAmount();
+        }
+        return n;
+    }
+
+    /** "Prism Shard x12" over the drops (gui.yml map-gen-hologram), hidden while none lie there. */
+    private void holo(MapGen g, World w, Location at, int lying) {
+        org.bukkit.entity.TextDisplay d = holos.get(g.id());
+        if (lying <= 0) {
+            if (d != null && d.isValid()) d.remove();
+            holos.remove(g.id());
+            return;
+        }
+        ItemStack like = GenMenuApi.dropItem(g.generator(), 1);
+        net.kyori.adventure.text.Component name = like != null && like.hasItemMeta() && like.getItemMeta().hasDisplayName()
+                ? like.getItemMeta().displayName() : net.kyori.adventure.text.Component.text(g.generator());
+        // template around the item's own name (its colours kept): "%name% &7x&e%amount%"
+        String tpl = com.dex.gencore.util.Text.fill(plugin.gui().str("map-gen-hologram", "%name% &7x&e%amount%"),
+                "amount", com.dex.gencore.util.Numbers.grouped(lying));
+        String[] parts = tpl.split("%name%", -1);
+        net.kyori.adventure.text.Component text = com.dex.gencore.util.Text.color(parts[0]);
+        for (int i = 1; i < parts.length; i++) text = text.append(name).append(com.dex.gencore.util.Text.color(parts[i]));
+        if (d == null || !d.isValid()) {
+            d = w.spawn(at.clone().add(0, plugin.cfg().num("map-gens-hologram-height", 1.2), 0),
+                    org.bukkit.entity.TextDisplay.class, t -> {
+                        t.setPersistent(false);
+                        t.setBillboard(org.bukkit.entity.Display.Billboard.CENTER);
+                        t.setShadowed(true);
+                    });
+            holos.put(g.id(), d);
+        }
+        d.text(text);
     }
 }

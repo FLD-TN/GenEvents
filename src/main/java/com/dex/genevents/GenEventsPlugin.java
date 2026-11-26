@@ -138,6 +138,7 @@ public final class GenEventsPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (mapGens != null) mapGens.clearHolos();
         try {
             for (String id : List.of("events", "team-top", "team-payouts")) GenMenuApi.unregisterTab(id);
             if (outpostBonus != null) GenMenuApi.removeDamageBonus(outpostBonus);
