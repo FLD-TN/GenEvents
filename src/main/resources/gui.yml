@@ -664,6 +664,8 @@ map-gen-hologram: '%name% &7x&e%amount%'
 
 # Phòng kho báu: actionbar khi đứng trong phòng. %time% = còn bao lâu tới lần nhận kế tiếp
 treasure-actionbar: '&fNhận &#FFD24CTreasure Gem &fsau &e%time%'
+# Có từ 2 người trong vùng (config treasure.alone-only): tạm dừng, giữ nguyên thời gian đã đứng
+treasure-actionbar-paused: '&#E8AE31Phòng Kho Báu &#D6564Dtạm dừng! &fCó quá nhiều người trong vùng &7(còn %time%)'
 # Chữ to ở sảnh Phòng kho báu (config.yml treasure.lobby-hologram). %seconds% = treasure.reward-seconds,
 # %state% = dòng open (đang mở) / closed (đang đóng), %time% = 14m47s / 2h10m
 treasure-lobby:
@@ -675,6 +677,7 @@ treasure-lobby:
     - ''
     - '&#D6564DRời khỏi vùng, thời gian'
     - '&#D6564Dsẽ tính lại từ đầu!'
+    - '&#D6564DHai người trở lên: tạm dừng.'
     - ''
     - '&#DEDAD1Nhận quà mỗi: &#88DB8B%seconds%s'
     - '&#DEDAD1Phần quà: &#FFD24CTreasure Gem &2$&a10M'

@@ -19,3 +19,4 @@ rewards:
 treasure.commands:
   - 'give %player% blaze_rod 1'
 map-gens-hologram-height: 1.6
+treasure.alone-only: False

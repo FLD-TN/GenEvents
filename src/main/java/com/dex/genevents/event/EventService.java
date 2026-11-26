@@ -721,8 +721,8 @@ public final class EventService {
         Set<UUID> here = new HashSet<>();
         for (Player p : in) here.add(p.getUniqueId());
         r.standing.keySet().retainAll(here);
-        // alone-only: true = only a player alone in the room counts (the others wait)
-        boolean counts = !cfg().bool("treasure.alone-only", false) || in.size() == 1;
+        // alone-only (Pika): 2+ players in the room = paused, the time already stood is kept (leaving still resets it)
+        boolean counts = !cfg().bool("treasure.alone-only", true) || in.size() == 1;
         for (Player p : in) {
             r.participants.add(p.getUniqueId());
             int t = counts ? r.standing.merge(p.getUniqueId(), 1, Integer::sum) : r.standing.getOrDefault(p.getUniqueId(), 0);
@@ -734,8 +734,12 @@ public final class EventService {
                 plugin.messages().send(p, "treasure-reward");
                 t = 0;
             }
-            p.sendActionBar(Text.color(Text.fill(plugin.gui().str("treasure-actionbar",
-                    "&fNhận &#FFD24CTreasure Gem &fsau &e%time%"), "time", (every - t) + "s")));
+            p.sendActionBar(Text.color(counts
+                    ? Text.fill(plugin.gui().str("treasure-actionbar", "&fNhận &#FFD24CTreasure Gem &fsau &e%time%"),
+                            "time", (every - t) + "s")
+                    : Text.fill(plugin.gui().str("treasure-actionbar-paused",
+                            "&#E8AE31Phòng Kho Báu &#D6564Dtạm dừng! &fCó quá nhiều người trong vùng &7(còn %time%)"),
+                            "time", (every - t) + "s")));
         }
     }
 

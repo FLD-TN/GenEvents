@@ -78,10 +78,11 @@ rewards:
 # (GenCore generators.yml special-drops, bán $10.000.000).
 # alone-only: true = chỉ khi một mình trong vùng
 # Phòng kho báu (Pika): mỗi người 1 đồng hồ, đứng trong phòng đủ reward-seconds giây (không rời phòng) thì nhận commands,
-# rời phòng là đếm lại. Mọi vùng TREASURE (mỗi phòng 1 vùng) mở / đóng cùng lúc theo lịch treasure.
+# rời phòng là đếm lại. alone-only: true (Pika) = có từ 2 người trong vùng thì tạm dừng (giữ nguyên thời gian đã đứng,
+# không mất). Mọi vùng TREASURE (mỗi phòng 1 vùng) mở / đóng cùng lúc theo lịch treasure.
 treasure:
   reward-seconds: 30
-  alone-only: false
+  alone-only: true
   commands:
     - 'genadmin give %player% drop treasure 1'
   # Chữ to ở sảnh (đếm ngược đóng / mở), plugin tự hiện. Chữ: gui.yml treasure-lobby
