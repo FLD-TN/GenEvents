@@ -639,3 +639,17 @@ outpost-display:
     open: '&aĐang diễn ra &7(còn %time%)'
   # BXH chiếm (%genevents_op_top_<n>_name%) khi chưa có bang ở hạng đó
   top-empty: '&7---'
+
+# Lý do trong Lịch sử bang hội (GenClans > Lịch sử > Điểm bang / Kho). %name% = tên vùng, %rest% = phần sau lý do
+points-log:
+  koth: 'Thắng KOTH %name%'
+  stronghold: 'Thắng Bang Hội Chiến %name%'
+  warzone: 'Thắng Warzone %name%'
+  outpost: 'Giữ Cứ Điểm %name%'
+  kill: 'Hạ gục'
+  level: 'Lên level'
+  boss: 'Hạ boss %rest%'
+  admin: 'Quản trị viên %rest%'
+  command: 'Quản trị viên %rest%'
+  # Nguồn của táo Cứ Điểm (Kho nhận / Minh Chủ nhận)
+  outpost-reward: 'Cứ Điểm %name%'

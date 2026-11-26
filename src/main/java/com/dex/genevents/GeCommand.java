@@ -272,7 +272,8 @@ public final class GeCommand implements TabExecutor {
             say(s, "&#FF6B6B✘ Người chơi không có clan");
             return;
         }
-        long total = plugin.addPoints(clan, parse(a[2], 0), a.length > 3 ? a[3] : "command");
+        long total = plugin.addPoints(clan, parse(a[2], 0), a.length > 3 ? String.join(" ", java.util.Arrays.copyOfRange(a, 3, a.length)) : "command",
+                op.getUniqueId());
         say(s, "&#7CFC9A✔ Điểm của clan giờ là &f" + total);
     }
 

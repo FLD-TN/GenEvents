@@ -128,7 +128,8 @@ outposts:
     volume: 1.0
     pitch: 1.0
   # Holo của Cứ Điểm: text display có khung nền như Pika. /ge reload để áp dụng.
-  # Cứ Điểm GAPPLE (Lifespring): mỗi buff-value phút giữ (dừng trong khung giờ Cứ Điểm) Minh Chủ nhận item x amount;
+  # Cứ Điểm GAPPLE (Lifespring): mỗi buff-value phút giữ (dừng trong khung giờ Cứ Điểm và khi cả bang offline)
+  # Minh Chủ nhận item x amount (Minh Chủ offline = Kho bang hội, ghi vào Lịch sử bang hội);
   # Chiếm thành công (bang nào lấy được 100%, kể cả bang chủ cũ lấy lại) / Giữ thành công (bang giữ lúc mở khung
   # chưa từng bị lấy mất tới khi khung đóng) nhận capture-item x capture-amount; Chiếm: mỗi bang 1 lần mỗi khung
   # cho mỗi Cứ Điểm (0 = tắt). Túi đầy / offline = Kho bang hội.

@@ -437,7 +437,9 @@ public final class Outposts implements Listener {
                 for (Player p : on) seconds.merge(p.getUniqueId(), 1, Integer::sum);
                 // claim phase: the gapple timer stops (holds where it was)
                 // claim phase / window open (no buffs): the gapple timer stops
-                if (s.owner != null && (s.claimPhase || (open && plugin.events().outpostWindowsUsed()))) s.nextGapple += 1000;
+                // owner 26/11/2026: also stops while no member of the owning clan is online
+                if (s.owner != null && (s.claimPhase || (open && plugin.events().outpostWindowsUsed())
+                        || !anyOnline(s.owner))) s.nextGapple += 1000;
                 else if (s.owner != null) gapple(z, s, now);
             }
         }
@@ -708,6 +710,16 @@ public final class Outposts implements Listener {
                 : m == Material.GOLDEN_APPLE ? "&eGolden Apple" : "&f" + m.name());
     }
 
+    /** "Cứ Điểm <name>" for the clan history (gui.yml points-log.outpost-reward). */
+    private String source(String outpostName) {
+        return Text.fill(gui().str("points-log.outpost-reward", "Cứ Điểm %name%"), "name", outpostName + "&r");
+    }
+
+    private boolean anyOnline(UUID clan) {
+        for (UUID m : plugin.members(clan)) if (Bukkit.getPlayer(m) != null) return true;
+        return false;
+    }
+
     /** Leader's inventory, else Kho bang hội, else kept for later ({@code outpost-owed:<clan>:<MATERIAL>}). */
     private void give(UUID clan, Material item, int amount, String from, boolean retry) {
         give(clan, item, amount, from, retry, "outpost-gapple");
@@ -724,10 +736,22 @@ public final class Outposts implements Listener {
             var rest = leader.getInventory().addItem(new ItemStack(item, left)).values();
             int given = left - rest.stream().mapToInt(ItemStack::getAmount).sum();
             left -= given;
-            if (given > 0) plugin.messages().send(leader, key + "-leader", "name", from, "amount", given, "item", name);
+            if (given > 0) {
+                plugin.messages().send(leader, key + "-leader", "name", from, "amount", given, "item", name);
+                try {
+                    plugin.clanService().logReward(clan, leader.getUniqueId(), new ItemStack(item, given), source(from));
+                } catch (NoSuchMethodError | AbstractMethodError older) {
+                    // GenClans older than the history API
+                }
+            }
         }
         if (left > 0) {
-            ItemStack rest = plugin.clanService().depositVault(clan, new ItemStack(item, left));
+            ItemStack rest;
+            try {
+                rest = plugin.clanService().depositVault(clan, new ItemStack(item, left), source(from));
+            } catch (NoSuchMethodError | AbstractMethodError older) {
+                rest = plugin.clanService().depositVault(clan, new ItemStack(item, left));
+            }
             int stored = left - (rest == null ? 0 : rest.getAmount());
             left -= stored;
             if (stored > 0) sendClan(clan, key + "-vault", "name", from, "amount", stored, "item", name);

@@ -277,11 +277,48 @@ public final class GenEventsPlugin extends JavaPlugin {
 
     /** Adds Weekly Top points to a clan in the current payout period (times the week multiplier). */
     public long addPoints(UUID clan, long amount, String reason) {
+        return addPoints(clan, amount, reason, null);
+    }
+
+    /** {@code actor}: the player who earned them (level, boss, /ge points player), written in the clan history. */
+    public long addPoints(UUID clan, long amount, String reason, UUID actor) {
         if (clan == null || !isClan(clan)) return 0;
         int week = GenMenuApi.week();
         double mult = cfg.num("payout.week-multiplier." + week, 1);
         long pts = Math.round(amount * mult);
-        return points.add(payouts.period(week), clan, pts, reason);
+        long total = points.add(payouts.period(week), clan, pts, reason);
+        // GenClans history (Lịch sử > Điểm bang, owner 26/11/2026)
+        try {
+            clans.logPoints(clan, actor, pts, pointsReason(reason));
+        } catch (NoSuchMethodError | AbstractMethodError older) {
+            // GenClans older than the history API
+        }
+        return total;
+    }
+
+    /**
+     * Reason shown in the clan history: gui.yml points-log.&lt;first word&gt; with %name% = the zone's name and
+     * %rest% = the words after it ("koth koth1" = KOTH + zone, "level" = Lên level...).
+     */
+    public String pointsReason(String reason) {
+        String r = reason == null ? "" : reason.trim();
+        String[] parts = r.split(" ", 2);
+        String key = parts[0].toLowerCase(java.util.Locale.ROOT);
+        String rest = parts.length > 1 ? parts[1] : "";
+        Zones.Zone z = rest.isEmpty() ? null : zones.get(rest);
+        String def = switch (key) {
+            case "koth" -> "Thắng KOTH %name%";
+            case "stronghold" -> "Thắng Bang Hội Chiến %name%";
+            case "warzone" -> "Thắng Warzone %name%";
+            case "outpost" -> "Giữ Cứ Điểm %name%";
+            case "kill" -> "Hạ gục";
+            case "level" -> "Lên level";
+            case "boss" -> "Hạ boss %rest%";
+            case "admin", "command" -> "Quản trị viên %rest%";
+            default -> r;
+        };
+        String text = gui == null ? def : gui.str("points-log." + key, def);
+        return Text.fill(text, "name", z == null ? rest : z.name() + "&r", "rest", rest).trim();
     }
 
     /** Runs {@code <path>.commands} for the members of a winning clan ({@code %player%}, {@code %clan%}). */
