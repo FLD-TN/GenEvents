@@ -47,6 +47,8 @@ public final class EventService {
         final Map<UUID, Integer> heldAt = new HashMap<>();
         int second;
         int treasureTick;
+        /** Phòng kho báu: seconds each player has stood in the room without leaving (Pika: leaving resets it) */
+        final Map<UUID, Integer> standing = new HashMap<>();
         final Map<UUID, Integer> kills = new HashMap<>();
         /** Players who stood in the zone while it ran (profile stats). */
         final Set<UUID> participants = new HashSet<>();
@@ -117,6 +119,7 @@ public final class EventService {
     }
 
     private final GenEventsPlugin plugin;
+    private final TreasureLobby treasureLobby;
     private final Map<String, Running> running = new LinkedHashMap<>();
     private final Set<String> firedThisMinute = new HashSet<>();
     private List<Schedule> schedules = List.of();
@@ -124,6 +127,7 @@ public final class EventService {
 
     public EventService(GenEventsPlugin plugin) {
         this.plugin = plugin;
+        this.treasureLobby = new TreasureLobby(plugin);
     }
 
     private Cfg cfg() {
@@ -484,6 +488,18 @@ public final class EventService {
     /** Starts an event on a zone for {@code minutes}; false when already running or an outpost. */
     public boolean start(Zones.Zone z, int minutes) {
         if (running.containsKey(z.id()) || z.type() == Zones.Type.OUTPOST) return false;
+        if (z.type() == Zones.Type.TREASURE) {
+            // owner 26/11/2026: the map has one room each side, every treasure zone opens (and closes) together
+            boolean any = false;
+            for (Zones.Zone room : plugin.zones().of(Zones.Type.TREASURE)) {
+                if (running.containsKey(room.id())) continue;
+                BossBar rb = Bukkit.createBossBar(Text.legacy(room.name()), color(room.type()), BarStyle.SOLID);
+                running.put(room.id(), new Running(room, System.currentTimeMillis() + minutes * 60_000L, rb));
+                any = true;
+            }
+            if (any) plugin.messages().broadcast("event-start-treasure", "name", z.name(), "minutes", minutes);
+            return any;
+        }
         BossBar bar = Bukkit.createBossBar(Text.legacy(z.name()), color(z.type()), BarStyle.SOLID);
         Running r = new Running(z, System.currentTimeMillis() + minutes * 60_000L, bar);
         running.put(z.id(), r);
@@ -506,6 +522,15 @@ public final class EventService {
     public void stop(String zoneId, UUID winner) {
         Running r = running.remove(zoneId);
         if (r == null) return;
+        if (r.zone.type() == Zones.Type.TREASURE) {
+            // the other rooms close with it
+            for (Running other : List.copyOf(running.values())) {
+                if (other.zone.type() != Zones.Type.TREASURE) continue;
+                running.remove(other.zone.id());
+                other.bar.removeAll();
+                ended(other.zone);
+            }
+        }
         r.bar.removeAll();
         ended(r.zone);
         if (r.personal() && plugin.kothDisplay() != null) plugin.kothDisplay().ended();
@@ -578,6 +603,7 @@ public final class EventService {
     public void tick() {
         seconds++;
         if (seconds % 20 == 0) checkSchedules();
+        treasureLobby.tick();
         outpostWindows();
         checkIntervals();
         long now = System.currentTimeMillis();
@@ -591,6 +617,7 @@ public final class EventService {
             if (r.zone.type() != Zones.Type.TREASURE) {
                 for (Player p : r.zone.players()) r.participants.add(p.getUniqueId());
             }
+            // (treasure() adds its own participants)
             switch (r.zone.type()) {
                 case KOTH, STRONGHOLD -> capture(r);
                 case TREASURE -> treasure(r);
@@ -684,18 +711,38 @@ public final class EventService {
         return plugin.clanName(id);
     }
 
+    /**
+     * Phòng kho báu (Pika): each player has his own timer; every reward-seconds he stood in the room without leaving he
+     * gets the reward, leaving resets it. Actionbar: "Nhận Treasure Gem sau 18s".
+     */
     private void treasure(Running r) {
         List<Player> in = r.zone.players();
-        int every = cfg().integer("treasure.reward-seconds", 30);
-        if (++r.treasureTick % every != 0) return;
-        // Pika: everyone standing in the zone (alone-only: true = only a player alone in it)
-        if (cfg().bool("treasure.alone-only", false) && in.size() != 1) return;
+        int every = Math.max(1, cfg().integer("treasure.reward-seconds", 30));
+        Set<UUID> here = new HashSet<>();
+        for (Player p : in) here.add(p.getUniqueId());
+        r.standing.keySet().retainAll(here);
+        // alone-only: true = only a player alone in the room counts (the others wait)
+        boolean counts = !cfg().bool("treasure.alone-only", false) || in.size() == 1;
         for (Player p : in) {
-            for (String c : cfg().list("treasure.commands")) {
-                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), Text.fill(c, "player", p.getName()));
+            r.participants.add(p.getUniqueId());
+            int t = counts ? r.standing.merge(p.getUniqueId(), 1, Integer::sum) : r.standing.getOrDefault(p.getUniqueId(), 0);
+            if (t >= every) {
+                r.standing.put(p.getUniqueId(), 0);
+                for (String c : cfg().list("treasure.commands")) {
+                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), Text.fill(c, "player", p.getName()));
+                }
+                plugin.messages().send(p, "treasure-reward");
+                t = 0;
             }
-            plugin.messages().send(p, "treasure-reward");
+            p.sendActionBar(Text.color(Text.fill(plugin.gui().str("treasure-actionbar",
+                    "&fNhận &#FFD24CTreasure Gem &fsau &e%time%"), "time", (every - t) + "s")));
         }
+    }
+
+    /** One running treasure room (they run together), {@code null} when closed. */
+    public Running runningTreasure() {
+        for (Running r : running.values()) if (r.zone.type() == Zones.Type.TREASURE) return r;
+        return null;
     }
 
     private void bar(Running r) {
@@ -776,6 +823,7 @@ public final class EventService {
             // GenCore already gone
         }
         for (Running r : running.values()) r.bar.removeAll();
+        treasureLobby.remove();
         if (windowBar != null) windowBar.removeAll();
         running.clear();
     }

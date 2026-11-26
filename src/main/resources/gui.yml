@@ -660,3 +660,28 @@ points-log:
 
 # Chữ nổi trên đồ rơi của máy trên map (/ge mapgen), ẩn khi không có món nào. %name% = tên drop, %amount% = số món
 map-gen-hologram: '%name% &7x&e%amount%'
+
+
+# Phòng kho báu: actionbar khi đứng trong phòng. %time% = còn bao lâu tới lần nhận kế tiếp
+treasure-actionbar: '&fNhận &#FFD24CTreasure Gem &fsau &e%time%'
+# Chữ to ở sảnh Phòng kho báu (config.yml treasure.lobby-hologram). %seconds% = treasure.reward-seconds,
+# %state% = dòng open (đang mở) / closed (đang đóng), %time% = 14m47s / 2h10m
+treasure-lobby:
+  lines:
+    - '&#E8AE31&lPhòng Kho Báu'
+    - ''
+    - '&#DEDAD1Đứng trong vùng kho báu'
+    - '&#DEDAD1để bắt đầu nhận quà!'
+    - ''
+    - '&#D6564DRời khỏi vùng, thời gian'
+    - '&#D6564Dsẽ tính lại từ đầu!'
+    - ''
+    - '&#DEDAD1Nhận quà mỗi: &#88DB8B%seconds%s'
+    - '&#DEDAD1Phần quà: &#FFD24CTreasure Gem &2$&a10M'
+    - ''
+    - '&#DEDAD1Mỗi phòng có một vùng kho báu'
+    - '&#DEDAD1◀  Hãy tìm ở hai bên  ▶'
+    - ''
+    - '%state%'
+  open: '&fĐóng sau: &#D6564D%time%'
+  closed: '&fMở sau: &e%time%'
