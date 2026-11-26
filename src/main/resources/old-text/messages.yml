@@ -46,3 +46,6 @@ outpost-captured~4: '&#7CFC9A(!) Bang hội %clan% &#7CFC9Ađã chiếm Cứ Đi
 outpost-lost~4: '&#FF6B6B(!) Cứ Điểm &e%name% &#FF6B6Bcủa bang hội %owner% &#FF6B6Bđã bị cướp, tạm mất buff! Các bang có thể chiếm.'
 event-start-treasure: '&#FFB86B(!) Treasure Room %name% &#FFB86Bđã mở trong &f%minutes% phút'
 treasure-reward: '&#7CFC9A✔ Nhận phần thưởng Treasure Room'
+event-start-stronghold~2: '&#FF8A8A(!) Bang Hội Chiến %name% &#FF8A8Ađã mở, kéo dài &f%minutes% phút'
+event-start-warzone~2: '&#C3A6FF(!) Warzone %name% &#C3A6FFbắt đầu, bang hạ gục nhiều nhất sẽ thắng'
+event-start-treasure~2: '&#FFB86B(!) Phòng kho báu %name% &#FFB86Bđã mở trong &f%minutes% phút'

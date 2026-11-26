@@ -557,7 +557,8 @@ public final class EventService {
             }
         }
         if (winner == null) {
-            plugin.messages().broadcast(z.type() == Zones.Type.KOTH ? "koth-end-none" : "event-end-none", "name", z.name());
+            plugin.messages().broadcast(z.type() == Zones.Type.KOTH ? "koth-end-none"
+                    : z.type() == Zones.Type.TREASURE ? "treasure-end" : "event-end-none", "name", z.name());
             return;
         }
         if (r.personal()) {

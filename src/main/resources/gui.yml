@@ -651,9 +651,9 @@ outpost-display:
 
 # Lý do trong Lịch sử bang hội (GenClans > Lịch sử > Điểm bang / Kho). %name% = tên vùng, %rest% = phần sau lý do
 points-log:
-  koth: 'Thắng KOTH %name%'
-  stronghold: 'Thắng Bang Hội Chiến %name%'
-  warzone: 'Thắng Warzone %name%'
+  koth: 'Thắng %name%'
+  stronghold: 'Thắng %name%'
+  warzone: 'Thắng %name%'
   outpost: 'Giữ Cứ Điểm %name%'
   kill: 'Hạ gục'
   level: 'Lên level'

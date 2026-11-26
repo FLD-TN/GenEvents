@@ -309,9 +309,9 @@ public final class GenEventsPlugin extends JavaPlugin {
         String rest = parts.length > 1 ? parts[1] : "";
         Zones.Zone z = rest.isEmpty() ? null : zones.get(rest);
         String def = switch (key) {
-            case "koth" -> "Thắng KOTH %name%";
-            case "stronghold" -> "Thắng Bang Hội Chiến %name%";
-            case "warzone" -> "Thắng Warzone %name%";
+            case "koth" -> "Thắng %name%";
+            case "stronghold" -> "Thắng %name%";
+            case "warzone" -> "Thắng %name%";
             case "outpost" -> "Giữ Cứ Điểm %name%";
             case "kill" -> "Hạ gục";
             case "level" -> "Lên level";
