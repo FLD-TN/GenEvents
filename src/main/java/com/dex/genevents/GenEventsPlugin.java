@@ -100,6 +100,7 @@ public final class GenEventsPlugin extends JavaPlugin {
 
         EventListener listener = new EventListener(this);
         getServer().getPluginManager().registerEvents(listener, this);
+        getServer().getPluginManager().registerEvents(events.treasureGate(), this);
         outpostBonus = listener.outpostBonus;
         GenMenuApi.addDamageBonus(outpostBonus);
         PluginCommand c = getCommand("genevents");

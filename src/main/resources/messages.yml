@@ -26,6 +26,10 @@ event-end-none: '&#BFC7D5%name% &#BFC7D5kết thúc, không ai thắng'
 # KOTH kết thúc mà không ai chiếm
 koth-end-none: '&fSự kiện &c&lKing Of The Hills &fkết thúc, không ai thắng'
 treasure-reward: '&#7CFC9A✔ Nhận phần thưởng Phòng kho báu'
+# Dịch chuyển vào world Phòng kho báu khi phòng chưa mở. %time% = còn bao lâu tới lần mở
+treasure-closed: '&#FF6B6B✘ Phòng Kho Báu chưa mở. Thử lại sau &f%time%'
+# Phòng đóng / vào game khi phòng đã đóng: bị đưa ra khỏi world
+treasure-sent-out: '&#FFD166(!) Phòng Kho Báu đã đóng, bạn được đưa về spawn'
 # Phòng kho báu đóng (cả server). %name%
 treasure-end: '&#E8AE31(!) %name% &#E8AE31đã đóng.'
 

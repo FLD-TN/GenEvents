@@ -20,3 +20,6 @@ permissions:
   genevents.outpost.bypass:
     description: Vào khu outpost khi không có bang hội
     default: false
+  genevents.treasure.bypass:
+    description: Vào world Phòng kho báu khi phòng chưa mở (staff)
+    default: op

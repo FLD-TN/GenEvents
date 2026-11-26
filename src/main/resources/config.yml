@@ -85,6 +85,10 @@ treasure:
   alone-only: true
   commands:
     - 'genadmin give %player% drop treasure 1'
+  # World của Phòng kho báu: chỉ vào được khi phòng đang mở (mọi cách dịch chuyển: /warp, /home, /back, /tpa...),
+  # phòng đóng thì ai còn trong world bị đưa ra bằng leave-command. Quyền vượt: genevents.treasure.bypass. '' = tắt
+  lock-world: Treasure
+  leave-command: 'spawn %player%'
   # Chữ to ở sảnh (đếm ngược đóng / mở), plugin tự hiện. Chữ: gui.yml treasure-lobby
   lobby-hologram:
     enabled: true

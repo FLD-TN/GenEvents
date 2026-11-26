@@ -120,6 +120,7 @@ public final class EventService {
 
     private final GenEventsPlugin plugin;
     private final TreasureLobby treasureLobby;
+    private final TreasureGate treasureGate;
     private final Map<String, Running> running = new LinkedHashMap<>();
     private final Set<String> firedThisMinute = new HashSet<>();
     private List<Schedule> schedules = List.of();
@@ -128,6 +129,7 @@ public final class EventService {
     public EventService(GenEventsPlugin plugin) {
         this.plugin = plugin;
         this.treasureLobby = new TreasureLobby(plugin);
+        this.treasureGate = new TreasureGate(plugin);
     }
 
     private Cfg cfg() {
@@ -530,6 +532,8 @@ public final class EventService {
                 other.bar.removeAll();
                 ended(other.zone);
             }
+            // everybody out: the next opening starts from the same place for all
+            Bukkit.getScheduler().runTask(plugin, treasureGate::closed);
         }
         r.bar.removeAll();
         ended(r.zone);
@@ -742,6 +746,11 @@ public final class EventService {
                             "&#E8AE31Phòng Kho Báu &7➜ &#D6564DTạm Dừng &8| &fCó quá nhiều người trong vùng."),
                             "time", (every - t) + "s")));
         }
+    }
+
+    /** Listener closing the treasure world while the rooms are closed. */
+    public TreasureGate treasureGate() {
+        return treasureGate;
     }
 
     /** One running treasure room (they run together), {@code null} when closed. */
