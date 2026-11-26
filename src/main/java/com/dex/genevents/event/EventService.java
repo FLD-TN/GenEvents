@@ -735,10 +735,10 @@ public final class EventService {
                 t = 0;
             }
             p.sendActionBar(Text.color(counts
-                    ? Text.fill(plugin.gui().str("treasure-actionbar", "&fNhận &#FFD24CTreasure Gem &fsau &e%time%"),
+                    ? Text.fill(plugin.gui().str("treasure-actionbar", "&#E8AE31Phòng Kho Báu &7➜ &fNhận thưởng sau &e%time%&f."),
                             "time", (every - t) + "s")
                     : Text.fill(plugin.gui().str("treasure-actionbar-paused",
-                            "&#E8AE31Phòng Kho Báu &#D6564Dtạm dừng! &fCó quá nhiều người trong vùng"),
+                            "&#E8AE31Phòng Kho Báu &7➜ &#D6564DTạm Dừng &8| &fCó quá nhiều người trong vùng."),
                             "time", (every - t) + "s")));
         }
     }
@@ -764,6 +764,10 @@ public final class EventService {
                     "name", r.zone.name(), "holder", holder, "leader", lead == null ? "-" : nameOf(r, lead),
                     "lead_time", clock(lead == null ? 0 : r.held(lead)),
                     "left", r.personal() ? clock((int) (left / 1000)) : com.dex.gencore.season.WeekClock.duration(left));
+        } else if (r.zone.type() == Zones.Type.TREASURE) {
+            progress = left / (double) Math.max(1, r.endsAt - r.startedAt);
+            title = Text.fill(plugin.gui().str("bossbar.treasure", "&#E8AE31Phòng Kho Báu &7| Còn lại: &f%left%"),
+                    "name", r.zone.name(), "left", clock((int) (left / 1000)));
         } else {
             progress = left / (double) Math.max(1, r.endsAt - r.startedAt);
             title = Text.fill(plugin.gui().str("bossbar.timed", "%name% &7(còn %left%)"), "name", r.zone.name(),
@@ -773,6 +777,10 @@ public final class EventService {
         r.bar.setProgress(Math.max(0, Math.min(1, progress)));
         org.bukkit.World w = Bukkit.getWorld(r.zone.world());
         Set<Player> should = new HashSet<>(w == null ? List.of() : w.getPlayers());
+        if (r.zone.type() == Zones.Type.TREASURE) {
+            // owner 26/11/2026: one bar for both rooms (the first room's), every player online sees it (like Cứ Điểm)
+            should = r == runningTreasure() ? new HashSet<>(Bukkit.getOnlinePlayers()) : new HashSet<>();
+        }
         for (Player p : List.copyOf(r.bar.getPlayers())) if (!should.contains(p)) r.bar.removePlayer(p);
         for (Player p : should) if (!r.bar.getPlayers().contains(p)) r.bar.addPlayer(p);
     }

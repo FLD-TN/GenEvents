@@ -7,6 +7,8 @@ bossbar:
   koth: '&c&lKing Of The Hills &7- &fCòn lại: &a%left% &8| &c#1 &f%leader%'
   clanwar: '%name% &7- &f%holder% &7| Dẫn đầu: %leader% &e%lead_time% &7| còn %left%'
   timed: '%name% &7(còn %left%)'
+  # Phòng kho báu (cả 2 phòng chung 1 thanh, mọi người online đều thấy). %left% = phút:giây còn lại
+  treasure: '&#E8AE31Phòng Kho Báu &7| Còn lại: &f%left%'
 
 buffs:
   damage_dealt: '+% sát thương gây ra'
@@ -326,9 +328,9 @@ games:
         - ''
         - '&fCứ mỗi &#FFD24C30 giây &fđứng trong'
         - '&fphòng kho báu, bạn nhận một'
-        - '&#FFD24CTreasure Gem&f!'
+        - '&#E07BFFTreasure Gem&f!'
       drops:
-        - '&#7CFC00&l◦&#7CFC00 &#FFD24CTreasure Gem &a$10.000.000'
+        - '&#7CFC00&l◦&#7CFC00 &#E07BFFTreasure Gem &a$10.000.000'
 
 # ------------------------------------------------------------------ Team Top + Team Payouts (bố cục + màu Pika)
 # Thay cho các mục cũ tabs.team-top, tabs.team-payouts, team-top, payouts (không còn dùng).
@@ -663,9 +665,9 @@ map-gen-hologram: '%name% &7x&e%amount%'
 
 
 # Phòng kho báu: actionbar khi đứng trong phòng. %time% = còn bao lâu tới lần nhận kế tiếp
-treasure-actionbar: '&fNhận &#FFD24CTreasure Gem &fsau &e%time%'
+treasure-actionbar: '&#E8AE31Phòng Kho Báu &7➜ &fNhận thưởng sau &e%time%&f.'
 # Có từ 2 người trong vùng (config treasure.alone-only): tạm dừng, giữ nguyên thời gian đã đứng
-treasure-actionbar-paused: '&#E8AE31Phòng Kho Báu &#D6564Dtạm dừng! &fCó quá nhiều người trong vùng'
+treasure-actionbar-paused: '&#E8AE31Phòng Kho Báu &7➜ &#D6564DTạm Dừng &8| &fCó quá nhiều người trong vùng.'
 # Chữ to ở sảnh Phòng kho báu (config.yml treasure.lobby-hologram). %seconds% = treasure.reward-seconds,
 # %state% = dòng open (đang mở) / closed (đang đóng), %time% = 14m47s / 2h10m
 treasure-lobby:
@@ -680,7 +682,7 @@ treasure-lobby:
     - '&#D6564DHai người trở lên: tạm dừng.'
     - ''
     - '&#DEDAD1Nhận quà mỗi: &#88DB8B%seconds%s'
-    - '&#DEDAD1Phần quà: &#FFD24CTreasure Gem &2$&a10M'
+    - '&#DEDAD1Phần quà: &#E07BFFTreasure Gem &2$&a10M'
     - ''
     - '&#DEDAD1Mỗi phòng có một vùng kho báu'
     - '&#DEDAD1◀  Hãy tìm ở hai bên  ▶'
