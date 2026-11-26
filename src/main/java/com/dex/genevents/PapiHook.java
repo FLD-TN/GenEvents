@@ -56,13 +56,23 @@ public final class PapiHook extends PlaceholderExpansion {
         return true;
     }
 
-    /** "x giờ x phút" / "x phút", the last 60 seconds counted down one by one ("60 giây", "59 giây"...). */
-    static String windowTime(long ms) {
+    /** Short for the scoreboard (owner 26/11/2026): "12h05m", "19m", the last minute "45s". */
+    public static String windowTime(long ms) {
         long secs = (ms + 999) / 1000;
-        if (secs <= 60) return secs + " giây";
+        if (secs <= 60) return secs + "s";
         long h = secs / 3600;
         long m = (secs % 3600) / 60;
-        return h > 0 ? h + " giờ " + m + " phút" : m + " phút";
+        return h > 0 ? h + "h" + String.format("%02d", m) + "m" : m + "m";
+    }
+
+    /** outpost-display.window-line: "Mở chiếm sau: 12h05m" / "Đang diễn ra (còn 15m)", "" without windows. */
+    public static String windowLine(GenEventsPlugin plugin) {
+        long left = plugin.events().outpostWindowLeft();
+        boolean open = left > 0;
+        long ms = open ? left : plugin.events().untilOutpostWindow();
+        if (ms < 0) return "";
+        return com.dex.gencore.util.Text.fill(plugin.gui().str("outpost-display.window-line." + (open ? "open" : "closed"),
+                open ? "&aĐang diễn ra &7(còn %time%)" : "&fMở chiếm sau: &e%time%"), "time", windowTime(ms));
     }
 
     private String next(Zones.Type t) {
@@ -83,13 +93,8 @@ public final class PapiHook extends PlaceholderExpansion {
         if (p.equals("next_stronghold")) return next(Zones.Type.STRONGHOLD);
         if (p.equals("next_treasure")) return next(Zones.Type.TREASURE);
         if (p.equals("outpost_window")) {
-            long left = plugin.events().outpostWindowLeft();
-            boolean open = left > 0;
-            long ms = open ? left : plugin.events().untilOutpostWindow();
-            if (ms < 0) return "-";
-            return com.dex.gencore.util.Text.legacy(com.dex.gencore.util.Text.fill(plugin.gui().str(
-                    "outpost-display.window-line." + (open ? "open" : "closed"),
-                    open ? "&aĐang diễn ra &7(còn %time%)" : "&fMở chiếm đóng sau: &e%time%"), "time", windowTime(ms)));
+            String line = windowLine(plugin);
+            return line.isEmpty() ? "-" : com.dex.gencore.util.Text.legacy(line);
         }
         if (p.equals("next_outpost_clock")) {
             if (plugin.events().outpostWindowLeft() > 0) {

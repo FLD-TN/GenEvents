@@ -1005,3 +1005,13 @@ games.items.stronghold.loot~5:
   - 'Trang bị'
   - 'Phiếu Generators ngẫu nhiên'
 games.items.stronghold.preview.totem.name~3: '&6Bùa ngẫu nhiên'
+outpost-display.states.closed: '&7Đang đóng &8(mở lúc %open%)'
+outpost-display.hologram:
+  - '%name%'
+  - '&fChủ: %owner%'
+  - '&fTiến độ: &a%percent%%'
+  - '&fTrạng thái: %state%'
+  - ''
+  - '&#FFAA00Phần thưởng:'
+  - '%reward%'
+outpost-display.window-line.closed: '&fMở chiếm đóng sau: &e%time%'

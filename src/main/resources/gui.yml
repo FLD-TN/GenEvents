@@ -584,15 +584,16 @@ outpost-display:
     capping: '&eĐang chiếm'
     # từ 2 bang trở lên trên bệ
     contested: '&cĐang tranh chấp'
-    # ngoài khung giờ. %open% = giờ mở kế tiếp
-    closed: '&7Đang đóng &8(mở lúc %open%)'
+    # ngoài khung giờ (giờ mở hiện ở dòng %window% / %genevents_outpost_window%)
+    closed: '&7Đang đóng'
   nobody: '&7Vô Chủ'
-  # Holo trên bệ (dời: /ge holo outpost movehere <outpost>). %name% %owner% %percent% %state%; dòng %reward% = các dòng rewards
+  # Holo trên bệ (dời: /ge holo outpost movehere <outpost>). %name% %owner% %percent% %state%, %window% = Mở chiếm sau / Đang diễn ra (window-line); dòng %reward% = các dòng rewards
   hologram:
     - '%name%'
-    - '&fChủ: %owner%'
+    - '&fChủ nhân: %owner%'
     - '&fTiến độ: &a%percent%%'
     - '&fTrạng thái: %state%'
+    - '%window%'
     - ''
     - '&#FFAA00Phần thưởng:'
     - '%reward%'
@@ -638,7 +639,7 @@ outpost-display:
   scoreboard-line-closed: '%name% &7➜ %owner%'
   # %genevents_outpost_window%: ngoài khung = đếm ngược tới khung kế tiếp, trong khung = thời gian còn lại. %time%
   window-line:
-    closed: '&fMở chiếm đóng sau: &e%time%'
+    closed: '&fMở chiếm sau: &e%time%'
     open: '&aĐang diễn ra &7(còn %time%)'
   # BXH chiếm (%genevents_op_top_<n>_name%) khi chưa có bang ở hạng đó
   top-empty: '&7---'

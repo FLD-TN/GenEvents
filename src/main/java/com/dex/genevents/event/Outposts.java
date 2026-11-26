@@ -1012,13 +1012,16 @@ public final class Outposts implements Listener {
                 holoText.remove(z.id());
             }
             List<String> lines = new ArrayList<>();
+            String window = com.dex.genevents.PapiHook.windowLine(plugin);
             for (String line : gui().list("outpost-display.hologram")) {
+                // the window line, left out without windows
+                if (line.trim().equals("%window%") && window.isEmpty()) continue;
                 if (line.contains("%reward%")) {
                     for (String r : rewards(z)) lines.add(line.replace("%reward%", r));
                     continue;
                 }
                 lines.add(Text.fill(line, "name", z.name(), "owner", ownerName(z.id()), "state", state(z.id(), false),
-                        "percent", pct(percent(z.id()))));
+                        "percent", pct(percent(z.id())), "window", window));
             }
             String text = String.join("\n", lines);
             if (!text.equals(holoText.get(z.id()))) {
