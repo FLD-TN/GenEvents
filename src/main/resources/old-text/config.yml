@@ -16,3 +16,5 @@ rewards:
     player-commands: []
   stronghold:
     member-commands: []
+treasure.commands:
+  - 'give %player% blaze_rod 1'
