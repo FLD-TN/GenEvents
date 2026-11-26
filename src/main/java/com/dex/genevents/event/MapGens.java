@@ -26,7 +26,7 @@ import java.util.Map;
  * (written by hand) and {@code mapgens.yml} (written by {@code /ge mapgen add / remove}, owner 26/11/2026: so the
  * config stays an untouched default and keeps updating with the jar).
  */
-public final class MapGens {
+public final class MapGens implements org.bukkit.event.Listener {
 
     public record MapGen(String id, String world, double x, double y, double z, String generator, int interval,
                          int amount, int maxItems, boolean fromCommand) {
@@ -157,6 +157,37 @@ public final class MapGens {
         }
     }
 
+    /**
+     * A drop was picked up (player, hopper): the name over that generator is updated on the next tick instead of on
+     * the next second (owner 26/11/2026: it stayed for a moment after the item was gone).
+     */
+    @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPickup(org.bukkit.event.entity.EntityPickupItemEvent event) {
+        soon(event.getItem().getLocation());
+    }
+
+    @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
+    public void onHopper(org.bukkit.event.inventory.InventoryPickupItemEvent event) {
+        soon(event.getItem().getLocation());
+    }
+
+    private void soon(Location l) {
+        if (l.getWorld() == null) return;
+        for (MapGen g : gens) {
+            if (!g.world().equals(l.getWorld().getName())) continue;
+            double dx = g.x() - l.getX(), dy = g.y() - l.getY(), dz = g.z() - l.getZ();
+            if (dx * dx + dy * dy + dz * dz > 16) continue;
+            Bukkit.getScheduler().runTask(plugin, () -> refresh(g));
+        }
+    }
+
+    private void refresh(MapGen g) {
+        World w = Bukkit.getWorld(g.world());
+        if (w == null || !w.isChunkLoaded((int) Math.floor(g.x()) >> 4, (int) Math.floor(g.z()) >> 4)) return;
+        Location at = new Location(w, g.x(), g.y(), g.z());
+        holo(g, w, at, lying(w, at, g.generator()));
+    }
+
     /** Drops of this generator lying around it. */
     private static int lying(World w, Location at, String generator) {
         ItemStack like = GenMenuApi.dropItem(generator, 1);
@@ -185,7 +216,7 @@ public final class MapGens {
         net.kyori.adventure.text.Component text = com.dex.gencore.util.Text.color(parts[0]);
         for (int i = 1; i < parts.length; i++) text = text.append(name).append(com.dex.gencore.util.Text.color(parts[i]));
         if (d == null || !d.isValid()) {
-            d = w.spawn(at.clone().add(0, plugin.cfg().num("map-gens-hologram-height", 1.6), 0),
+            d = w.spawn(at.clone().add(0, plugin.cfg().num("map-gens-hologram-height", 0.6), 0),
                     org.bukkit.entity.TextDisplay.class, t -> {
                         t.setPersistent(false);
                         t.setBillboard(org.bukkit.entity.Display.Billboard.CENTER);

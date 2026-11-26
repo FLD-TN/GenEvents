@@ -88,6 +88,7 @@ public final class GenEventsPlugin extends JavaPlugin {
         payouts = new Payouts(this);
         events = new EventService(this);
         mapGens = new MapGens(this);
+        getServer().getPluginManager().registerEvents(mapGens, this);
         kothDisplay = new com.dex.genevents.event.KothDisplay(this);
         outposts = new com.dex.genevents.event.Outposts(this);
         if (getServer().getPluginManager().isPluginEnabled("WorldGuard")) hookWorldGuard();
