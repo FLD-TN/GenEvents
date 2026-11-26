@@ -40,26 +40,19 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Outposts (owner 24/11/2026, after Pika GenPvP), always open, ticked every server tick. Percentages are kept in
- * hundredths ({@link #FULL} = 100.00%).
- * <ul>
- *   <li><b>Đang cướp</b>: the owner's % drops {@code rob-percent-per-player} (2) each second for every player on the
- *   platform not in the owner clan (any clans together, {@code rob-max-players} 0 = no limit). Owner members never raise
- *   it: they must push the robbers off. Nobody robbing: back to 100% at once. 0% = claim phase.</li>
- *   <li><b>Đang chiếm</b> (neutral, shown as Vô Chủ; an outpost without owner starts here): every clan, the old owner
- *   too, has its own %. Only a clan standing alone on the platform gains {@code claim-percent-per-second}; 2+ clans =
- *   Đang tranh chấp, nobody moves. A % never goes down in the window. The first clan at 100% wins and the outpost is
- *   locked until the window closes.</li>
- *   <li><b>Đã chiếm</b>: {@code protect-minutes} of protection (0 = none), then open again.</li>
- * </ul>
- * With an OUTPOST schedule in schedules.yml the outposts can only be fought in its windows; outside them the owner
- * keeps the buffs and nobody attacks, inside them nobody has the buffs. When a window closes: never robbed = the
- * owner keeps it; in the claim phase the highest % wins (same % as the old owner = the old owner keeps it; nobody
- * has any % = neutral, the next window starts with the claim phase). The window owner keeping it = Giữ thành công, another clan = Chiếm thành công (owner 25/11/2026).
- * Players without a clan cannot enter the outpost area ({@code area} region, else the platform). The owner clan is
- * told every {@code alert-seconds} while attacked. GAPPLE outposts give the leader a Golden Apple every buff-value
- * minutes held and one Enchanted Golden Apple per window for a capture or a hold (full inventory or offline = Kho
- * bang hội; full vault = kept and given later).
+ * Cứ Điểm (owner 24-26/11/2026, after Pika GenPvP), ticked every server tick. Percentages are kept in hundredths
+ * ({@link #FULL} = 100.00%).
+ * <p>With an OUTPOST schedule (schedules.yml) they are fought only in its windows (12:00 + 21:00, 20 min); outside them
+ * the owner has the buffs, inside them nobody has. No robbing phase (26/11/2026): when a window opens every Cứ Điểm is
+ * Vô Chủ and every clan, the old owner too, claims from 0%. Every clan with someone on the platform gains
+ * {@code claim-percent-per-second} divided by the number of clans there, at least {@code claim-min-percent-per-second}
+ * (1 clan 1%/s, 2 clans 0.5, 3 clans 0.33, 4+ 0.25). A % never goes down in the window. The first clan at 100% wins and
+ * the outpost is locked until the window closes; at the close the highest % wins, same % = who reached it first, nobody
+ * has any % = neutral. The window owner winning = Giữ thành công, any other clan = Chiếm thành công.
+ * <p>Without windows (always open) the old robbing phase still runs first ({@code rob-percent-per-player}).
+ * Players without a clan cannot enter the outpost area. GAPPLE outposts give the leader a Golden Apple every buff-value
+ * minutes held while a member is online, and one Enchanted Golden Apple per window for a capture or a hold (leader
+ * offline or full = Kho bang hội; full vault = given later).
  */
 public final class Outposts implements Listener {
 
@@ -73,13 +66,18 @@ public final class Outposts implements Listener {
         final long started;
         /** last time the clan stood alone on the platform */
         long seen;
-        /** last milestone announced (25 / 50 / 75), lowered when the claim decays */
+        /** last milestone announced (25 / 50 / 75) */
         int milestone;
+        /** when the claim reached its current % (same % at the close: who reached it first wins, owner 26/11/2026) */
+        long reachedAt;
+        /** hundredths not added yet (shared rates like 0.33%/s are not whole hundredths per tick) */
+        double carry;
 
         Claim(int pct, long started) {
             this.pct = pct;
             this.started = started;
             this.seen = System.currentTimeMillis();
+            this.reachedAt = started;
         }
 
         public int pct() {
@@ -173,10 +171,11 @@ public final class Outposts implements Listener {
             if ((s.owner == null || s.claimPhase) && claims != null && !claims.isBlank()) {
                 for (String part : claims.split(";")) {
                     String[] f = part.split(":");
-                    if (f.length != 3) continue;
+                    if (f.length != 3 && f.length != 4) continue;
                     UUID c = uuid(f[0]);
                     if (c == null || !plugin.isClan(c)) continue;
                     Claim cl = new Claim((int) Math.min(FULL - 1, num(f[1])), num(f[2]));
+                    if (f.length == 4) cl.reachedAt = num(f[3]);
                     cl.milestone = milestoneAt(cl.pct);
                     s.claims.put(c, cl);
                 }
@@ -193,7 +192,8 @@ public final class Outposts implements Listener {
             StringBuilder b = new StringBuilder();
             for (Map.Entry<UUID, Claim> e : s.claims.entrySet()) {
                 if (b.length() > 0) b.append(';');
-                b.append(e.getKey()).append(':').append(e.getValue().pct).append(':').append(e.getValue().started);
+                b.append(e.getKey()).append(':').append(e.getValue().pct).append(':').append(e.getValue().started)
+                        .append(':').append(e.getValue().reachedAt);
             }
             String now = b.toString();
             String was = plugin.points().kv("outpost-claims:" + z.id());
@@ -272,7 +272,8 @@ public final class Outposts implements Listener {
         if (s.owner != null) {
             if (s.locked) return Phase.CAPPED;
             if (System.currentTimeMillis() < s.protectedUntil) return Phase.PROTECTED;
-            if (s.claimPhase) return s.contested ? Phase.CONTESTED : Phase.CAPPING;
+            // claim phase nobody has started yet: shown like a neutral outpost (it is Vô Chủ)
+            if (s.claimPhase) return s.contested ? Phase.CONTESTED : s.claims.isEmpty() ? Phase.NEUTRAL : Phase.CAPPING;
             return s.ownerPct < FULL ? Phase.CAPTURING : Phase.CAPPED;
         }
         if (s.contested) return Phase.CONTESTED;
@@ -285,13 +286,15 @@ public final class Outposts implements Listener {
         return s == null || s.owner == null ? 0 : Math.max(0, s.protectedUntil - System.currentTimeMillis());
     }
 
-    /** Claims, highest first; same %: who started first. */
+    /** Claims, highest first; same %: who reached it first, then who started first. */
     public List<Map.Entry<UUID, Claim>> top(String id) {
         St s = states.get(id);
         if (s == null) return List.of();
         List<Map.Entry<UUID, Claim>> out = new ArrayList<>(s.claims.entrySet());
         out.sort((a, b) -> {
             int c = Integer.compare(b.getValue().pct, a.getValue().pct);
+            if (c != 0) return c;
+            c = Long.compare(a.getValue().reachedAt, b.getValue().reachedAt);
             return c != 0 ? c : Long.compare(a.getValue().started, b.getValue().started);
         });
         return out;
@@ -362,14 +365,10 @@ public final class Outposts implements Listener {
                 s.attackers.clear();
                 if (announce) holdReward(z, s);
             } else {
-                // claim phase: the highest % wins; same % as the old owner / nobody has any = the old owner keeps it;
-                // same % between other clans = who started first
+                // claim phase: the highest % wins, same % = who reached it first (no edge for the old owner, owner
+                // 26/11/2026); nobody has any % = neutral
                 List<Map.Entry<UUID, Claim>> top = top(z.id());
-                UUID winner = null;
-                if (!top.isEmpty() && top.get(0).getValue().pct > 0) {
-                    Claim own = s.owner == null ? null : s.claims.get(s.owner);
-                    winner = own != null && own.pct >= top.get(0).getValue().pct ? s.owner : top.get(0).getKey();
-                }
+                UUID winner = !top.isEmpty() && top.get(0).getValue().pct > 0 ? top.get(0).getKey() : null;
                 if (winner == null) {
                     // robbed, then nobody claimed anything: the outpost becomes neutral (next window: claim at once)
                     UUID old = s.owner;
@@ -407,7 +406,9 @@ public final class Outposts implements Listener {
         long now = System.currentTimeMillis();
         boolean open = open();
         int capRate = rate("outposts.rob-percent-per-player", 2.0);
-        int claimRate = rate("outposts.claim-percent-per-second");
+        double claimPerSec = Math.max(0, cfg().num("outposts.claim-percent-per-second", 1.0));
+        double claimMin = Math.max(0, cfg().num("outposts.claim-min-percent-per-second", 0.25));
+        boolean windows = plugin.events().outpostWindowsUsed();
         boolean second = tick % 20 == 0;
         for (Zones.Zone z : zones()) {
             St s = st(z.id());
@@ -428,10 +429,14 @@ public final class Outposts implements Listener {
             } else if (s.locked && s.owner != null) {
                 // taken to 100% in this window: locked until it closes
                 s.ownerPct = FULL;
-            } else if (s.owner != null && !s.claimPhase) {
+            } else if (s.owner != null && !s.claimPhase && !windows) {
+                // no windows (always open): the old robbing phase first
                 attack(z, s, byClan, capRate, now);
             } else {
-                claim(z, s, byClan, claimRate, now);
+                // windows (owner 26/11/2026): no robbing, every window is a claim from 0% (started late, e.g. a
+                // restart in the window: the claim phase starts now)
+                if (s.owner != null && !s.claimPhase) startClaim(z, s);
+                claim(z, s, byClan, claimPerSec, claimMin, now);
             }
             if (second) {
                 for (Player p : on) seconds.merge(p.getUniqueId(), 1, Integer::sum);
@@ -521,14 +526,31 @@ public final class Outposts implements Listener {
         return best;
     }
 
+    /** The window opened (or the server started in it): the outpost is Vô Chủ and every clan claims from 0%. */
+    private void startClaim(Zones.Zone z, St s) {
+        s.claims.clear();
+        s.attackers.clear();
+        s.contested = false;
+        s.ownerPct = 0;
+        if (s.owner != null) claimPhase(z, s, true);
+        plugin.points().kv("outpost-claims:" + z.id(), "");
+    }
+
     /**
-     * Neutral claim (owner 25/11/2026): every clan, the old owner too, has its own %. Only a clan standing alone on the
-     * platform gains claim-percent-per-second; 2+ clans = contested, nobody moves. A % never goes down in the window.
+     * Claim (owner 26/11/2026): every clan, the old owner too, has its own % from 0. Every clan with someone on the
+     * platform gains claim-percent-per-second divided by the number of clans there, never less than
+     * claim-min-percent-per-second (1 clan 1%/s, 2 clans 0.5, 3 clans 0.33, 4 and more 0.25). A % never goes down in
+     * the window. The first clan at 100% wins (same tick: who reached it first, then who started first).
      */
-    private void claim(Zones.Zone z, St s, Map<UUID, List<Player>> byClan, int rate, long now) {
+    private void claim(Zones.Zone z, St s, Map<UUID, List<Player>> byClan, double perSec, double min, long now) {
         s.contested = byClan.size() > 1;
-        if (byClan.size() == 1) {
-            UUID c = byClan.keySet().iterator().next();
+        if (byClan.isEmpty()) {
+            claimAlert(z, s, byClan, now);
+            return;
+        }
+        double each = Math.max(min, perSec / byClan.size());
+        double perTick = each * 100 / 20;
+        for (UUID c : byClan.keySet()) {
             Claim cl = s.claims.get(c);
             if (cl == null) {
                 cl = new Claim(0, now);
@@ -536,7 +558,12 @@ public final class Outposts implements Listener {
                 plugin.messages().broadcast("outpost-claim-start", "name", z.name(), "clan", plugin.clanName(c));
             }
             cl.seen = now;
-            cl.pct = Math.min(FULL, cl.pct + rate);
+            cl.carry += perTick;
+            int add = (int) cl.carry;
+            cl.carry -= add;
+            if (add <= 0) continue;
+            cl.pct = Math.min(FULL, cl.pct + add);
+            cl.reachedAt = now;
             int m = milestoneAt(cl.pct);
             if (m > cl.milestone) {
                 cl.milestone = m;
@@ -549,12 +576,10 @@ public final class Outposts implements Listener {
                     }
                 }
             }
-            claimAlert(z, s, byClan, now);
-            // only one clan gains in a tick: no ties at 100%
-            if (cl.pct >= FULL) win(z, s, c, true);
-            return;
         }
         claimAlert(z, s, byClan, now);
+        List<Map.Entry<UUID, Claim>> top = top(z.id());
+        if (!top.isEmpty() && top.get(0).getValue().pct >= FULL) win(z, s, top.get(0).getKey(), true);
     }
 
     /**
@@ -696,6 +721,8 @@ public final class Outposts implements Listener {
             plugin.points().kv("outpost-window-lost:" + z.id(), "");
             s.windowOwner = s.owner;
             plugin.points().kv("outpost-window-owner:" + z.id(), s.owner == null ? "" : s.owner.toString());
+            // no robbing phase (owner 26/11/2026): Vô Chủ at once, everybody from 0%
+            startClaim(z, s);
         }
     }
 
@@ -1118,7 +1145,10 @@ public final class Outposts implements Listener {
             case "claiming": {
                 // claim phase, also while 2+ clans contest it (keeps the claim ranking scoreboard)
                 Phase ph = phase(z.id());
-                return String.valueOf(ph == Phase.CAPPING || ph == Phase.CONTESTED);
+                St st = states.get(z.id());
+                // the whole window (claim ranking from the start), not once locked at 100%
+                boolean window = open() && plugin.events().outpostWindowsUsed() && (st == null || !st.locked);
+                return String.valueOf(window || ph == Phase.CAPPING || ph == Phase.CONTESTED);
             }
             default:
                 break;
