@@ -24,7 +24,7 @@ import java.util.UUID;
 public final class GeCommand implements TabExecutor {
 
     private static final List<String> SUBS = List.of("pos1", "pos2", "zone", "holo", "start", "stop", "points", "payout",
-            "reload", "wipe");
+            "mapgen", "reload", "wipe");
 
     private final GenEventsPlugin plugin;
     private final Map<UUID, Location[]> selection = new HashMap<>();
@@ -53,6 +53,7 @@ public final class GeCommand implements TabExecutor {
                         + p.getLocation().getBlockY() + " " + p.getLocation().getBlockZ());
             }
             case "zone" -> zone(s, a);
+            case "mapgen" -> mapgen(s, a);
             case "holo" -> holo(s, a);
             case "start" -> {
                 if (a.length > 1 && outpostArg(a[1])) {
@@ -126,6 +127,8 @@ public final class GeCommand implements TabExecutor {
         say(s, "&e/ge holo outpost <movehere|reset> <outpost> &7- dời holo của outpost");
         say(s, "&e/ge start <zone> [phút] &7| &estop <zone>");
         say(s, "&e/ge start outpost [phút] &7| &estop outpost &7- mở / đóng khung giờ cả 4 Cứ Điểm");
+        say(s, "&e/ge mapgen add <loại máy> [giây] [số món] [tối đa] &7- máy rơi đồ trên map tại block đang nhìn");
+        say(s, "&e/ge mapgen list &7| &eremove <id> &7| &etp <id>");
         say(s, "&e/ge points <người> <số> [lý do] &7- cộng điểm cho bang của người đó (boss, level...)");
         say(s, "&e/ge points clan <mã bang> <số> [lý do]");
         say(s, "&e/ge payout [đợt] &7| &ereload &7| &ewipe confirm");
@@ -251,6 +254,79 @@ public final class GeCommand implements TabExecutor {
         }
     }
 
+    /**
+     * {@code /ge mapgen}: generators on the map that belong to nobody (MapGens, saved in mapgens.yml). add: drops on top
+     * of the block looked at (within 6 blocks), else at the feet.
+     */
+    private void mapgen(CommandSender s, String[] a) {
+        String act = a.length > 1 ? a[1].toLowerCase(Locale.ROOT) : "list";
+        switch (act) {
+            case "add" -> {
+                if (!(s instanceof Player p)) {
+                    say(s, "&#FF6B6B✘ Chỉ dùng trong game");
+                    return;
+                }
+                if (a.length < 3) {
+                    say(s, "&#FF6B6B✘ /ge mapgen add <loại máy> [giây] [số món] [tối đa]");
+                    return;
+                }
+                String gen = a[2].toLowerCase(Locale.ROOT);
+                if (!com.dex.gencore.api.GenMenuApi.generators().contains(gen)) {
+                    say(s, "&#FF6B6B✘ Không có loại máy &f" + a[2] + "&#FF6B6B. Bấm Tab để xem danh sách");
+                    return;
+                }
+                int interval = a.length > 3 ? parse(a[3], 8) : 8;
+                int amount = a.length > 4 ? parse(a[4], 4) : 4;
+                int max = a.length > 5 ? parse(a[5], 64) : 64;
+                org.bukkit.block.Block target = p.getTargetBlockExact(6);
+                Location at = target != null
+                        ? target.getLocation().add(0.5, 1.1, 0.5)
+                        : p.getLocation().getBlock().getLocation().add(0.5, 0.1, 0.5);
+                var g = plugin.mapGens().add(at, gen, interval, amount, max);
+                say(s, "&#7CFC9A✔ Đã thêm máy &f" + g.id() + " &7(" + gen + ", " + g.interval() + " giây x" + g.amount()
+                        + ", tối đa " + g.maxItems() + " món) &7tại &f" + at.getBlockX() + " " + at.getBlockY() + " " + at.getBlockZ());
+            }
+            case "remove", "delete" -> {
+                if (a.length < 3) {
+                    say(s, "&#FF6B6B✘ /ge mapgen remove <id>");
+                    return;
+                }
+                say(s, plugin.mapGens().remove(a[2]) ? "&#7CFC9A✔ Đã xoá máy &f" + a[2]
+                        : "&#FF6B6B✘ Không có máy &f" + a[2] + " &#FF6B6B(máy viết trong config.yml thì xoá trong config.yml)");
+            }
+            case "tp" -> {
+                if (!(s instanceof Player p) || a.length < 3) {
+                    say(s, "&#FF6B6B✘ /ge mapgen tp <id>");
+                    return;
+                }
+                for (var g : plugin.mapGens().all()) {
+                    if (!g.id().equals(a[2])) continue;
+                    org.bukkit.World w = org.bukkit.Bukkit.getWorld(g.world());
+                    if (w == null) {
+                        say(s, "&#FF6B6B✘ World &f" + g.world() + " &#FF6B6Bchưa được load");
+                        return;
+                    }
+                    p.teleport(new Location(w, g.x(), g.y() + 0.5, g.z(), p.getLocation().getYaw(), p.getLocation().getPitch()));
+                    return;
+                }
+                say(s, "&#FF6B6B✘ Không có máy &f" + a[2]);
+            }
+            default -> {
+                var all = plugin.mapGens().all();
+                if (all.isEmpty()) {
+                    say(s, "&7Chưa có máy nào trên map. /ge mapgen add <loại máy>");
+                    return;
+                }
+                say(s, "&#FFD166Máy trên map (" + all.size() + "):");
+                for (var g : all) {
+                    say(s, "&7- &f" + g.id() + " &7" + g.generator() + " | " + g.interval() + " giây x" + g.amount()
+                            + " | tối đa " + g.maxItems() + " | " + g.world() + " " + (int) Math.floor(g.x()) + " "
+                            + (int) Math.floor(g.y()) + " " + (int) Math.floor(g.z()) + (g.fromCommand() ? "" : " &8(config.yml)"));
+                }
+            }
+        }
+    }
+
     private void points(CommandSender s, String[] a) {
         if (a.length >= 4 && a[1].equalsIgnoreCase("clan")) {
             var clan = Bukkit.getServicesManager().load(com.dex.genclans.api.ClanService.class).clanByKey(a[2]);
@@ -291,6 +367,13 @@ public final class GeCommand implements TabExecutor {
         List<String> out = new ArrayList<>();
         if (a.length == 1) out.addAll(SUBS);
         else if (a.length == 2 && a[0].equalsIgnoreCase("zone")) out.addAll(List.of("create", "delete", "list", "name", "buff", "region", "area"));
+        else if (a.length == 2 && a[0].equalsIgnoreCase("mapgen")) out.addAll(List.of("add", "list", "remove", "tp"));
+        else if (a.length == 3 && a[0].equalsIgnoreCase("mapgen") && a[1].equalsIgnoreCase("add")) {
+            out.addAll(com.dex.gencore.api.GenMenuApi.generators());
+        } else if (a.length == 3 && a[0].equalsIgnoreCase("mapgen")
+                && (a[1].equalsIgnoreCase("remove") || a[1].equalsIgnoreCase("tp"))) {
+            for (var g : plugin.mapGens().all()) out.add(g.id());
+        }
         else if (a.length == 2 && a[0].equalsIgnoreCase("holo")) out.addAll(List.of("ranking", "info", "outpost"));
         else if (a.length == 3 && a[0].equalsIgnoreCase("holo")) out.addAll(List.of("movehere", "reset"));
         else if (a.length == 4 && a[0].equalsIgnoreCase("holo")) {
