@@ -145,7 +145,8 @@ public final class MapGens implements org.bukkit.event.Listener {
             if (w == null || !w.isChunkLoaded((int) Math.floor(g.x()) >> 4, (int) Math.floor(g.z()) >> 4)) continue;
             Location at = new Location(w, g.x(), g.y(), g.z());
             int lying = lying(w, at, g.generator());
-            if (tick % g.interval() == 0 && lying < g.maxItems()) {
+            // owner 26/11/2026: drops only while a player stands within map-gens-player-radius blocks (8)
+            if (tick % g.interval() == 0 && lying < g.maxItems() && playerNear(at)) {
                 ItemStack drop = GenMenuApi.dropItem(g.generator(), Math.min(g.amount(), g.maxItems() - lying));
                 if (drop != null) {
                     // dropped straight down, not flying off the platform
@@ -186,6 +187,16 @@ public final class MapGens implements org.bukkit.event.Listener {
         if (w == null || !w.isChunkLoaded((int) Math.floor(g.x()) >> 4, (int) Math.floor(g.z()) >> 4)) return;
         Location at = new Location(w, g.x(), g.y(), g.z());
         holo(g, w, at, lying(w, at, g.generator()));
+    }
+
+    /** A player (not spectating) within map-gens-player-radius blocks; 0 = no need. */
+    private boolean playerNear(Location at) {
+        double r = plugin.cfg().num("map-gens-player-radius", 8);
+        if (r <= 0) return true;
+        for (org.bukkit.entity.Player p : at.getNearbyPlayers(r)) {
+            if (p.getGameMode() != org.bukkit.GameMode.SPECTATOR) return true;
+        }
+        return false;
     }
 
     /** Drops of this generator lying around it. */

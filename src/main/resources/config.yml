@@ -207,6 +207,8 @@ payout:
 # Máy có sẵn ở map sự kiện, không ai sở hữu: rơi vật phẩm cho ai nhặt được. generator = id trong generators.yml của GenCore
 # Chữ nổi (tên drop x số món) trên đồ rơi của máy trên map, cao hơn chỗ đồ rơi bấy nhiêu block
 map-gens-hologram-height: 0.6
+# Máy trên map chỉ rơi đồ khi có người chơi đứng trong bán kính bấy nhiêu block (0 = không cần)
+map-gens-player-radius: 8
 map-gens: {}
 #  center-1:
 #    world: genpvp_events
