@@ -113,6 +113,8 @@ public final class GenEventsPlugin extends JavaPlugin {
             events.tick();
             mapGens.tick();
         }, 20L, 20L);
+        // KOTH / Bang Hội Chiến: an empty zone is taken within 4 ticks, not on the next second
+        getServer().getScheduler().runTaskTimer(this, events::claimTick, 4L, 4L);
 
         GenMenuApi.registerTab(cfg.str("menu.group", "combat"), new EventsTab(this));
         GenMenuApi.registerTab(cfg.str("menu.team-group", "team"), new TeamTopTab(this));

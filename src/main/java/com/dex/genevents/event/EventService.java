@@ -640,6 +640,29 @@ public final class EventService {
      */
     private void capture(Running r) {
         r.second++;
+        Map<UUID, UUID> in = claim(r, true);
+        if (r.holder == null) return;
+        UUID key = !r.personal() ? in.get(r.holder) : r.holder;
+        r.held.merge(key, 1, Integer::sum);
+        r.heldAt.put(key, r.second);
+    }
+
+    /**
+     * Every few ticks (owner 28/11/2026: no 1 second wait before an empty zone is taken): who is inside now and the
+     * holder change. The held seconds are still counted once per second in {@link #capture}.
+     */
+    public void claimTick() {
+        for (Running r : List.copyOf(running.values())) {
+            if (r.zone.type() != Zones.Type.KOTH && r.zone.type() != Zones.Type.STRONGHOLD) continue;
+            UUID before = r.holder;
+            claim(r, false);
+            // boss bar shows the new holder right away too
+            if (!java.util.Objects.equals(before, r.holder)) bar(r);
+        }
+    }
+
+    /** Players inside (player -> clan) and the holder update; {@code push} throws clanless players out (once a second). */
+    private Map<UUID, UUID> claim(Running r, boolean push) {
         boolean clanWar = !r.personal();
         Map<UUID, UUID> in = new LinkedHashMap<>();
         for (Player p : r.zone.players()) {
@@ -647,7 +670,7 @@ public final class EventService {
                     && p.getGameMode() != org.bukkit.GameMode.ADVENTURE)) continue;
             UUID c = plugin.clanOf(p.getUniqueId());
             if (clanWar && (c == null || !plugin.isClan(c))) {
-                pushOut(p, r.zone);
+                if (push) pushOut(p, r.zone);
                 continue;
             }
             in.put(p.getUniqueId(), c);
@@ -676,10 +699,7 @@ public final class EventService {
                 }
             }
         }
-        if (r.holder == null) return;
-        UUID key = clanWar ? in.get(r.holder) : r.holder;
-        r.held.merge(key, 1, Integer::sum);
-        r.heldAt.put(key, r.second);
+        return in;
     }
 
     /** last "you need a clan" message per player */

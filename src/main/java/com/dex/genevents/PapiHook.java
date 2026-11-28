@@ -26,14 +26,18 @@ public final class PapiHook extends PlaceholderExpansion {
 
     private final GenEventsPlugin plugin;
     private final com.dex.gencore.hook.MainThreadCache cache;
+    /** koth_ / op_: live scoreboard values, computed again every 4 ticks (owner 28/11/2026: holder shown at once) */
+    private final com.dex.gencore.hook.MainThreadCache fastCache;
 
     public PapiHook(GenEventsPlugin plugin) {
         this.plugin = plugin;
         this.cache = com.dex.gencore.api.GenMenuApi.placeholderCache(plugin, this::compute);
+        this.fastCache = com.dex.gencore.api.GenMenuApi.placeholderCache(plugin, this::compute, 4L);
     }
 
     public void stopCache() {
         cache.stop();
+        fastCache.stop();
     }
 
     @Override
@@ -82,7 +86,9 @@ public final class PapiHook extends PlaceholderExpansion {
 
     @Override
     public String onRequest(OfflinePlayer player, String params) {
-        return cache.get(player, params);
+        String p = params.toLowerCase(java.util.Locale.ROOT);
+        boolean live = p.startsWith("koth_") || p.startsWith("op_");
+        return (live ? fastCache : cache).get(player, params);
     }
 
     private String compute(OfflinePlayer player, String params) {
