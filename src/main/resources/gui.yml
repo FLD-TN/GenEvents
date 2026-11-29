@@ -581,17 +581,6 @@ outpost-display:
   actionbar: '&6CỨ ĐIỂM &7➜ %name% &8| &fTrạng thái: %state% &7· &f%percent%% &8|'
   # Đang được bảo vệ (người không thuộc bang giữ đứng trên bệ). %time%
   actionbar-protected: '&6CỨ ĐIỂM &7➜ %name% &8| &fĐang được bảo vệ. Thử lại sau &e%time% &8|'
-  # Title khi đứng trên bệ lúc đang chiếm (%name% = tên Cứ Điểm). capturing: chỉ bang mình trên bệ (%percent% = % của
-  # bang mình), contested: có bang khác trên bệ. captured / held: bang mình chiếm / giữ tới 100% lúc đang đứng trên bệ
-  # (hết giờ mà bang có % cao nhất đang ở chỗ khác thì chỉ có tin nhắn chat). Để '' = không hiện dòng đó
-  title:
-    capturing: '&b&lĐANG CHIẾM'
-    capturing-sub: '&eTiến độ hiện tại: %percent%%'
-    contested: '&c&lTRANH CHẤP'
-    contested-sub: '&eCó người khác ở trong vùng'
-    captured: '&a&lCHIẾM THÀNH CÔNG'
-    held: '&a&lGIỮ THÀNH CÔNG'
-    captured-sub: '%name%'
   # Bossbar suốt khung giờ cho người ở world Cứ Điểm. %left% = phút:giây còn lại
   bossbar: '&6Tranh Đoạt Cứ Điểm &7| Còn lại: &f%left%'
   # Ngoài khung giờ. %time% = còn bao lâu (12h05m / 19m / 45s), %open% = giờ mở kế tiếp
@@ -698,12 +687,6 @@ map-gen-hologram: '%name% &7x&e%amount%'
 treasure-actionbar: '&#E8AE31Phòng Kho Báu &7➜ &fNhận thưởng sau &e%time%&f.'
 # Có từ 2 người trong vùng (config treasure.alone-only): tạm dừng, giữ nguyên thời gian đã đứng
 treasure-actionbar-paused: '&#E8AE31Phòng Kho Báu &7➜ &#D6564DTạm Dừng &8| &fCó quá nhiều người trong vùng.'
-# Title khi đứng trong phòng: một mình = capturing (%time% = còn bao lâu tới lần nhận), có người khác = contested
-treasure-title:
-  capturing: '&b&lĐANG CHIẾM'
-  capturing-sub: '&eThời gian còn lại: %time%'
-  contested: '&c&lTRANH CHẤP'
-  contested-sub: '&eCó người khác ở trong vùng'
 # Chữ to ở sảnh Phòng kho báu (config.yml treasure.lobby-hologram). %seconds% = treasure.reward-seconds,
 # %state% = dòng open (đang mở) / closed (đang đóng), %time% = 14m47s / 2h10m, %value% = giá Treasure Gem tuần này
 treasure-lobby:
