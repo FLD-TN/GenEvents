@@ -26,6 +26,11 @@ koth-display:
     sound: 'entity.ender_dragon.growl'
     volume: 1.0
     pitch: 1.0
+  # Âm thanh khi KOTH kết thúc (mọi người đang online, cùng lúc với tin nhắn kết thúc). sound: '' = tắt
+  end-sound:
+    sound: 'ui.toast.challenge_complete'
+    volume: 1.0
+    pitch: 1.0
   # Người đang chiếm phát sáng
   holder-glow: true
   # Title cho mọi người khi bắt đầu (chữ: messages.yml koth-title / koth-subtitle), tổng 7 giây

@@ -538,6 +538,8 @@ public final class EventService {
         r.bar.removeAll();
         ended(r.zone);
         if (r.personal() && plugin.kothDisplay() != null) plugin.kothDisplay().ended();
+        // owner 29/11/2026: KOTH over = a sound for everyone online (with the end message)
+        if (r.zone.type() == Zones.Type.KOTH && plugin.kothDisplay() != null) plugin.kothDisplay().endSound();
         Zones.Zone z = r.zone;
         String type = z.type().name().toLowerCase(Locale.ROOT);
         if (z.type() == Zones.Type.WARZONE) {

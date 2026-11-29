@@ -371,6 +371,17 @@ public final class KothDisplay {
         }
     }
 
+    /** A KOTH ended: koth-display.end-sound for everyone online. */
+    public void endSound() {
+        String sound = cfg().str("koth-display.end-sound.sound", "ui.toast.challenge_complete");
+        if (sound.isBlank()) return;
+        float vol = (float) cfg().num("koth-display.end-sound.volume", 1.0);
+        float pitch = (float) cfg().num("koth-display.end-sound.pitch", 1.0);
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            p.playSound(p.getLocation(), sound.toLowerCase(Locale.ROOT), SoundCategory.MASTER, vol, pitch);
+        }
+    }
+
     /** A KOTH ended: nobody glows for it any more. */
     public void ended() {
         glow();
