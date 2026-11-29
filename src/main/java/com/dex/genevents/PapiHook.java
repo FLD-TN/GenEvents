@@ -18,6 +18,9 @@ import java.util.UUID;
  * outpost area the player is in, see {@link com.dex.genevents.event.Outposts#placeholder}),
  * {@code %genevents_koth_<near|active|zone|holder|time_left|top_<1-5>_name|top_<1-5>_time|my_rank|my_time|next|next_in>%}
  * (KOTH scoreboard of TAB).
+ * {@code %genevents_ev_<outpost|stronghold|koth|treasure|warzone>_<at|in|left|state>%} and
+ * {@code %genevents_sched_<schedule id>_<at|in|left|state>%}: next start / countdown / time left / one state line
+ * (owner 29/11/2026, CommandTimer events board).
  */
 public final class PapiHook extends PlaceholderExpansion {
 
@@ -79,6 +82,91 @@ public final class PapiHook extends PlaceholderExpansion {
                 open ? "&aĐang diễn ra &7(còn %time%)" : "&fMở chiếm sau: &e%time%"), "time", windowTime(ms));
     }
 
+    /** Running now: ms left, else -1. */
+    private long leftOf(boolean byType, String key) {
+        long now = System.currentTimeMillis();
+        if (byType && key.equals("outpost")) {
+            long left = plugin.events().outpostWindowLeft();
+            return left > 0 ? left : -1;
+        }
+        String zone = null;
+        Zones.Type type = null;
+        if (byType) {
+            try {
+                type = Zones.Type.valueOf(key.toUpperCase(java.util.Locale.ROOT));
+            } catch (IllegalArgumentException ex) {
+                return -1;
+            }
+        } else {
+            for (var s : plugin.events().schedules()) if (s.id().equalsIgnoreCase(key)) zone = s.zone();
+            if (zone == null || zone.isEmpty()) return -1;
+        }
+        for (var r : plugin.events().running().values()) {
+            if (type != null ? r.zone().type() == type : r.zone().id().equalsIgnoreCase(zone)) {
+                return Math.max(1000, r.endsAt() - now);
+            }
+        }
+        return -1;
+    }
+
+    /** Until the next start, -1 when none (or not known while it runs). */
+    private long untilOf(boolean byType, String key) {
+        if (!byType) return plugin.events().untilNextSchedule(key);
+        if (key.equals("outpost")) return plugin.events().untilOutpostWindow();
+        try {
+            return plugin.events().untilNextOf(Zones.Type.valueOf(key.toUpperCase(java.util.Locale.ROOT)));
+        } catch (IllegalArgumentException ex) {
+            return -1;
+        }
+    }
+
+    /** at: "21:00" (+ " (ngày mai)" / " (T4)"), in: "2h05m", left: time left while running, state: one coloured line. */
+    private String timing(boolean byType, String key, String field) {
+        String none = plugin.gui().str("schedule-placeholders.none", "-");
+        long left = leftOf(byType, key);
+        long until = untilOf(byType, key);
+        switch (field) {
+            case "left" -> {
+                return left < 0 ? none : windowTime(left);
+            }
+            case "in" -> {
+                return until < 0 ? none : windowTime(until);
+            }
+            case "at" -> {
+                return until < 0 ? none : clockAt(until);
+            }
+            case "state" -> {
+                String line;
+                if (left >= 0) {
+                    line = com.dex.gencore.util.Text.fill(plugin.gui().str("schedule-placeholders.running",
+                            "&aĐang diễn ra &7(còn %left%)"), "left", windowTime(left));
+                } else if (until >= 0) {
+                    line = com.dex.gencore.util.Text.fill(plugin.gui().str("schedule-placeholders.waiting",
+                            "&fcòn &e%in%"), "in", windowTime(until), "at", clockAt(until));
+                } else {
+                    line = plugin.gui().str("schedule-placeholders.unscheduled", "&7Chưa có lịch");
+                }
+                return com.dex.gencore.util.Text.legacy(line);
+            }
+            default -> {
+                return none;
+            }
+        }
+    }
+
+    private String clockAt(long until) {
+        java.time.ZoneId zone = plugin.events().zoneId();
+        java.time.ZonedDateTime now = java.time.ZonedDateTime.now(zone);
+        java.time.ZonedDateTime at = java.time.Instant.ofEpochMilli(System.currentTimeMillis() + until).atZone(zone);
+        String clock = String.format("%02d:%02d", at.getHour(), at.getMinute());
+        long days = java.time.temporal.ChronoUnit.DAYS.between(now.toLocalDate(), at.toLocalDate());
+        if (days <= 0) return clock;
+        if (days == 1) return clock + plugin.gui().str("schedule-placeholders.tomorrow", " (ngày mai)");
+        int dow = at.getDayOfWeek().getValue();
+        String day = dow == 7 ? "CN" : "T" + (dow + 1);
+        return clock + com.dex.gencore.util.Text.fill(plugin.gui().str("schedule-placeholders.later", " (%day%)"), "day", day);
+    }
+
     private String next(Zones.Type t) {
         long ms = plugin.events().untilNextOf(t);
         return ms < 0 ? "-" : WeekClock.duration(ms);
@@ -114,6 +202,13 @@ public final class PapiHook extends PlaceholderExpansion {
             }
             long ms = plugin.events().untilOutpostWindow();
             return ms < 0 ? "-" : WeekClock.duration(ms);
+        }
+        // owner 29/11/2026 (CommandTimer events board): ev_<outpost|stronghold|koth|treasure|warzone>_<at|in|left|state>
+        // and sched_<schedules.yml id>_<at|in|left|state> (bosses...)
+        if (p.startsWith("ev_") || p.startsWith("sched_")) {
+            String rest = p.substring(p.indexOf('_') + 1);
+            int cut = rest.lastIndexOf('_');
+            if (cut > 0) return timing(p.startsWith("ev_"), rest.substring(0, cut), rest.substring(cut + 1));
         }
         if (p.startsWith("koth_") && plugin.kothDisplay() != null) {
             return plugin.kothDisplay().placeholder(player == null ? null : player.getUniqueId(), p.substring(5));

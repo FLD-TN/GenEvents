@@ -679,6 +679,19 @@ points-log:
 map-gen-hologram: '%name% &7x&e%amount%'
 
 
+# Placeholder giờ sự kiện (holo lịch của CommandTimer...): %genevents_ev_<outpost|stronghold|koth|treasure|warzone>_<at|in|left|state>%
+# và %genevents_sched_<id trong schedules.yml>_<at|in|left|state>%. at = giờ bắt đầu kế tiếp (21:00), in = còn bao lâu,
+# left = còn bao lâu khi đang diễn ra, state = 1 dòng trạng thái (running / waiting / unscheduled)
+schedule-placeholders:
+  running: '&aĐang diễn ra &7(còn %left%)'
+  # %in% = còn bao lâu, %at% = giờ bắt đầu
+  waiting: '&fcòn &e%in%'
+  unscheduled: '&7Chưa có lịch'
+  none: '-'
+  tomorrow: ' (ngày mai)'
+  # %day% = T2..T7 / CN
+  later: ' (%day%)'
+
 # Phòng kho báu: actionbar khi đứng trong phòng. %time% = còn bao lâu tới lần nhận kế tiếp
 treasure-actionbar: '&#E8AE31Phòng Kho Báu &7➜ &fNhận thưởng sau &e%time%&f.'
 # Có từ 2 người trong vùng (config treasure.alone-only): tạm dừng, giữ nguyên thời gian đã đứng
