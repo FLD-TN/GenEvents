@@ -583,12 +583,12 @@ outpost-display:
   # bang mình), contested: có bang khác trên bệ. captured / held: bang mình chiếm / giữ tới 100% lúc đang đứng trên bệ
   # (hết giờ mà bang có % cao nhất đang ở chỗ khác thì chỉ có tin nhắn chat). Để '' = không hiện dòng đó
   title:
-    capturing: '&eĐang chiếm'
-    capturing-sub: '&fTiến độ hiện tại: &e%percent%%'
-    contested: '&cTRANH CHẤP'
-    contested-sub: '&fCó người khác ở trong vùng'
-    captured: '&aCHIẾM THÀNH CÔNG'
-    held: '&aGIỮ THÀNH CÔNG'
+    capturing: '&b&lĐANG CHIẾM'
+    capturing-sub: '&eTiến độ hiện tại: %percent%%'
+    contested: '&c&lTRANH CHẤP'
+    contested-sub: '&eCó người khác ở trong vùng'
+    captured: '&a&lCHIẾM THÀNH CÔNG'
+    held: '&a&lGIỮ THÀNH CÔNG'
     captured-sub: '%name%'
   # Bossbar suốt khung giờ cho người ở world Cứ Điểm. %left% = phút:giây còn lại
   bossbar: '&6Tranh Đoạt Cứ Điểm &7| Còn lại: &f%left%'
@@ -698,10 +698,10 @@ treasure-actionbar: '&#E8AE31Phòng Kho Báu &7➜ &fNhận thưởng sau &e%tim
 treasure-actionbar-paused: '&#E8AE31Phòng Kho Báu &7➜ &#D6564DTạm Dừng &8| &fCó quá nhiều người trong vùng.'
 # Title khi đứng trong phòng: một mình = capturing (%time% = còn bao lâu tới lần nhận), có người khác = contested
 treasure-title:
-  capturing: '&eĐang chiếm'
-  capturing-sub: '&fThời gian còn lại: &e%time%'
-  contested: '&cTRANH CHẤP'
-  contested-sub: '&fCó người khác ở trong vùng'
+  capturing: '&b&lĐANG CHIẾM'
+  capturing-sub: '&eThời gian còn lại: %time%'
+  contested: '&c&lTRANH CHẤP'
+  contested-sub: '&eCó người khác ở trong vùng'
 # Chữ to ở sảnh Phòng kho báu (config.yml treasure.lobby-hologram). %seconds% = treasure.reward-seconds,
 # %state% = dòng open (đang mở) / closed (đang đóng), %time% = 14m47s / 2h10m, %value% = giá Treasure Gem tuần này
 treasure-lobby:

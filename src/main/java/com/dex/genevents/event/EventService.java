@@ -776,12 +776,12 @@ public final class EventService {
                             "time", (every - t) + "s")));
             // owner 29/11/2026: title like the Cứ Điểm - alone = Đang chiếm + time left, others there = TRANH CHẤP
             if (counts) {
-                Titles.live(p, plugin.gui().str("treasure-title.capturing", "&eĐang chiếm"),
-                        Text.fill(plugin.gui().str("treasure-title.capturing-sub", "&fThời gian còn lại: &e%time%"),
+                Titles.live(p, plugin.gui().str("treasure-title.capturing", "&b&lĐANG CHIẾM"),
+                        Text.fill(plugin.gui().str("treasure-title.capturing-sub", "&eThời gian còn lại: %time%"),
                                 "time", (every - t) + "s"));
             } else {
-                Titles.live(p, plugin.gui().str("treasure-title.contested", "&cTRANH CHẤP"),
-                        Text.fill(plugin.gui().str("treasure-title.contested-sub", "&fCó người khác ở trong vùng"),
+                Titles.live(p, plugin.gui().str("treasure-title.contested", "&c&lTRANH CHẤP"),
+                        Text.fill(plugin.gui().str("treasure-title.contested-sub", "&eCó người khác ở trong vùng"),
                                 "time", (every - t) + "s"));
             }
         }

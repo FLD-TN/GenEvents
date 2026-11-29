@@ -612,7 +612,7 @@ public final class Outposts implements Listener {
         // window's close, highest % while they are elsewhere: the chat line only)
         if (lock) {
             String title = gui().str(held ? "outpost-display.title.held" : "outpost-display.title.captured",
-                    held ? "&aGIỮ THÀNH CÔNG" : "&aCHIẾM THÀNH CÔNG");
+                    held ? "&a&lGIỮ THÀNH CÔNG" : "&a&lCHIẾM THÀNH CÔNG");
             String sub = Text.fill(gui().str("outpost-display.title.captured-sub", "%name%"), "name", z.name());
             for (Player p : z.players()) {
                 if (clan.equals(plugin.clanOf(p.getUniqueId()))) Titles.once(p, title, sub);
@@ -978,11 +978,11 @@ public final class Outposts implements Listener {
                     }
                 }
                 if (others) {
-                    Titles.live(p, gui().str("outpost-display.title.contested", "&cTRANH CHẤP"),
-                            gui().str("outpost-display.title.contested-sub", "&fCó người khác ở trong vùng"));
+                    Titles.live(p, gui().str("outpost-display.title.contested", "&c&lTRANH CHẤP"),
+                            gui().str("outpost-display.title.contested-sub", "&eCó người khác ở trong vùng"));
                 } else {
-                    Titles.live(p, Text.fill(gui().str("outpost-display.title.capturing", "&eĐang chiếm"), "name", z.name()),
-                            Text.fill(gui().str("outpost-display.title.capturing-sub", "&fTiến độ hiện tại: &e%percent%%"),
+                    Titles.live(p, Text.fill(gui().str("outpost-display.title.capturing", "&b&lĐANG CHIẾM"), "name", z.name()),
+                            Text.fill(gui().str("outpost-display.title.capturing-sub", "&eTiến độ hiện tại: %percent%%"),
                                     "name", z.name(), "percent", pct(percentFor(z.id(), p.getUniqueId()))));
                 }
             }
