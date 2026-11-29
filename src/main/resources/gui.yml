@@ -563,6 +563,14 @@ koth-display:
 
 # Outpost (owner 24/11/2026, như Pika): actionbar trên bệ, holo trên bệ, chữ cho scoreboard TAB (%genevents_op_...%).
 outpost-display:
+  # Giữa bệ Cứ Điểm đang có chủ: đầu của Minh Chủ bang giữ + dòng chữ trên đầu (%owner% = tên bang)
+  owner-statue:
+    enabled: true
+    text: '&fChủ nhân: %owner%'
+    # độ cao đầu / chữ tính từ mặt bệ, cỡ đầu
+    head-height: 0.7
+    text-height: 1.6
+    head-scale: 1.4
   # Đứng trên bệ. %name% %state% (states-upper) %percent% (bang mình đang chiếm: % của bang mình)
   actionbar: '&6CỨ ĐIỂM &7➜ %name% &8| &fTrạng thái: %state% &7· &f%percent%% &8|'
   # Đang được bảo vệ (người không thuộc bang giữ đứng trên bệ). %time%

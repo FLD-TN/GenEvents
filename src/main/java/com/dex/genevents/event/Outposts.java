@@ -117,6 +117,10 @@ public final class Outposts implements Listener {
     private final GenEventsPlugin plugin;
     private final Map<String, St> states = new HashMap<>();
     private final Map<String, TextDisplay> holos = new HashMap<>();
+    /** Middle of a held outpost (owner 29/11/2026): the leader's head and "Chủ nhân: <bang>". */
+    private final Map<String, org.bukkit.entity.ItemDisplay> statueHeads = new HashMap<>();
+    private final Map<String, TextDisplay> statueTexts = new HashMap<>();
+    private final Map<String, String> statueKey = new HashMap<>();
     private final Map<String, String> holoText = new HashMap<>();
     /** player -> outpost area he is in (placeholders), refreshed every 10 ticks */
     private final Map<UUID, String> inArea = new HashMap<>();
@@ -1036,6 +1040,66 @@ public final class Outposts implements Listener {
             if (d != null) d.remove();
             holoText.remove(id);
         }
+        statues(ids);
+    }
+
+    /** The owner statue of every held outpost (Vô Chủ / robbed to 0% = none). */
+    private void statues(Set<String> ids) {
+        boolean on = gui().bool("outpost-display.owner-statue.enabled", true);
+        for (Zones.Zone z : zones()) {
+            UUID o = owner(z.id());
+            St st = states.get(z.id());
+            Location c = z.center();
+            boolean show = on && o != null && (st == null || !st.claimPhase) && c != null
+                    && c.getWorld().isChunkLoaded(c.getBlockX() >> 4, c.getBlockZ() >> 4);
+            UUID leader = null;
+            if (show && plugin.clanService() != null) {
+                leader = plugin.clanService().clan(o).map(com.dex.genclans.api.Clan::leader).orElse(null);
+            }
+            if (!show || leader == null) {
+                removeStatue(z.id());
+                continue;
+            }
+            String key = o + ":" + leader + ":" + ownerName(z.id());
+            org.bukkit.entity.ItemDisplay head = statueHeads.get(z.id());
+            TextDisplay text = statueTexts.get(z.id());
+            if (key.equals(statueKey.get(z.id())) && head != null && head.isValid() && text != null && text.isValid()) continue;
+            removeStatue(z.id());
+            float scale = (float) gui().num("outpost-display.owner-statue.head-scale", 1.4);
+            org.bukkit.inventory.ItemStack skull = new org.bukkit.inventory.ItemStack(org.bukkit.Material.PLAYER_HEAD);
+            if (skull.getItemMeta() instanceof org.bukkit.inventory.meta.SkullMeta sm) {
+                sm.setOwningPlayer(Bukkit.getOfflinePlayer(leader));
+                skull.setItemMeta(sm);
+            }
+            Location hAt = c.clone().add(0, gui().num("outpost-display.owner-statue.head-height", 0.7), 0);
+            head = c.getWorld().spawn(hAt, org.bukkit.entity.ItemDisplay.class, e -> {
+                e.setPersistent(false);
+                e.setItemStack(skull);
+                e.setBillboard(org.bukkit.entity.Display.Billboard.VERTICAL);
+                e.setTransformation(new org.bukkit.util.Transformation(new org.joml.Vector3f(), new org.joml.Quaternionf(),
+                        new org.joml.Vector3f(scale, scale, scale), new org.joml.Quaternionf()));
+            });
+            Location tAt = c.clone().add(0, gui().num("outpost-display.owner-statue.text-height", 1.6), 0);
+            String line = Text.fill(gui().str("outpost-display.owner-statue.text", "&fChủ nhân: %owner%"), "owner", ownerName(z.id()));
+            text = c.getWorld().spawn(tAt, TextDisplay.class, e -> {
+                e.setPersistent(false);
+                e.setBillboard(org.bukkit.entity.Display.Billboard.CENTER);
+                e.setShadowed(true);
+                e.text(Text.color(line));
+            });
+            statueHeads.put(z.id(), head);
+            statueTexts.put(z.id(), text);
+            statueKey.put(z.id(), key);
+        }
+        for (String id : List.copyOf(statueHeads.keySet())) if (!ids.contains(id)) removeStatue(id);
+    }
+
+    private void removeStatue(String id) {
+        var h = statueHeads.remove(id);
+        if (h != null) h.remove();
+        var t = statueTexts.remove(id);
+        if (t != null) t.remove();
+        statueKey.remove(id);
     }
 
     /**
@@ -1087,6 +1151,7 @@ public final class Outposts implements Listener {
     public void clear() {
         for (TextDisplay d : holos.values()) if (d != null) d.remove();
         holos.clear();
+        for (String id : List.copyOf(statueHeads.keySet())) removeStatue(id);
         holoText.clear();
     }
 

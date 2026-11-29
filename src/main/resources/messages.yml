@@ -37,7 +37,7 @@ treasure-end: '&#E8AE31(!) %name% &#E8AE31đã đóng.'
 # Bang chiếm được (cả server). %minutes% = phút được bảo vệ (protect-minutes)
 outpost-captured:
   - ''
-  - '&2(!) Bang hội %clan% &2đã chiếm Cứ Điểm &a%name%&2!'
+  - '&2(!) Bang hội %clan% &2đã chiếm thành công Cứ Điểm &a%name%&2!'
   - ''
 # Bị cướp mà hết khung không bang nào chiếm được chút % nào: Cứ Điểm thành trung lập (cả server). %owner% = chủ cũ
 outpost-neutral: '&#FFD166(!) Không bang nào chiếm được Cứ Điểm &e%name%&#FFD166, Cứ Điểm trở thành &7Trung lập&#FFD166!'
