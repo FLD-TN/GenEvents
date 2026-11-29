@@ -111,7 +111,12 @@ public final class EventService {
      * type START (zone event), COMMANDS (commands only, bosses), OUTPOST (the Cứ Điểm windows: times + minutes).
      */
     public record Schedule(String id, String zone, String type, List<String> times, Set<DayOfWeek> days,
-                           int minutes, List<String> commands, int every, int first) {
+                           int minutes, List<String> commands, int every, int first, String waitFor) {
+
+        /** wait-for: envoy - a COMMANDS schedule counted from the end of the CrazyEnvoys event it started. */
+        public boolean waitsForEnvoy() {
+            return waitFor.equalsIgnoreCase("envoy");
+        }
 
         public boolean interval() {
             return every > 0;
@@ -155,7 +160,7 @@ public final class EventService {
             int every = Math.max(0, s.integer("every-minutes-after-end", 0));
             out.add(new Schedule(id, s.str("zone", ""), s.str("type", "START").toUpperCase(Locale.ROOT),
                     s.list("times"), days, Math.max(1, s.integer("minutes", 15)), s.list("commands"), every,
-                    Math.max(1, s.integer("first-minutes", Math.max(1, every)))));
+                    Math.max(1, s.integer("first-minutes", Math.max(1, every))), s.str("wait-for", "").trim()));
         }
         schedules = List.copyOf(out);
     }
@@ -176,7 +181,9 @@ public final class EventService {
     public long untilNext(Schedule s) {
         if (s.interval()) {
             if (!s.zone().isEmpty() && running.containsKey(s.zone())) return -1;
+            if (s.waitsForEnvoy() && (envoyActive || waitingEnvoy(s))) return -1;
             long next = nextRun(s);
+            if (next == Long.MAX_VALUE) return -1;
             return Math.max(1000, next - System.currentTimeMillis());
         }
         ZonedDateTime now = ZonedDateTime.now(zoneId());
@@ -241,7 +248,8 @@ public final class EventService {
             // reset below
         }
         // waiting for an event that is not running any more (restart during it): count again from now
-        boolean lost = next == Long.MAX_VALUE && (s.zone().isEmpty() || !running.containsKey(s.zone()));
+        boolean lost = next == Long.MAX_VALUE && (s.waitsForEnvoy() ? !envoyActive && !waitingEnvoy(s)
+                : s.zone().isEmpty() || !running.containsKey(s.zone()));
         if (next <= 0 || lost) {
             next = System.currentTimeMillis() + (lost ? s.every() : s.first()) * 60_000L;
             plugin.points().kv("sched-next:" + s.id(), String.valueOf(next));
@@ -269,10 +277,45 @@ public final class EventService {
             if (s.type().equals("START")) {
                 setNext(s, Long.MAX_VALUE);
                 start(z, s.minutes());
+            } else if (s.waitsForEnvoy()) {
+                // owner 29/11/2026: the next one every-minutes-after-end after this envoy ENDS (EnvoyEndEvent)
+                setNext(s, Long.MAX_VALUE);
+                envoyAskedAt.put(s.id(), now);
             } else {
                 setNext(s, now + s.every() * 60_000L);
             }
         }
+    }
+
+    // ------------------------------------------------------------------ CrazyEnvoys (wait-for: envoy)
+
+    /** A CrazyEnvoys event is running (EnvoyStartEvent .. EnvoyEndEvent). */
+    private volatile boolean envoyActive;
+    /** When a wait-for: envoy schedule ran its commands (it waits ENVOY_START_WAIT for the envoy to start). */
+    private final Map<String, Long> envoyAskedAt = new HashMap<>();
+    private static final long ENVOY_START_WAIT = 60_000L;
+
+    public boolean envoyActive() {
+        return envoyActive;
+    }
+
+    /** Commands ran, the envoy has not started yet (it may not: too few players...). */
+    private boolean waitingEnvoy(Schedule s) {
+        Long at = envoyAskedAt.get(s.id());
+        return at != null && System.currentTimeMillis() - at < ENVOY_START_WAIT;
+    }
+
+    public void envoyStarted() {
+        envoyActive = true;
+        envoyAskedAt.clear();
+    }
+
+    /** The envoy ended (all crates taken / time up / stopped): wait-for: envoy schedules count from now. */
+    public void envoyEnded() {
+        envoyActive = false;
+        envoyAskedAt.clear();
+        long now = System.currentTimeMillis();
+        for (Schedule s : schedules) if (s.interval() && s.waitsForEnvoy()) setNext(s, now + s.every() * 60_000L);
     }
 
     /** An event ended: interval schedules of its zone run again every-minutes-after-end from now. */

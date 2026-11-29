@@ -5,7 +5,7 @@ api-version: '1.21'
 author: Dex
 description: GenPvP events - KOTH, Stronghold, Outposts, Warzone, Treasure, map generators, Weekly Top points and payouts
 depend: [GenCore, GenClans]
-softdepend: [PlaceholderAPI, WorldGuard]
+softdepend: [PlaceholderAPI, WorldGuard, CrazyEnvoys]
 
 commands:
   genevents:

@@ -98,7 +98,12 @@ public final class PapiHook extends PlaceholderExpansion {
                 return -1;
             }
         } else {
-            for (var s : plugin.events().schedules()) if (s.id().equalsIgnoreCase(key)) zone = s.zone();
+            for (var s : plugin.events().schedules()) {
+                if (!s.id().equalsIgnoreCase(key)) continue;
+                // CrazyEnvoys running: its end time is not known here
+                if (s.waitsForEnvoy() && plugin.events().envoyActive()) return 0;
+                zone = s.zone();
+            }
             if (zone == null || zone.isEmpty()) return -1;
         }
         for (var r : plugin.events().running().values()) {
@@ -127,7 +132,7 @@ public final class PapiHook extends PlaceholderExpansion {
         long until = untilOf(byType, key);
         switch (field) {
             case "left" -> {
-                return left < 0 ? none : windowTime(left);
+                return left <= 0 ? none : windowTime(left);
             }
             case "in" -> {
                 return until < 0 ? none : windowTime(until);
@@ -137,7 +142,9 @@ public final class PapiHook extends PlaceholderExpansion {
             }
             case "state" -> {
                 String line;
-                if (left >= 0) {
+                if (left == 0) {
+                    line = plugin.gui().str("schedule-placeholders.running-open", "&aĐang diễn ra");
+                } else if (left > 0) {
                     line = com.dex.gencore.util.Text.fill(plugin.gui().str("schedule-placeholders.running",
                             "&aĐang diễn ra &7(còn %left%)"), "left", windowTime(left));
                 } else if (until >= 0) {
