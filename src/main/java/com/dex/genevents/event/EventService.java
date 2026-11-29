@@ -645,15 +645,6 @@ public final class EventService {
         UUID key = !r.personal() ? in.get(r.holder) : r.holder;
         r.held.merge(key, 1, Integer::sum);
         r.heldAt.put(key, r.second);
-        // owner 29/11/2026: KOTH - the players in the zone see who holds it (subtitle only)
-        if (r.zone.type() == Zones.Type.KOTH) {
-            Player h = Bukkit.getPlayer(r.holder);
-            if (h != null) {
-                String title = plugin.gui().str("koth-display.title.holder", "");
-                String sub = Text.fill(plugin.gui().str("koth-display.title.holder-sub", "&c%player%"), "player", h.getName());
-                for (Player p : r.zone.players()) Titles.live(p, title, sub);
-            }
-        }
     }
 
     /**

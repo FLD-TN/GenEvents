@@ -529,10 +529,6 @@ team-menu:
 # KOTH (owner 22/11/2026, như BoxKOTH): holo bảng xếp hạng + holo trận kế tiếp trên mỗi vùng KOTH.
 # Dời holo: /ge holo <ranking|info> <movehere|reset> <vùng>. Scoreboard: TAB dùng %genevents_koth_...%
 koth-display:
-  # Title cho người đứng trong vùng KOTH: người đang chiếm (%player%). Để '' = không hiện dòng đó
-  title:
-    holder: ''
-    holder-sub: '&c%player%'
   empty:
     holder: '&7Không có ai'
     top: '---'
