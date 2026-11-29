@@ -683,11 +683,11 @@ map-gen-hologram: '%name% &7x&e%amount%'
 # và %genevents_sched_<id trong schedules.yml>_<at|in|left|state>%. at = giờ bắt đầu kế tiếp (21:00), in = còn bao lâu,
 # left = còn bao lâu khi đang diễn ra, state = 1 dòng trạng thái (running / waiting / unscheduled)
 schedule-placeholders:
-  running: '&aĐang diễn ra &7(còn %left%)'
+  running: '&aĐang diễn ra &7(kết thúc sau %left%)'
   # Đang diễn ra mà không biết lúc nào kết thúc (Tiếp Tế: hết khi nhặt hết hòm)
   running-open: '&aĐang diễn ra'
   # %in% = còn bao lâu, %at% = giờ bắt đầu
-  waiting: '&fcòn &e%in%'
+  waiting: '&fBắt đầu sau &e%in%'
   unscheduled: '&7Chưa có lịch'
   none: '-'
   tomorrow: ' (ngày mai)'

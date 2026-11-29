@@ -146,10 +146,10 @@ public final class PapiHook extends PlaceholderExpansion {
                     line = plugin.gui().str("schedule-placeholders.running-open", "&aĐang diễn ra");
                 } else if (left > 0) {
                     line = com.dex.gencore.util.Text.fill(plugin.gui().str("schedule-placeholders.running",
-                            "&aĐang diễn ra &7(còn %left%)"), "left", windowTime(left));
+                            "&aĐang diễn ra &7(kết thúc sau %left%)"), "left", windowTime(left));
                 } else if (until >= 0) {
                     line = com.dex.gencore.util.Text.fill(plugin.gui().str("schedule-placeholders.waiting",
-                            "&fcòn &e%in%"), "in", windowTime(until), "at", clockAt(until));
+                            "&fBắt đầu sau &e%in%"), "in", windowTime(until), "at", clockAt(until));
                 } else {
                     line = plugin.gui().str("schedule-placeholders.unscheduled", "&7Chưa có lịch");
                 }
