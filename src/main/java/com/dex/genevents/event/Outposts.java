@@ -1105,8 +1105,12 @@ public final class Outposts implements Listener {
                 e.setPersistent(false);
                 e.setItemStack(skull);
                 e.setBillboard(org.bukkit.entity.Display.Billboard.VERTICAL);
-                e.setTransformation(new org.bukkit.util.Transformation(new org.joml.Vector3f(), new org.joml.Quaternionf(),
-                        new org.joml.Vector3f(scale, scale, scale), new org.joml.Quaternionf()));
+                // owner 29/11/2026: the face looked away from the player (billboard turns the back of the head item to
+                // the camera): turned head-turn degrees (180) so the face looks at whoever looks at it
+                float turn = (float) Math.toRadians(gui().num("outpost-display.owner-statue.head-turn", 180));
+                e.setTransformation(new org.bukkit.util.Transformation(new org.joml.Vector3f(),
+                        new org.joml.Quaternionf().rotationY(turn), new org.joml.Vector3f(scale, scale, scale),
+                        new org.joml.Quaternionf()));
             });
             Location tAt = c.clone().add(0, gui().num("outpost-display.owner-statue.text-height", 1.6), 0);
             String line = Text.fill(gui().str("outpost-display.owner-statue.text", "&fChủ nhân: %owner%"), "owner", ownerName(z.id()));

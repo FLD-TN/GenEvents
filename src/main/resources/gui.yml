@@ -571,10 +571,12 @@ outpost-display:
   owner-statue:
     enabled: true
     text: '&fChủ nhân: %owner%'
-    # độ cao đầu / chữ tính từ mặt bệ, cỡ đầu
+    # độ cao đầu / chữ tính từ mặt bệ (số nhỏ hơn = thấp hơn), cỡ đầu
     head-height: 0.7
     text-height: 1.6
     head-scale: 1.4
+    # xoay mặt đầu (độ): 180 = mặt nhìn vào người đang nhìn nó, 0 = quay lưng lại
+    head-turn: 180
   # Đứng trên bệ. %name% %state% (states-upper) %percent% (bang mình đang chiếm: % của bang mình)
   actionbar: '&6CỨ ĐIỂM &7➜ %name% &8| &fTrạng thái: %state% &7· &f%percent%% &8|'
   # Đang được bảo vệ (người không thuộc bang giữ đứng trên bệ). %time%
