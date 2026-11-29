@@ -44,6 +44,13 @@ schedules:
     zone: warzone
     times: ['22:00']
     minutes: 20
+  # Tiếp Tế (CrazyEnvoys, Hòm Tiếp Tế): 6 lần mỗi ngày, cách Cứ Điểm (12:00, 21:00) và Bang Hội Chiến
+  # (20:00; cuối tuần thêm 10:00, 15:00) ít nhất 1 tiếng. Holo lịch: %genevents_sched_tiep-te_<at|in|state>%
+  tiep-te:
+    type: COMMANDS
+    times: ['00:30', '09:30', '13:30', '16:30', '18:30', '22:30']
+    commands:
+      - 'envoy start'
   # Boss: 6 tiếng sau lần gọi trước
   dragon-boss:
     type: COMMANDS
