@@ -146,10 +146,10 @@ public final class PapiHook extends PlaceholderExpansion {
                     line = plugin.gui().str("schedule-placeholders.running-open", "&aĐang diễn ra");
                 } else if (left > 0) {
                     line = com.dex.gencore.util.Text.fill(plugin.gui().str("schedule-placeholders.running",
-                            "&aĐang diễn ra &7(kết thúc sau %left%)"), "left", windowTime(left));
+                            "&aĐang diễn ra"), "left", windowTime(left), "left_full", fullTime(left));
                 } else if (until >= 0) {
                     line = com.dex.gencore.util.Text.fill(plugin.gui().str("schedule-placeholders.waiting",
-                            "&fBắt đầu sau &e%in%"), "in", windowTime(until), "at", clockAt(until));
+                            "&e%in_full%"), "in", windowTime(until), "in_full", fullTime(until), "at", clockAt(until));
                 } else {
                     line = plugin.gui().str("schedule-placeholders.unscheduled", "&7Chưa có lịch");
                 }
@@ -159,6 +159,22 @@ public final class PapiHook extends PlaceholderExpansion {
                 return none;
             }
         }
+    }
+
+    /** "2 giờ 15 phút 30 giây", from the biggest unit that is not 0 ("15 phút 30 giây", "30 giây"). */
+    private String fullTime(long ms) {
+        long secs = Math.max(0, (ms + 999) / 1000);
+        long h = secs / 3600;
+        long m = (secs % 3600) / 60;
+        long s = secs % 60;
+        String hs = plugin.gui().str("schedule-placeholders.hours", "%n% giờ");
+        String ms2 = plugin.gui().str("schedule-placeholders.minutes", "%n% phút");
+        String ss = plugin.gui().str("schedule-placeholders.seconds", "%n% giây");
+        StringBuilder sb = new StringBuilder();
+        if (h > 0) sb.append(hs.replace("%n%", String.valueOf(h))).append(' ');
+        if (h > 0 || m > 0) sb.append(ms2.replace("%n%", String.valueOf(m))).append(' ');
+        sb.append(ss.replace("%n%", String.valueOf(s)));
+        return sb.toString();
     }
 
     private String clockAt(long until) {
