@@ -645,6 +645,15 @@ public final class EventService {
         UUID key = !r.personal() ? in.get(r.holder) : r.holder;
         r.held.merge(key, 1, Integer::sum);
         r.heldAt.put(key, r.second);
+        // owner 29/11/2026: KOTH - the players in the zone see who holds it (subtitle only)
+        if (r.zone.type() == Zones.Type.KOTH) {
+            Player h = Bukkit.getPlayer(r.holder);
+            if (h != null) {
+                String title = plugin.gui().str("koth-display.title.holder", "");
+                String sub = Text.fill(plugin.gui().str("koth-display.title.holder-sub", "&c%player%"), "player", h.getName());
+                for (Player p : r.zone.players()) Titles.live(p, title, sub);
+            }
+        }
     }
 
     /**
@@ -765,6 +774,16 @@ public final class EventService {
                     : Text.fill(plugin.gui().str("treasure-actionbar-paused",
                             "&#E8AE31Phòng Kho Báu &7➜ &#D6564DTạm Dừng &8| &fCó quá nhiều người trong vùng."),
                             "time", (every - t) + "s")));
+            // owner 29/11/2026: title like the Cứ Điểm - alone = Đang chiếm + time left, others there = TRANH CHẤP
+            if (counts) {
+                Titles.live(p, plugin.gui().str("treasure-title.capturing", "&eĐang chiếm"),
+                        Text.fill(plugin.gui().str("treasure-title.capturing-sub", "&fThời gian còn lại: &e%time%"),
+                                "time", (every - t) + "s"));
+            } else {
+                Titles.live(p, plugin.gui().str("treasure-title.contested", "&cTRANH CHẤP"),
+                        Text.fill(plugin.gui().str("treasure-title.contested-sub", "&fCó người khác ở trong vùng"),
+                                "time", (every - t) + "s"));
+            }
         }
     }
 

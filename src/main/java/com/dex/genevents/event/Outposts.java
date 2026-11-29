@@ -608,6 +608,16 @@ public final class Outposts implements Listener {
         plugin.messages().broadcast(held ? "outpost-held" : "outpost-captured", "name", z.name(), "clan",
                 plugin.clanName(clan), "minutes", cfg().longValue("outposts.protect-minutes", 0));
         soundClan(clan, "outposts.captured-sound");
+        // owner 29/11/2026: reached 100% on the platform = big title for the clan's players there (a win at the
+        // window's close, highest % while they are elsewhere: the chat line only)
+        if (lock) {
+            String title = gui().str(held ? "outpost-display.title.held" : "outpost-display.title.captured",
+                    held ? "&aGIỮ THÀNH CÔNG" : "&aCHIẾM THÀNH CÔNG");
+            String sub = Text.fill(gui().str("outpost-display.title.captured-sub", "%name%"), "name", z.name());
+            for (Player p : z.players()) {
+                if (clan.equals(plugin.clanOf(p.getUniqueId()))) Titles.once(p, title, sub);
+            }
+        }
         if (held) holdReward(z, s);
         else captureReward(z, clan);
     }
@@ -956,6 +966,25 @@ public final class Outposts implements Listener {
                             "name", z.name(), "state", state(z.id(), true), "percent", pct(percentFor(z.id(), p.getUniqueId())));
                 }
                 p.sendActionBar(Text.color(text));
+                // owner 29/11/2026: title while claiming - alone (only his clan) = Đang chiếm + his %, another clan
+                // there too = TRANH CHẤP
+                boolean claiming = open && !prot && !s.locked && c != null && (s.owner == null || s.claimPhase);
+                if (!claiming) continue;
+                boolean others = false;
+                for (Player o : s.on) {
+                    if (!c.equals(plugin.clanOf(o.getUniqueId()))) {
+                        others = true;
+                        break;
+                    }
+                }
+                if (others) {
+                    Titles.live(p, gui().str("outpost-display.title.contested", "&cTRANH CHẤP"),
+                            gui().str("outpost-display.title.contested-sub", "&fCó người khác ở trong vùng"));
+                } else {
+                    Titles.live(p, Text.fill(gui().str("outpost-display.title.capturing", "&eĐang chiếm"), "name", z.name()),
+                            Text.fill(gui().str("outpost-display.title.capturing-sub", "&fTiến độ hiện tại: &e%percent%%"),
+                                    "name", z.name(), "percent", pct(percentFor(z.id(), p.getUniqueId()))));
+                }
             }
         }
     }
