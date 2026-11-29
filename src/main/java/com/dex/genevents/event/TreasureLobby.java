@@ -45,7 +45,7 @@ public final class TreasureLobby {
             remove();
             return;
         }
-        Location at = new Location(w, c.num("treasure.lobby-hologram.x", 6.5), c.num("treasure.lobby-hologram.y", 70.17),
+        Location at = new Location(w, c.num("treasure.lobby-hologram.x", 6.5), c.num("treasure.lobby-hologram.y", 68.17),
                 c.num("treasure.lobby-hologram.z", -0.5), (float) c.num("treasure.lobby-hologram.yaw", 91.2f), 0);
         if (!w.isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) return;
         if (display == null || !display.isValid()) {

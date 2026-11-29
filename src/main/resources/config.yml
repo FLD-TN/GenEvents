@@ -94,9 +94,9 @@ treasure:
     enabled: true
     world: Treasure
     x: 6.5
-    y: 70.17
+    y: 68.17
     z: -0.5
-    # hướng chữ (FIXED), độ lớn, tầm nhìn (1.0 = khoảng 64 block)
+    # y = đáy chữ (chữ cao dần lên trên); hướng chữ (FIXED), độ lớn, tầm nhìn (1.0 = khoảng 64 block)
     yaw: 91.2
     scale: 2.0
     view-range: 1.6
