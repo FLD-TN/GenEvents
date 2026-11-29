@@ -91,8 +91,8 @@ games:
   active: '&aĐang diễn ra'
   inactive: '&cChưa diễn ra'
   missing-zone:
-    - '&cThiếu vùng: %zone%'
-    - '&7Tạo bằng /ge zone create'
+    - '&cComing Soon...'
+    - '&7Cùng chờ đón nhé! ^^'
   states:
     capped: '&aĐÃ CHIẾM'
     # đang bị cướp (bang giữ đang mất %)
@@ -108,7 +108,7 @@ games:
   rewards:
     damage_dealt: '&a+%value%% &fsát thương lên kẻ địch'
     damage_taken: '&c-%value%% &fsát thương nhận từ kẻ địch'
-    gen_money: '&a%value%x &ftiền từ Generators'
+    gen_money: '&a%value%x &ftiền khi bán vật phẩm từ Generators'
     gapple: '&a+1 &eGolden Apple &fmỗi &e%value% phút &fgiữ Cứ Điểm'
     none: '&7Không có'
   types:
@@ -205,7 +205,7 @@ games:
       type: outpost
       zone: watcher
       material: ENDER_EYE
-      name: '&#8FB8D9IRONWALL'
+      name: '&#8FB8D9&lIRONWALL'
       warp: 'warp outpost'
       warp-text: '/warp outpost'
     abyss-outpost:
@@ -213,7 +213,7 @@ games:
       type: outpost
       zone: abyss
       material: CRYING_OBSIDIAN
-      name: '&#FF4D4DBLOODPEAK'
+      name: '&#FF4D4D&lBLOODPEAK'
       warp: 'warp outpost'
       warp-text: '/warp outpost'
     dragon-outpost:
@@ -221,7 +221,7 @@ games:
       type: outpost
       zone: dragon
       material: GILDED_BLACKSTONE
-      name: '&#FFD24CGOLDRUSH'
+      name: '&#FFD24C&lGOLDRUSH'
       warp: 'warp outpost'
       warp-text: '/warp outpost'
     crystal-outpost:
@@ -229,7 +229,7 @@ games:
       type: outpost
       zone: crystal
       material: PINK_GLAZED_TERRACOTTA
-      name: '&#7CFC9ALIFESPRING'
+      name: '&#7CFC9A&lLIFESPRING'
       warp: 'warp outpost'
       warp-text: '/warp outpost'
     gate-koth:
@@ -626,7 +626,7 @@ outpost-display:
     damage_taken:
       - '&c-%value%% &fsát thương nhận từ kẻ địch'
     gen_money:
-      - '&a+%bonus%% &ftiền từ Generators'
+      - '&a+%bonus%% &ftiền khi bán vật phẩm từ Generators'
     none:
       - '&7Không có'
   # Phần thưởng trên scoreboard khu Cứ Điểm (%genevents_op_sbreward_<n>%), như rewards nhưng có dấu chấm đầu dòng
@@ -634,13 +634,15 @@ outpost-display:
     gapple:
       - '&#FFD166• &a+1 &eGolden Apple &fmỗi &e%value% phút'
       - '&#FFD166• &a+1 &dEnchanted Golden Apple'
-      - '  &fmỗi lần chiếm thành công.'
+      - '&fmỗi lần chiếm thành công.'
     damage_dealt:
-      - '&#FFD166• &a+%value%% &fsát thương lên kẻ địch'
+      - '&#FFD166• &a+%value%% &fsát thương gây ra'
+      - 'lên kẻ địch'
     damage_taken:
       - '&#FFD166• &c-%value%% &fsát thương nhận từ kẻ địch'
     gen_money:
-      - '&#FFD166• &a+%bonus%% &ftiền từ Generators'
+      - '&#FFD166• &a+%bonus%% &ftiền khi bán vật '
+      - 'phẩm từ Generators'
     none:
       - '&#FFD166• &7Không có'
   # Trạng thái trên scoreboard khu Cứ Điểm (%genevents_op_status%): trong khung = states + %, ngoài khung = dòng này

@@ -161,7 +161,7 @@ outposts:
     # Holo đặt trên đỉnh bệ + offset-y (dời: /ge holo outpost movehere <outpost>)
     offset-y: 3.0
     # Màu nền #AARRGGBB (AA = độ đậm: 00 trong suốt, 40 mờ như vanilla, 80 đậm hơn, FF đặc). none = không nền
-    background: '#40000000'
+    background: '#99000000'
     text-shadow: true
     # CENTER: luôn quay về người xem. FIXED: đứng yên như tấm bảng (quay theo hướng lúc /ge holo outpost movehere,
     # holo mặc định trên bệ quay theo yaw). VERTICAL / HORIZONTAL: chỉ xoay 1 trục

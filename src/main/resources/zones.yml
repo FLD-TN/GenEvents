@@ -71,3 +71,39 @@ zones:
     buff-value: 1.15
     region: cd_goldrush
     area: cd_goldrush_khu
+  treasure:
+    type: TREASURE
+    name: '&#E8AE31Phòng Kho Báu'
+    world: Treasure
+    min:
+      x: -2
+      y: 66
+      z: -72
+    max:
+      x: 4
+      y: 70
+      z: -66
+  treasure2:
+    type: TREASURE
+    name: '&#E8AE31Phòng Kho Báu'
+    world: Treasure
+    min:
+      x: -2
+      y: 66
+      z: 64
+    max:
+      x: 4
+      y: 70
+      z: 70
+  koth:
+    type: KOTH
+    name: koth
+    world: Main
+    min:
+      x: -11
+      y: 88
+      z: -91
+    max:
+      x: -6
+      y: 92
+      z: -86
