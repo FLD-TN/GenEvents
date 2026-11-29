@@ -571,7 +571,7 @@ outpost-display:
   owner-statue:
     enabled: true
     text: '&fChủ nhân: %owner%'
-    # độ cao đầu / chữ tính từ mặt bệ (số nhỏ hơn = thấp hơn), cỡ đầu
+    # độ cao đầu / chữ tính từ mặt block ở giữa bệ (số nhỏ hơn = thấp hơn, 1 = 1 block), cỡ đầu. Sửa xong /ge reload là đổi
     head-height: 0.7
     text-height: 1.6
     head-scale: 1.4

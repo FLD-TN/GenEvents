@@ -1089,30 +1089,37 @@ public final class Outposts implements Listener {
                 removeStatue(z.id());
                 continue;
             }
-            String key = o + ":" + leader + ":" + ownerName(z.id());
+            // owner 29/11/2026: heights from the platform surface under the middle (the zone's top can be far above it,
+            // so head-height seemed to do nothing); any setting change rebuilds the statue at the next refresh
+            Location base = surface(z, c);
+            double headH = gui().num("outpost-display.owner-statue.head-height", 0.7);
+            double textH = gui().num("outpost-display.owner-statue.text-height", 1.6);
+            float scale = (float) gui().num("outpost-display.owner-statue.head-scale", 1.4);
+            double turnDeg = gui().num("outpost-display.owner-statue.head-turn", 180);
+            String key = o + ":" + leader + ":" + ownerName(z.id()) + ":" + base.getY() + ":" + headH + ":" + textH + ":"
+                    + scale + ":" + turnDeg + ":" + gui().str("outpost-display.owner-statue.text", "");
             org.bukkit.entity.ItemDisplay head = statueHeads.get(z.id());
             TextDisplay text = statueTexts.get(z.id());
             if (key.equals(statueKey.get(z.id())) && head != null && head.isValid() && text != null && text.isValid()) continue;
             removeStatue(z.id());
-            float scale = (float) gui().num("outpost-display.owner-statue.head-scale", 1.4);
             org.bukkit.inventory.ItemStack skull = new org.bukkit.inventory.ItemStack(org.bukkit.Material.PLAYER_HEAD);
             if (skull.getItemMeta() instanceof org.bukkit.inventory.meta.SkullMeta sm) {
                 sm.setOwningPlayer(Bukkit.getOfflinePlayer(leader));
                 skull.setItemMeta(sm);
             }
-            Location hAt = c.clone().add(0, gui().num("outpost-display.owner-statue.head-height", 0.7), 0);
+            Location hAt = base.clone().add(0, headH, 0);
             head = c.getWorld().spawn(hAt, org.bukkit.entity.ItemDisplay.class, e -> {
                 e.setPersistent(false);
                 e.setItemStack(skull);
                 e.setBillboard(org.bukkit.entity.Display.Billboard.VERTICAL);
                 // owner 29/11/2026: the face looked away from the player (billboard turns the back of the head item to
                 // the camera): turned head-turn degrees (180) so the face looks at whoever looks at it
-                float turn = (float) Math.toRadians(gui().num("outpost-display.owner-statue.head-turn", 180));
+                float turn = (float) Math.toRadians(turnDeg);
                 e.setTransformation(new org.bukkit.util.Transformation(new org.joml.Vector3f(),
                         new org.joml.Quaternionf().rotationY(turn), new org.joml.Vector3f(scale, scale, scale),
                         new org.joml.Quaternionf()));
             });
-            Location tAt = c.clone().add(0, gui().num("outpost-display.owner-statue.text-height", 1.6), 0);
+            Location tAt = base.clone().add(0, textH, 0);
             String line = Text.fill(gui().str("outpost-display.owner-statue.text", "&fChủ nhân: %owner%"), "owner", ownerName(z.id()));
             text = c.getWorld().spawn(tAt, TextDisplay.class, e -> {
                 e.setPersistent(false);
@@ -1125,6 +1132,20 @@ public final class Outposts implements Listener {
             statueKey.put(z.id(), key);
         }
         for (String id : List.copyOf(statueHeads.keySet())) if (!ids.contains(id)) removeStatue(id);
+    }
+
+    /** The top of the highest solid block under the zone's middle (inside the zone), else the zone's top. */
+    private static Location surface(Zones.Zone z, Location c) {
+        int[] b = z.box();
+        World w = c.getWorld();
+        for (int y = b[4]; y >= b[1]; y--) {
+            if (w.getBlockAt(c.getBlockX(), y, c.getBlockZ()).getType().isSolid()) {
+                Location l = c.clone();
+                l.setY(y + 1);
+                return l;
+            }
+        }
+        return c.clone();
     }
 
     private void removeStatue(String id) {
