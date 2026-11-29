@@ -35,11 +35,17 @@ treasure-end: '&#E8AE31(!) %name% &#E8AE31đã đóng.'
 
 # Outpost. %name% = tên outpost, %clan% = bang, %owner% = bang đang giữ, %percent% = % còn lại của bang giữ
 # Bang chiếm được (cả server). %minutes% = phút được bảo vệ (protect-minutes)
-outpost-captured: '&#7CFC9A(!) Bang hội %clan% &#7CFC9Ađã chiếm Cứ Điểm &e%name%&#7CFC9A!'
+outpost-captured:
+  - ''
+  - '&2(!) Bang hội %clan% &2đã chiếm Cứ Điểm &a%name%&2!'
+  - ''
 # Bị cướp mà hết khung không bang nào chiếm được chút % nào: Cứ Điểm thành trung lập (cả server). %owner% = chủ cũ
 outpost-neutral: '&#FFD166(!) Không bang nào chiếm được Cứ Điểm &e%name%&#FFD166, Cứ Điểm trở thành &7Trung lập&#FFD166!'
 # Chủ lúc mở khung đạt 100% / thắng khi hết khung (cả server)
-outpost-held: '&#7CFC9A(!) Bang hội %clan% &#7CFC9Ađã giữ vững Cứ Điểm &e%name%&#7CFC9A!'
+outpost-held:
+  - ''
+  - '&2(!) Bang hội %clan% &2đã giữ vững Cứ Điểm &a%name%&2!'
+  - ''
 # Cho bang bắt đầu cướp (kèm âm thanh outposts.attack-sound)
 outpost-attack-start: '&#7CFC9ABang bạn bắt đầu cướp Cứ Điểm &e%name% &#7CFC9Atừ %owner%&#7CFC9A!'
 # Cho cả bang đang giữ, mỗi outposts.alert-seconds giây khi đang bị cướp (kèm âm thanh outposts.alert-sound)
