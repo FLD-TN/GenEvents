@@ -117,6 +117,14 @@ public final class GenEventsPlugin extends JavaPlugin {
         // KOTH / Bang Hội Chiến: an empty zone is taken within 4 ticks, not on the next second
         getServer().getScheduler().runTaskTimer(this, events::claimTick, 4L, 4L);
 
+        // GenCombat: stepping into an event zone ends new player protection (owner 30/11/2026)
+        GenMenuApi.setEventZones(l -> {
+            for (Zones.Zone z : zones.all()) {
+                if (z.type() == Zones.Type.WARZONE) continue;
+                if (z.type() == Zones.Type.OUTPOST ? z.inArea(l) : z.contains(l)) return z.name();
+            }
+            return null;
+        });
         GenMenuApi.registerTab(cfg.str("menu.group", "combat"), new EventsTab(this));
         GenMenuApi.registerTab(cfg.str("menu.team-group", "team"), new TeamTopTab(this));
         GenMenuApi.registerTab(cfg.str("menu.team-group", "team"), new PayoutsTab(this));
@@ -143,6 +151,11 @@ public final class GenEventsPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        try {
+            GenMenuApi.setEventZones(null);
+        } catch (Throwable ignored) {
+            // GenCore gone first
+        }
         if (mapGens != null) mapGens.clearHolos();
         try {
             for (String id : List.of("events", "team-top", "team-payouts")) GenMenuApi.unregisterTab(id);
