@@ -55,12 +55,13 @@ schedules:
     commands:
       - 'envoy start'
   # Boss: 6 tiếng sau lần gọi trước
+  # Boss thế giới Ignevar: gọi spawner 'ignevar' của MyGenMobs (khu vực, kéo về, top sát thương do MyGenMobs lo)
   dragon-boss:
     type: COMMANDS
     every-minutes-after-end: 360
     first-minutes: 90
-    commands: []
-    #  - 'mm mobs spawn DragonBoss 1 genpvp_events,0,80,0'
+    commands:
+      - 'mgm spawner spawn ignevar'
   venom-boss:
     type: COMMANDS
     every-minutes-after-end: 360
