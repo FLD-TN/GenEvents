@@ -287,7 +287,7 @@ games:
       name: '&#FF8C42Ignevar'
       # Máu boss lấy bằng PlaceholderAPI (MythicMobs...), trống = 0
       health-placeholder: '%mygenmobs_health_ignevar%'
-      max-health: 2048
+      max-health: 1536
       # Ghi toạ độ spawner 'ignevar' vào đây
       location: '/warp warzone'
       drops:
