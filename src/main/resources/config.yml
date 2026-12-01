@@ -199,33 +199,33 @@ payout:
   # Chữ hiện trong tab Team Payouts cho từng hạng (chỉ hiển thị)
   display:
     ranks:
-      1: '&e500 Xu &7mỗi thành viên'
-      2: '&e250 Xu &7mỗi thành viên'
-      3: '&e125 Xu &7mỗi thành viên'
+      1: '&e150 Xu &7mỗi thành viên'
+      2: '&e100 Xu &7mỗi thành viên'
+      3: '&e50 Xu &7mỗi thành viên'
     final-ranks:
-      1: '&e2.000 Xu &7mỗi thành viên'
-      2: '&e1.000 Xu &7mỗi thành viên'
-      3: '&e500 Xu &7mỗi thành viên'
+      1: '&e300 Xu &7mỗi thành viên'
+      2: '&e200 Xu &7mỗi thành viên'
+      3: '&e100 Xu &7mỗi thành viên'
   # Thưởng mỗi hạng: member-commands (%player% %clan% %rank% %points% %period%), clan-commands
-  # Ví dụ phát Xu (PlayerPoints) cho từng thành viên: member-commands: ['points give %player% 500']
+  # Chủ server 01/12/2026: mỗi 2 tuần 150 / 100 / 50 Xu, cuối mùa 300 / 200 / 100 Xu mỗi thành viên (PlayerPoints)
   ranks:
     1:
-      member-commands: []
+      member-commands: ['points give %player% 150']
       clan-commands: []
     2:
-      member-commands: []
+      member-commands: ['points give %player% 100']
       clan-commands: []
     3:
-      member-commands: []
+      member-commands: ['points give %player% 50']
       clan-commands: []
   # Thưởng riêng đợt cuối mùa (bỏ đi thì dùng ranks)
   final-ranks:
     1:
-      member-commands: []
+      member-commands: ['points give %player% 300']
     2:
-      member-commands: []
+      member-commands: ['points give %player% 200']
     3:
-      member-commands: []
+      member-commands: ['points give %player% 100']
 
 # Máy có sẵn ở map sự kiện, không ai sở hữu: rơi vật phẩm cho ai nhặt được. generator = id trong generators.yml của GenCore
 # Chữ nổi (tên drop x số món) trên đồ rơi của máy trên map, cao hơn chỗ đồ rơi bấy nhiêu block
