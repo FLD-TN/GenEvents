@@ -5,7 +5,7 @@
 # Theo chu kỳ: every-minutes-after-end = mở lại bấy nhiêu phút SAU KHI lần trước kết thúc (không theo giờ cố định).
 #   first-minutes = lần đầu sau khi bật server (chỉ lần đầu tiên, sau đó giờ kế tiếp được lưu lại qua restart).
 #   Tới giờ là mở, kể cả khi đang có sự kiện khác.
-# enabled: false = tạm tắt lịch này (không cần xoá). commands: lệnh console chạy lúc bắt đầu.
+# enabled: false = tạm tắt lịch này (không cần xoá). Tắt lịch outpost = Cứ Điểm đóng hẳn (chỉ mở bằng /ge start outpost). commands: lệnh console chạy lúc bắt đầu.
 schedules:
   # Cứ Điểm: 12:00 và 21:00 mọi ngày, mỗi khung 20 phút
   outpost:

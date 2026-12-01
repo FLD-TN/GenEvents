@@ -145,10 +145,16 @@ public final class EventService {
 
     public void loadSchedules(Cfg c) {
         List<Schedule> out = new ArrayList<>();
+        outpostOff = false;
         for (String id : c.keys("schedules")) {
             Cfg s = c.section("schedules." + id);
             // enabled: false = kept in the file but not run (owner 24/11/2026: Warzone / Treasure off for now)
-            if (s == null || !s.bool("enabled", true)) continue;
+            if (s == null) continue;
+            if (!s.bool("enabled", true)) {
+                // owner 01/12/2026: an OUTPOST schedule switched off = the Cứ Điểm stay closed (not always open)
+                if (s.str("type", "START").equalsIgnoreCase("OUTPOST")) outpostOff = true;
+                continue;
+            }
             Set<DayOfWeek> days = new HashSet<>();
             for (String d : s.list("days")) {
                 try {
@@ -336,9 +342,12 @@ public final class EventService {
     /** A window was opened by hand since start: windows stay in use (its close is settled) even without a schedule. */
     private boolean manualUsed;
 
+    /** An OUTPOST schedule with enabled: false: windows in use but none opens (only /ge start outpost). */
+    private boolean outpostOff;
+
     /** True when schedules.yml has an OUTPOST schedule: the Cứ Điểm can only be fought in its windows. */
     public boolean outpostWindowsUsed() {
-        if (manualUsed) return true;
+        if (manualUsed || outpostOff) return true;
         for (Schedule s : schedules) if (s.type().equals("OUTPOST")) return true;
         return false;
     }
