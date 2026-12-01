@@ -150,7 +150,10 @@ public final class MapGens implements org.bukkit.event.Listener {
                 ItemStack drop = GenMenuApi.dropItem(g.generator(), Math.min(g.amount(), g.maxItems() - lying));
                 if (drop != null) {
                     // dropped straight down, not flying off the platform
-                    w.dropItem(at, drop).setVelocity(new org.bukkit.util.Vector(0, 0, 0));
+                    org.bukkit.entity.Item dropped = w.dropItem(at, drop);
+                    dropped.setVelocity(new org.bukkit.util.Vector(0, 0, 0));
+                    // owner 01/12/2026: item cleaners (LagFixer) skip invulnerable items: map drops stay to be picked up
+                    dropped.setInvulnerable(true);
                     lying += drop.getAmount();
                 }
             }
