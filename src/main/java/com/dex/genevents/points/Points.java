@@ -144,13 +144,20 @@ public final class Points {
 
     /** Ranking of a period, or of every period up to it when {@code cumulative}. */
     public List<Entry> top(int period, boolean cumulative, int limit) {
+        return top(period, cumulative, limit, c -> true);
+    }
+
+    /** {@code keep}: clans that still exist (owner 01/12/2026: points of deleted clans took the top 3 as "?"). */
+    public List<Entry> top(int period, boolean cumulative, int limit, java.util.function.Predicate<UUID> keep) {
         Map<UUID, Long> sum = new LinkedHashMap<>();
         for (Map.Entry<Integer, Map<UUID, Long>> e : points.entrySet()) {
             if (cumulative ? e.getKey() > period : e.getKey() != period) continue;
             for (Map.Entry<UUID, Long> c : e.getValue().entrySet()) sum.merge(c.getKey(), c.getValue(), Long::sum);
         }
         List<Entry> out = new ArrayList<>();
-        for (Map.Entry<UUID, Long> e : sum.entrySet()) if (e.getValue() > 0) out.add(new Entry(e.getKey(), e.getValue()));
+        for (Map.Entry<UUID, Long> e : sum.entrySet()) {
+            if (e.getValue() > 0 && keep.test(e.getKey())) out.add(new Entry(e.getKey(), e.getValue()));
+        }
         out.sort((a, b) -> Long.compare(b.points(), a.points()));
         return out.size() > limit ? new ArrayList<>(out.subList(0, limit)) : out;
     }

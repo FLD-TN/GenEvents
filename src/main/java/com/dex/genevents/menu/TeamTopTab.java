@@ -47,7 +47,7 @@ public final class TeamTopTab implements MenuTab {
     private List<Points.Entry> ranking() {
         int max = Math.max(1, gui().integer("team-menu.top.max-teams", 30));
         List<Points.Entry> out = new ArrayList<>();
-        for (Points.Entry e : plugin.points().top(period(), false, max)) if (plugin.isClan(e.clan())) out.add(e);
+        for (Points.Entry e : plugin.points().top(period(), false, max, plugin::isClan)) out.add(e);
         return out;
     }
 

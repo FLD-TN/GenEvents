@@ -94,7 +94,7 @@ public final class Payouts {
         boolean last = period >= lastPeriod();
         boolean cumulative = last && cfg().bool("payout.final-cumulative", true);
         int top = Math.max(1, cfg().integer("payout.top", 3));
-        List<Points.Entry> ranking = plugin.points().top(period, cumulative, top);
+        List<Points.Entry> ranking = plugin.points().top(period, cumulative, top, plugin::isClan);
         String base = last && cfg().has("payout.final-ranks") ? "payout.final-ranks." : "payout.ranks.";
         plugin.messages().broadcast(last ? "payout-final" : "payout", "period", period);
         // the next period starts from 0; the paid points stay in the season total
@@ -160,7 +160,7 @@ public final class Payouts {
         boolean last = period >= lastPeriod();
         boolean cumulative = last && cfg().bool("payout.final-cumulative", true);
         int top = Math.max(1, cfg().integer("payout.top", 3));
-        List<Points.Entry> ranking = plugin.points().top(period, cumulative, top);
+        List<Points.Entry> ranking = plugin.points().top(period, cumulative, top, plugin::isClan);
         String display = last && cfg().has("payout.display.final-ranks") ? "payout.display.final-ranks." : "payout.display.ranks.";
         plugin.messages().broadcast("payout-test", "period", period);
         if (ranking.isEmpty()) plugin.messages().broadcast("payout-test-empty");

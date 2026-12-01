@@ -126,7 +126,7 @@ public final class PayoutsTab implements MenuTab {
             pane.slot(slots.get(period - 1), icon, null);
         }
         int period = plugin.payouts().period(GenMenuApi.week());
-        pane.slot(49, TeamItems.yourTeam(plugin, viewer, plugin.points().top(period, false, 100000), period),
+        pane.slot(49, TeamItems.yourTeam(plugin, viewer, plugin.points().top(period, false, 100000, plugin::isClan), period),
                 click -> pane.openTab("team-members"));
         pane.slot(51, TeamItems.points(plugin, "team-menu.points"), null);
     }
