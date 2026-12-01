@@ -91,6 +91,11 @@ outpost-closed-line: '&7  - %name% &7: %owner% &7(+%points% điểm)'
 
 # %period%
 payout: '&#FFD166(!) Chốt điểm đợt %period%:'
+# /ge payout test (thử, không trao gì). %period%
+payout-test: '&#BFC7D5[THỬ] Chốt top đợt %period% sẽ trao như sau (đây chỉ là thử, chưa ai nhận gì):'
+payout-test-empty: '&7  Chưa có bang nào có điểm'
+# %rank% %clan% %points% %members% %reward%
+payout-test-line: '&7  #%rank% %clan% &7- &e%points% điểm &7- &f%members% &7thành viên nhận %reward%'
 payout-final: '&#FFD166(!) Chốt top cuối mùa theo tổng điểm mùa:'
 # %rank% %clan% %points%
 payout-line: '&7  #%rank% %clan% &7- &e%points% điểm'

@@ -91,6 +91,11 @@ public final class GeCommand implements TabExecutor {
             }
             case "points" -> points(s, a);
             case "payout" -> {
+                if (a.length > 1 && a[1].equalsIgnoreCase("test")) {
+                    int p = a.length > 2 ? parse(a[2], 0) : plugin.payouts().period(GenMenuApi.week());
+                    plugin.payouts().test(p);
+                    return true;
+                }
                 int period = a.length > 1 ? parse(a[1], 0) : plugin.payouts().period(GenMenuApi.week());
                 boolean force = a.length > 2 && a[2].equalsIgnoreCase("force");
                 say(s, plugin.payouts().pay(period, force) ? "&#7CFC9A✔ Đã trả thưởng đợt " + period
@@ -131,7 +136,7 @@ public final class GeCommand implements TabExecutor {
         say(s, "&e/ge mapgen list &7| &eremove <id> &7| &etp <id>");
         say(s, "&e/ge points <người> <số> [lý do] &7- cộng điểm cho bang của người đó (boss, level...)");
         say(s, "&e/ge points clan <mã bang> <số> [lý do]");
-        say(s, "&e/ge payout [đợt] &7| &ereload &7| &ewipe confirm");
+        say(s, "&e/ge payout [đợt] &7| &epayout test [đợt] &7(thử, không trao) &7| &ereload &7| &ewipe confirm");
     }
 
     /** /ge holo <ranking|info> <movehere|reset> <zone>: the KOTH holograms. */

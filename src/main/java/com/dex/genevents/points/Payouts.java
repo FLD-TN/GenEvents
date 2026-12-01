@@ -152,6 +152,28 @@ public final class Payouts {
         return true;
     }
 
+    /**
+     * Owner 01/12/2026, testing the reset day: shows what a payout of {@code period} would give now (ranking, reward
+     * per member, number of members) without giving anything, marking it paid or touching points / trophies.
+     */
+    public void test(int period) {
+        boolean last = period >= lastPeriod();
+        boolean cumulative = last && cfg().bool("payout.final-cumulative", true);
+        int top = Math.max(1, cfg().integer("payout.top", 3));
+        List<Points.Entry> ranking = plugin.points().top(period, cumulative, top);
+        String display = last && cfg().has("payout.display.final-ranks") ? "payout.display.final-ranks." : "payout.display.ranks.";
+        plugin.messages().broadcast("payout-test", "period", period);
+        if (ranking.isEmpty()) plugin.messages().broadcast("payout-test-empty");
+        int rank = 0;
+        for (Points.Entry e : ranking) {
+            rank++;
+            plugin.messages().broadcast("payout-test-line", "rank", rank, "clan", plugin.clanName(e.clan()),
+                    "points", e.points(), "members", plugin.members(e.clan()).size(),
+                    "reward", cfg().str(display + rank, ""));
+        }
+        log("period " + period + " TEST only (nothing given): " + ranking.size() + " clan(s)");
+    }
+
     /** plugins/GenEvents/data/payouts.log: who got what and when (complaints, repaying a payout that went wrong). */
     private void log(String line) {
         java.io.File f = plugin.dataFile("payouts.log");
