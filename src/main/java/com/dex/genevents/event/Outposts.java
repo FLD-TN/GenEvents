@@ -751,7 +751,7 @@ public final class Outposts implements Listener {
         return false;
     }
 
-    /** Leader's inventory, else Kho bang hội, else kept for later ({@code outpost-owed:<clan>:<MATERIAL>}). */
+    /** Leader's inventory, else the leader's /mail (else Kho bang hội), else kept for later ({@code outpost-owed:<clan>:<MATERIAL>}). */
     private void give(UUID clan, Material item, int amount, String from, boolean retry) {
         give(clan, item, amount, from, retry, "outpost-gapple");
     }
@@ -776,6 +776,21 @@ public final class Outposts implements Listener {
                 }
             }
         }
+        // owner 01/12/2026: the clan vault is closed, what the leader cannot carry goes to the leader's /mail
+        if (left > 0 && cfg().bool("outposts.gapple.to-mail", true)) {
+            try {
+                java.util.List<ItemStack> stacks = new java.util.ArrayList<>();
+                for (int n = left; n > 0; n -= item.getMaxStackSize()) {
+                    stacks.add(new ItemStack(item, Math.min(n, item.getMaxStackSize())));
+                }
+                // owed apples come back with from = "Cứ Điểm" (no outpost name)
+                com.dex.gencore.api.GenMenuApi.mail(c.leader(), retry && "Cứ Điểm".equals(from) ? "&#7CFC9ACứ Điểm" : source(from), stacks);
+                sendClan(clan, key + "-mail", "name", from, "amount", left, "item", name);
+                left = 0;
+            } catch (NoSuchMethodError | NoClassDefFoundError older) {
+                // GenCore without the mailbox: the clan vault as before
+            }
+        }
         if (left > 0) {
             ItemStack rest;
             try {
@@ -795,7 +810,7 @@ public final class Outposts implements Listener {
         }
     }
 
-    /** Every minute: apples that did not fit before go to the leader / vault when there is room now. */
+    /** Every minute: apples that did not fit before go to the leader / their /mail / the vault now. */
     private void owed() {
         for (Clan c : plugin.clanService().clans()) {
             // older jars kept Enchanted Golden Apples under outpost-owed:<clan>

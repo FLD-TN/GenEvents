@@ -162,6 +162,9 @@ outposts:
     amount: 1
     capture-item: ENCHANTED_GOLDEN_APPLE
     capture-amount: 1
+    # Chủ server 01/12/2026 (kho bang đang đóng): táo Minh Chủ không cầm được / đang offline vào /mail của Minh Chủ.
+    # false = vào Kho bang hội như trước
+    to-mail: true
   hologram:
     # Holo đặt trên đỉnh bệ + offset-y (dời: /ge holo outpost movehere <outpost>)
     offset-y: 3.0
