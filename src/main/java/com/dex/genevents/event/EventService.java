@@ -855,6 +855,9 @@ public final class EventService {
         if (r.zone.type() == Zones.Type.TREASURE) {
             // owner 26/11/2026: one bar for both rooms (the first room's), every player online sees it (like Cứ Điểm)
             should = r == runningTreasure() ? new HashSet<>(Bukkit.getOnlinePlayers()) : new HashSet<>();
+        } else if (r.zone.type() == Zones.Type.KOTH) {
+            // owner 01/12/2026: the KOTH bar in every world (like Phòng Kho Báu and Cứ Điểm)
+            should = new HashSet<>(Bukkit.getOnlinePlayers());
         }
         for (Player p : List.copyOf(r.bar.getPlayers())) if (!should.contains(p)) r.bar.removePlayer(p);
         for (Player p : should) if (!r.bar.getPlayers().contains(p)) r.bar.addPlayer(p);

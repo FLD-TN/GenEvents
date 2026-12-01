@@ -24,13 +24,13 @@ schedules:
     times: ['10:00', '15:00', '20:00']
     days: [SATURDAY, SUNDAY]
     minutes: 20
-  # KOTH: mở lại 220 phút sau khi lần trước kết thúc (1 vòng 4 tiếng = 6 lần / ngày)
+  # KOTH: mở lại 220 phút sau khi lần trước kết thúc, mỗi lần 12 phút
   koth:
     type: START
     zone: koth
     every-minutes-after-end: 220
     first-minutes: 60
-    minutes: 20
+    minutes: 12
   # Treasure Room: mở lại 190 phút sau khi lần trước kết thúc (1 vòng khoảng 3 tiếng 25 phút = 7 lần / ngày)
   treasure:
     type: START

@@ -4,3 +4,4 @@ schedules:
     minutes: 30
   stronghold-weekend:
     minutes: 30
+schedules.koth.minutes: 20

@@ -1069,3 +1069,5 @@ games.treasure-click: []
 points-log.koth: 'Thắng KOTH %name%'
 points-log.stronghold: 'Thắng Bang Hội Chiến %name%'
 points-log.warzone: 'Thắng Warzone %name%'
+bossbar.treasure: '&#E8AE31Phòng Kho Báu &7| Còn lại: &f%left%'
+outpost-display.bossbar: '&6Tranh Đoạt Cứ Điểm &7| Còn lại: &f%left%'

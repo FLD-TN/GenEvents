@@ -2,10 +2,24 @@
 prefix: '&8(&#E09A00&lG&#E6AA1C&le&#ECB938&ln&#F3C954&lP&#F9D870&lv&#FFE88C&lP&8) '
 
 # %name% = tên vùng (/ge zone name, vd Phòng Kho Báu), đừng ghi thêm tên sự kiện kẻo bị lặp chữ. %minutes%
-event-start-koth: '&fSự kiện &c&lKing Of The Hills &fđã bắt đầu, kéo dài &c%minutes% phút&f!'
+event-start-koth:
+  - ''
+  - ''
+  - ''
+  - '&fSự kiện &c&lKing Of The Hills &fđã bắt đầu, kéo dài &c%minutes% phút&f!'
+  - ''
+  - ''
+  - ''
 event-start-stronghold: '&#FF8A8A(!) %name% &#FF8A8Ađã mở, kéo dài &f%minutes% phút&#FF8A8A!'
 event-start-warzone: '&#C3A6FF(!) %name% &#C3A6FFbắt đầu, bang hạ gục nhiều nhất sẽ thắng'
-event-start-treasure: '&#E8AE31(!) %name% &#E8AE31đã mở, kéo dài &f%minutes% phút&#E8AE31! &7(/warp treasure)'
+event-start-treasure:
+  - ''
+  - ''
+  - ''
+  - '&#E8AE31(!) %name% &#E8AE31đã mở, kéo dài &f%minutes% phút&#E8AE31! &7(/warp treasure)'
+  - ''
+  - ''
+  - ''
 # %name% %clan%
 # Bang Hội Chiến: %player% của %clan% đang giữ vùng. KOTH: event-capturing-player
 event-capturing: '&#BFC7D5%player% &7(%clan%&7) &#BFC7D5đang chiếm %name%'
@@ -78,10 +92,17 @@ outpost-hold-mail: '&#7CFC9A✔ Giữ thành công Cứ Điểm &e%name%&#7CFC9A
 outpost-capture-done: '&#7CFC9A✔ Chiếm thành công Cứ Điểm &e%name%&#7CFC9A!'
 outpost-hold-done: '&#7CFC9A✔ Giữ thành công Cứ Điểm &e%name%&#7CFC9A!'
 # Khung giờ Cứ Điểm (schedules.yml type OUTPOST). %minutes% %time% %next%
-outpost-reminder: '&fCác &6Cứ Điểm &fsẽ mở sau &6%time%&f!'
-outpost-open: '&fCác &6Cứ Điểm &fđã mở, kéo dài &6%minutes% phút&f!'
+outpost-reminder: '&fCác &6Cứ Điểm &fsẽ mở sau &6%time%&f! &7(/warp warzone)'
+outpost-open:
+  - ''
+  - ''
+  - ''
+  - '&fCác &6Cứ Điểm &fđã mở, kéo dài &6%minutes% phút&f! &7(/warp warzone)'
+  - ''
+  - ''
+  - ''
 # Trước khi khung giờ đóng (config outposts.close-warning-seconds). %time%
-outpost-closing: '&fCác &6Cứ Điểm &fsẽ đóng sau &6%time%&f!'
+outpost-closing: '&fCác &6Cứ Điểm &fsẽ đóng sau &6%time%&f! &7(/warp warzone)'
 outpost-open-title:
   title: '&6Cứ Điểm'
   subtitle: '&fĐã mở trong %minutes% phút'

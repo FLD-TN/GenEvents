@@ -8,7 +8,7 @@ bossbar:
   clanwar: '%name% &7- &f%holder% &7| Dẫn đầu: %leader% &e%lead_time% &7| còn %left%'
   timed: '%name% &7(còn %left%)'
   # Phòng kho báu (cả 2 phòng chung 1 thanh, mọi người online đều thấy). %left% = phút:giây còn lại
-  treasure: '&#E8AE31Phòng Kho Báu &7| Còn lại: &f%left%'
+  treasure: '&#E8AE31Phòng Kho Báu &7| Còn lại: &f%left% &7(/warp treasure)'
 
 buffs:
   damage_dealt: '+% sát thương gây ra'
@@ -569,7 +569,7 @@ outpost-display:
   # Đang được bảo vệ (người không thuộc bang giữ đứng trên bệ). %time%
   actionbar-protected: '&6CỨ ĐIỂM &7➜ %name% &8| &fĐang được bảo vệ. Thử lại sau &e%time% &8|'
   # Bossbar suốt khung giờ cho người ở world Cứ Điểm. %left% = phút:giây còn lại
-  bossbar: '&6Tranh Đoạt Cứ Điểm &7| Còn lại: &f%left%'
+  bossbar: '&6Tranh Đoạt Cứ Điểm &7| Còn lại: &f%left% &7(/warp warzone)'
   # Ngoài khung giờ. %time% = còn bao lâu (12h05m / 19m / 45s), %open% = giờ mở kế tiếp
   actionbar-closed: '&6CỨ ĐIỂM &7➜ %name% &8| &fĐang đóng. Mở chiếm sau &e%time% &8|'
   # Actionbar
