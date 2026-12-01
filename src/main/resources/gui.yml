@@ -130,7 +130,7 @@ games:
     - ' &fĐang tranh: &b%capper%'
     - ''
     - '&#55FFFFVị trí:'
-    - ' &eX: %x% &7| &eZ: %z% &f%warp%'
+    - ' &eX: %x% &7| &eY: 89 &7| &eZ: %z% &b/warp warzone'
     - ''
     - '&#FFAA00Phần thưởng:'
     - ' %reward%'
@@ -143,7 +143,7 @@ games:
     - '&c&l◦&c &fDẫn đầu: %leader% &7(%capture%)'
     - ''
     - '&c&lToạ Độ'
-    - '&c&l◦&c &fVị trí: &eX: %x%, Z: %z%'
+    - '&c&l◦&c &fVị trí: &eX: %x%, &eY: 88, Z: %z%'
     - '&c&l◦&c %next%'
     - ''
   koth-click:
@@ -192,7 +192,7 @@ games:
     - ' &fVị trí boss:'
     - ' &7&l◦&7 &e%location%'
     - ''
-    - '&8[&#7CFC9AChuột trái để xem quà Boss Loot Bag&8]'
+    - '&8[&#7CFC9AChuột trái để xem quà Túi Đồ Boss&8]'
   schedule-line: '&#FFD24C&l◦&#FFD24C &f%type%: %next%'
   preview-title: 'Quà %name%'
   preview-back:
@@ -205,33 +205,33 @@ games:
       type: outpost
       zone: watcher
       material: ENDER_EYE
-      name: '&#8FB8D9&lIRONWALL'
-      warp: 'warp outpost'
-      warp-text: '/warp outpost'
+      name: '&6Cứ Điểm &8- &#8FB8D9&lIRONWALL'
+      warp: 'warp warzone'
+      warp-text: '/warp warzone'
     abyss-outpost:
       slot: 13
       type: outpost
       zone: abyss
       material: CRYING_OBSIDIAN
-      name: '&#FF4D4D&lBLOODPEAK'
-      warp: 'warp outpost'
-      warp-text: '/warp outpost'
+      name: '&6Cứ Điểm &8- &#FF4D4D&lBLOODPEAK'
+      warp: 'warp warzone'
+      warp-text: '/warp warzone'
     dragon-outpost:
       slot: 15
       type: outpost
       zone: dragon
       material: GILDED_BLACKSTONE
-      name: '&#FFD24C&lGOLDRUSH'
-      warp: 'warp outpost'
-      warp-text: '/warp outpost'
+      name: '&6Cứ Điểm &8- &#FFD24C&lGOLDRUSH'
+      warp: 'warp warzone'
+      warp-text: '/warp warzone'
     crystal-outpost:
       slot: 16
       type: outpost
       zone: crystal
       material: PINK_GLAZED_TERRACOTTA
-      name: '&#7CFC9A&lLIFESPRING'
-      warp: 'warp outpost'
-      warp-text: '/warp outpost'
+      name: '&6Cứ Điểm &8- &#7CFC9A&lLIFESPRING'
+      warp: 'warp warzone'
+      warp-text: '/warp warzone'
     gate-koth:
       slot: 30
       type: koth
@@ -284,12 +284,12 @@ games:
       type: boss
       schedule: dragon-boss
       material: DRAGON_HEAD
-      name: '&#FF8C42Ignevar'
+      name: '&#FFC46B&lI&#FFB05E&lG&#FF9D52&lN&#FF8945&lE&#FF7538&lV&#FF622C&lA&#FF4E1F&lR'
       # Máu boss lấy bằng PlaceholderAPI (MythicMobs...), trống = 0
       health-placeholder: '%mygenmobs_health_ignevar%'
       max-health: 1536
-      # Ghi toạ độ spawner 'ignevar' vào đây
-      location: '/warp warzone'
+      # Đổi thành toạ độ spawner 'ignevar' của MyGenMobs
+      location: '49, 82, -72 (/warp outpost)'
       drops:
         - '&bTotem Of Undying &f25%'
         - '&d25 Soul &f100%'
@@ -564,16 +564,6 @@ koth-display:
 
 # Outpost (owner 24/11/2026, như Pika): actionbar trên bệ, holo trên bệ, chữ cho scoreboard TAB (%genevents_op_...%).
 outpost-display:
-  # Giữa bệ Cứ Điểm đang có chủ: đầu của Minh Chủ bang giữ + dòng chữ trên đầu (%owner% = tên bang)
-  owner-statue:
-    enabled: true
-    text: '&fChủ nhân: %owner%'
-    # độ cao đầu / chữ tính từ mặt block ở giữa bệ (số nhỏ hơn = thấp hơn, 1 = 1 block), cỡ đầu. Sửa xong /ge reload là đổi
-    head-height: 0.7
-    text-height: 1.6
-    head-scale: 1.4
-    # xoay mặt đầu (độ): 180 = mặt nhìn vào người đang nhìn nó, 0 = quay lưng lại
-    head-turn: 180
   # Đứng trên bệ. %name% %state% (states-upper) %percent% (bang mình đang chiếm: % của bang mình)
   actionbar: '&6CỨ ĐIỂM &7➜ %name% &8| &fTrạng thái: %state% &7· &f%percent%% &8|'
   # Đang được bảo vệ (người không thuộc bang giữ đứng trên bệ). %time%
@@ -603,6 +593,13 @@ outpost-display:
     # ngoài khung giờ (giờ mở hiện ở dòng %window% / %genevents_outpost_window%)
     closed: '&7Đang đóng'
   nobody: '&7Vô Chủ'
+  owner-statue:
+    enabled: true
+    text: '&fChủ nhân: %owner%'
+    head-height: 1.8   # độ cao đầu so với mặt bệ, giảm số để hạ thấp (vd 0.3)
+    text-height: 1.95 # độ cao dòng "Chủ nhân", nên giảm theo (vd 1.2)
+    head-scale: 1.4     # cỡ đầu
+    head-turn: 180      # xoay mặt: 180 = nhìn vào người xem
   # Holo trên bệ (dời: /ge holo outpost movehere <outpost>). %name% %owner% %percent% %state%, %window% = Mở chiếm sau / Đang diễn ra (window-line); dòng %reward% = các dòng rewards
   hologram:
     - '%name%'
@@ -678,7 +675,6 @@ points-log:
 
 # Chữ nổi trên đồ rơi của máy trên map (/ge mapgen), ẩn khi không có món nào. %name% = tên drop, %amount% = số món
 map-gen-hologram: '%name% &7x&e%amount%'
-
 
 # Placeholder giờ sự kiện (holo lịch của CommandTimer...): %genevents_ev_<outpost|stronghold|koth|treasure|warzone>_<at|in|left|state>%
 # và %genevents_sched_<id trong schedules.yml>_<at|in|left|state>%. at = giờ bắt đầu kế tiếp (21:00), in = còn bao lâu,

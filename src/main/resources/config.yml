@@ -99,7 +99,7 @@ treasure:
     enabled: true
     world: Treasure
     x: 6.5
-    y: 68.17
+    y: 68
     z: -0.5
     # y = đáy chữ (chữ cao dần lên trên); hướng chữ (FIXED), độ lớn, tầm nhìn (1.0 = khoảng 64 block)
     yaw: 91.2
@@ -190,7 +190,7 @@ outposts:
 payout:
   # Thành viên vào clan chưa đủ bấy nhiêu giờ lúc trả thưởng thì không nhận phần thưởng thành viên (chống nhảy clan
   # ăn payout). 0 = tắt. Mọi lần trả ghi vào plugins/GenEvents/payouts.log; trả lại 1 đợt: /ge payout <đợt> force
-  # Chủ server 01/12/2026: 0 = mọi thành viên lúc chốt đều nhận (bỏ luật phải ở bang đủ 24 giờ)
+  # Chủ server 01/12/2026: mọi thành viên trong bang lúc chốt đều nhận (bỏ luật 24 giờ)
   min-member-hours: 0
   season-weeks: 6
   weeks-per-payout: 2
