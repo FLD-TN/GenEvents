@@ -287,7 +287,7 @@ games:
       name: '&#FFC46B&lI&#FFB05E&lG&#FF9D52&lN&#FF8945&lE&#FF7538&lV&#FF622C&lA&#FF4E1F&lR'
       # Máu boss lấy bằng PlaceholderAPI (MythicMobs...), trống = 0
       health-placeholder: '%mygenmobs_health_ignevar%'
-      max-health: 1536
+      max-health: 1336
       # Đổi thành toạ độ spawner 'ignevar' của MyGenMobs
       location: '49, 82, -72 (/warp outpost)'
       drops:
@@ -297,7 +297,7 @@ games:
       # (từng món + tỉ lệ). loot-preview thay cho preview cũ.
       loot-preview:
         elytra: { material: ELYTRA, name: '&bElytra', lore: ['&7Tỉ lệ: &f25%'] }
-        bag: { material: CHEST, name: '&cTúi Đồ Boss', voucher: tui-do-boss, lore: ['&7Tỉ lệ: &f100%', '&7Mở ra nhận &f4 &7món giáp kim cương', '', '&8[&#7CFC9AChuột trái để xem trước&8]'] }
+        bag: { material: CHEST, name: '&cTúi Đồ Boss', voucher: tui-do-boss, lore: ['&7Tỉ lệ: &f100%', '&7Mở ra nhận ngẫu nhiên &f4 &7món quà', '', '&8[&#7CFC9AChuột trái để xem trước&8]'] }
     venom-boss:
       slot: 34
       type: boss

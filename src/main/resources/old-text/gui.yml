@@ -1076,3 +1076,10 @@ games.items.dragon-boss.drops~3:
   - '&bTotem Of Undying &f25%'
   - '&d25 Soul &f100%'
   - '&cTúi Đồ Boss &f100%'
+# 06/12/2026: Túi Đồ Boss nhiều loại quà, Ignevar máu 1536 -> 1336
+games.items.dragon-boss.loot-preview.bag.lore:
+  - '&7Tỉ lệ: &f100%'
+  - '&7Mở ra nhận &f4 &7món giáp kim cương'
+  - ''
+  - '&8[&#7CFC9AChuột trái để xem trước&8]'
+games.items.dragon-boss.max-health: 1536
