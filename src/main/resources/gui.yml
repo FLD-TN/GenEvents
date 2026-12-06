@@ -291,8 +291,7 @@ games:
       # Đổi thành toạ độ spawner 'ignevar' của MyGenMobs
       location: '49, 82, -72 (/warp outpost)'
       drops:
-        - '&bTotem Of Undying &f25%'
-        - '&d25 Soul &f100%'
+        - '&bElytra &f25%'
         - '&cTúi Đồ Boss &f100%'
       # Chuột trái: xem quà trong Túi Đồ Boss (4 món, mỗi món 80% / 20%)
       preview:

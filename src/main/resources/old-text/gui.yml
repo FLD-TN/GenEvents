@@ -1071,3 +1071,8 @@ points-log.stronghold: 'Thắng Bang Hội Chiến %name%'
 points-log.warzone: 'Thắng Warzone %name%'
 bossbar.treasure: '&#E8AE31Phòng Kho Báu &7| Còn lại: &f%left%'
 outpost-display.bossbar: '&6Tranh Đoạt Cứ Điểm &7| Còn lại: &f%left%'
+# 06/12/2026: Ignevar bỏ 25 Soul, Totem Of Undying đổi thành Elytra
+games.items.dragon-boss.drops~3:
+  - '&bTotem Of Undying &f25%'
+  - '&d25 Soul &f100%'
+  - '&cTúi Đồ Boss &f100%'
