@@ -102,6 +102,9 @@ public final class PapiHook extends PlaceholderExpansion {
                 if (!s.id().equalsIgnoreCase(key)) continue;
                 // CrazyEnvoys running: its end time is not known here
                 if (s.waitsForEnvoy() && plugin.events().envoyActive()) return 0;
+                // COMMANDS with running-minutes (Giải Câu Cá): running that long after its commands ran
+                long cmdLeft = plugin.events().commandsLeft(s.id());
+                if (cmdLeft > 0) return Math.max(1000, cmdLeft);
                 zone = s.zone();
             }
             if (zone == null || zone.isEmpty()) return -1;

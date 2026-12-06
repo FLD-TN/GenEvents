@@ -111,7 +111,8 @@ public final class EventService {
      * type START (zone event), COMMANDS (commands only, bosses), OUTPOST (the Cứ Điểm windows: times + minutes).
      */
     public record Schedule(String id, String zone, String type, List<String> times, Set<DayOfWeek> days,
-                           int minutes, List<String> commands, int every, int first, String waitFor) {
+                           int minutes, List<String> commands, int every, int first, String waitFor,
+                           String name, List<String> reminders, String reminder, int runningMinutes) {
 
         /** wait-for: envoy - a COMMANDS schedule counted from the end of the CrazyEnvoys event it started. */
         public boolean waitsForEnvoy() {
@@ -129,6 +130,10 @@ public final class EventService {
     private final Map<String, Running> running = new LinkedHashMap<>();
     private final Set<String> firedThisMinute = new HashSet<>();
     private List<Schedule> schedules = List.of();
+    /** When a schedule last ran its commands (running-minutes: shown as running that long, e.g. Giải Câu Cá). */
+    private final Map<String, Long> ranAt = new HashMap<>();
+    /** Reminders already sent: "<start minute>:<id>:<seconds>". */
+    private final Set<String> reminded = new HashSet<>();
     private int seconds;
 
     public EventService(GenEventsPlugin plugin) {
@@ -166,7 +171,9 @@ public final class EventService {
             int every = Math.max(0, s.integer("every-minutes-after-end", 0));
             out.add(new Schedule(id, s.str("zone", ""), s.str("type", "START").toUpperCase(Locale.ROOT),
                     s.list("times"), days, Math.max(1, s.integer("minutes", 15)), s.list("commands"), every,
-                    Math.max(1, s.integer("first-minutes", Math.max(1, every))), s.str("wait-for", "").trim()));
+                    Math.max(1, s.integer("first-minutes", Math.max(1, every))), s.str("wait-for", "").trim(),
+                    s.str("name", id), s.list("reminder-seconds"), s.str("reminder", ""),
+                    Math.max(0, s.integer("running-minutes", 0))));
         }
         schedules = List.copyOf(out);
     }
@@ -280,6 +287,7 @@ public final class EventService {
             if (s.type().equals("START") && (z == null || running.containsKey(z.id()))) continue;
             if (now < nextRun(s)) continue;
             for (String c : s.commands()) Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c);
+            ranAt.put(s.id(), now);
             if (s.type().equals("START")) {
                 setNext(s, Long.MAX_VALUE);
                 start(z, s.minutes());
@@ -519,10 +527,41 @@ public final class EventService {
             }
             if (!match || !firedThisMinute.add(stamp + " " + s.id())) continue;
             for (String c : s.commands()) Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c);
+            ranAt.put(s.id(), System.currentTimeMillis());
             if (s.type().equals("START") && plugin.zones().get(s.zone()) != null) {
                 start(plugin.zones().get(s.zone()), s.minutes());
             }
         }
+    }
+
+    /** ms left of a schedule's running-minutes after its commands ran, -1 when not running (or not used). */
+    public long commandsLeft(String id) {
+        for (Schedule s : schedules) {
+            if (!s.id().equalsIgnoreCase(id) || s.runningMinutes() <= 0) continue;
+            Long at = ranAt.get(s.id());
+            if (at == null) return -1;
+            long left = at + s.runningMinutes() * 60_000L - System.currentTimeMillis();
+            return left > 0 ? left : -1;
+        }
+        return -1;
+    }
+
+    /** Every second: schedules with reminder-seconds + reminder broadcast "starts in %time%" (%name% %time%). */
+    private void scheduleReminders() {
+        for (Schedule s : schedules) {
+            if (s.reminders().isEmpty() || s.reminder().isBlank()) continue;
+            long ms = untilNext(s);
+            if (ms <= 0) continue;
+            long secs = (ms + 999) / 1000;
+            for (String at : s.reminders()) {
+                if (!at.trim().equals(String.valueOf(secs))) continue;
+                long startMinute = (System.currentTimeMillis() + ms) / 60_000L;
+                if (!reminded.add(startMinute + ":" + s.id() + ":" + secs)) continue;
+                Bukkit.broadcastMessage(Text.legacy(Text.fill(s.reminder(), "name", s.name(),
+                        "time", com.dex.gencore.season.WeekClock.duration(secs * 1000))));
+            }
+        }
+        if (reminded.size() > 500) reminded.clear();
     }
 
     private static int parse(String s) {
@@ -665,6 +704,7 @@ public final class EventService {
         treasureLobby.tick();
         outpostWindows();
         checkIntervals();
+        scheduleReminders();
         long now = System.currentTimeMillis();
         for (Running r : List.copyOf(running.values())) {
             if (now >= r.endsAt) {

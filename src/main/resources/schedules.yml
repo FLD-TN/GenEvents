@@ -6,6 +6,8 @@
 #   first-minutes = lần đầu sau khi bật server (chỉ lần đầu tiên, sau đó giờ kế tiếp được lưu lại qua restart).
 #   Tới giờ là mở, kể cả khi đang có sự kiện khác.
 # enabled: false = tạm tắt lịch này (không cần xoá). Tắt lịch outpost = Cứ Điểm đóng hẳn (chỉ mở bằng /ge start outpost). commands: lệnh console chạy lúc bắt đầu.
+# name = tên hiện trong lời nhắc (%name%). reminder-seconds + reminder = báo chat trước giờ bắt đầu (%name% %time%).
+# running-minutes (COMMANDS) = holo / placeholder hiện "Đang diễn ra" bấy nhiêu phút sau khi chạy lệnh.
 schedules:
   # Cứ Điểm: 12:00 và 21:00 mọi ngày, mỗi khung 20 phút
   outpost:
@@ -54,6 +56,18 @@ schedules:
     wait-for: envoy
     commands:
       - 'envoy start'
+  # Giải Câu Cá (CustomFishing, khu /warp cauca): giờ như BoxPvP, mỗi giải 5 phút (duration trong
+  # CustomFishing contents/competition). Thưởng Hòm Câu Cá Vàng / Bạc / Đồng (GenVoucher) do CustomFishing phát.
+  # Holo lịch: %genevents_sched_cau-ca_<at|in|state>%
+  cau-ca:
+    type: COMMANDS
+    name: '&#7FDBFFGiải Câu Cá'
+    times: ['07:30', '10:30', '13:30', '15:30', '19:30', '23:30']
+    running-minutes: 5
+    reminder-seconds: [1800, 900, 300, 60, 5, 4, 3, 2, 1]
+    reminder: '&fSự kiện %name% &fsẽ bắt đầu sau &#7FDBFF%time%&f! &7(/warp cauca)'
+    commands:
+      - 'cfishing competition start weekend_competition'
   # Boss: 6 tiếng sau lần gọi trước
   # Boss thế giới Ignevar: gọi spawner 'ignevar' của MyGenMobs (khu vực, kéo về, top sát thương do MyGenMobs lo)
   dragon-boss:
