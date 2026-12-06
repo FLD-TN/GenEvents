@@ -327,7 +327,7 @@ games:
         bag: { material: BUNDLE, name: '&cBoss Loot Bag', lore: ['&7100%'] }
     # Giải Câu Cá (CustomFishing): lịch cau-ca trong schedules.yml. Chuột phải = xem 3 hòm, bấm hòm = quà + tỉ lệ
     fishing:
-      slot: 32
+      slot: 49
       type: competition
       schedule: cau-ca
       material: FISHING_ROD
@@ -348,7 +348,7 @@ games:
         silver: { material: CHEST, name: '&#D7DEE8Hòm Câu Cá Bạc', voucher: hom-cau-ca-bac, lore: ['&7Hạng 2', '&7Mở ra nhận ngẫu nhiên &f4 &7món quà', '', '&8[&#7CFC9AChuột trái để xem trước&8]'] }
         bronze: { material: CHEST, name: '&#E0A070Hòm Câu Cá Đồng', voucher: hom-cau-ca-dong, lore: ['&7Hạng 3', '&7Mở ra nhận ngẫu nhiên &f3 &7món quà', '', '&8[&#7CFC9AChuột trái để xem trước&8]'] }
     treasure:
-      slot: 50
+      slot: 51
       type: treasure
       zone: treasure
       # Chuột trái = lệnh này (người chơi chạy). Đặt warp: /setwarp treasure (EssentialsX) ở sảnh
