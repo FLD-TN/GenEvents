@@ -293,12 +293,11 @@ games:
       drops:
         - '&bElytra &f25%'
         - '&cTúi Đồ Boss &f100%'
-      # Chuột trái: xem quà trong Túi Đồ Boss (4 món, mỗi món 80% / 20%)
-      preview:
-        helmet: { material: DIAMOND_HELMET, name: '&bDiamond Helmet', lore: ['&7Protection 2, Unbreaking 2: &f80%', '&7Protection 3, Unbreaking 3: &f20%'] }
-        chestplate: { material: DIAMOND_CHESTPLATE, name: '&bDiamond Chestplate', lore: ['&7Protection 2, Unbreaking 2: &f80%', '&7Protection 3, Unbreaking 3: &f20%'] }
-        leggings: { material: DIAMOND_LEGGINGS, name: '&bDiamond Leggings', lore: ['&7Protection 2, Unbreaking 2: &f80%', '&7Protection 3, Unbreaking 3: &f20%'] }
-        boots: { material: DIAMOND_BOOTS, name: '&bDiamond Boots', lore: ['&7Protection 2, Unbreaking 2: &f80%', '&7Protection 3, Unbreaking 3: &f20%'] }
+      # Chuột trái: xem quà (06/12/2026). voucher: <id> = bấm vào món đó mở danh sách quà của phiếu GenVoucher
+      # (từng món + tỉ lệ). loot-preview thay cho preview cũ.
+      loot-preview:
+        elytra: { material: ELYTRA, name: '&bElytra', lore: ['&7Tỉ lệ: &f25%'] }
+        bag: { material: CHEST, name: '&cTúi Đồ Boss', voucher: tui-do-boss, lore: ['&7Tỉ lệ: &f100%', '&7Mở ra nhận &f4 &7món giáp kim cương', '', '&8[&#7CFC9AChuột trái để xem trước&8]'] }
     venom-boss:
       slot: 34
       type: boss

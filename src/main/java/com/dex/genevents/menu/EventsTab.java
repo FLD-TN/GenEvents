@@ -157,7 +157,7 @@ public final class EventsTab implements MenuTab {
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "genvoucher preview " + voucher + " " + p.getName());
             return;
         }
-        if (preview && c.section("preview") != null) {
+        if (preview && (c.section("loot-preview") != null || c.section("preview") != null)) {
             new Preview(p, c).open();
             return;
         }
@@ -303,15 +303,26 @@ public final class EventsTab implements MenuTab {
 
         @Override
         protected void draw() {
-            Cfg p = item.section("preview");
+            // loot-preview (06/12/2026) wins over the older preview list of a server file
+            Cfg p = item.section("loot-preview");
+            if (p == null) p = item.section("preview");
             var l = com.dex.gencore.gui.Layout.menu(gui(), "games.preview");
             int[] cells = l.all('O');
             int i = 0;
             if (p != null) {
                 for (String id : p.keys()) {
                     if (i >= cells.length) break;
-                    ItemStack it = ItemSpec.make(p.section(id));
-                    if (it != null) set(cells[i++], it, null);
+                    Cfg e = p.section(id);
+                    ItemStack it = ItemSpec.make(e);
+                    if (it == null) continue;
+                    // voucher: <id> = left click shows that GenVoucher's rewards with their chances (Túi Đồ Boss)
+                    String voucher = e == null ? "" : e.str("voucher", "");
+                    Gui.Handler h = voucher.isBlank() || !Bukkit.getPluginManager().isPluginEnabled("GenVoucher") ? null
+                            : click -> {
+                                if (click != ClickType.LEFT) return;
+                                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "genvoucher preview " + voucher + " " + viewer.getName());
+                            };
+                    set(cells[i++], it, h);
                 }
             }
             set(l.slot('B'), Icons.of(gui(), "games.preview-back", Material.ARROW), click -> GenMenuApi.openTab(viewer, "events"));
