@@ -168,6 +168,16 @@ games:
   warzone-click:
     - '&8[&#7CFC9AChuột trái để tới Warzone&8]'
     - '&8[&#7FDBFFChuột phải để xem quà&8]'
+  # Sự kiện chạy bằng lịch lệnh (type: competition, Giải Câu Cá). %status% %next% %left%
+  competition-lore:
+    - ''
+    - '&#7FDBFFThông tin giải'
+    - '&#7FDBFF&l◦&#7FDBFF &fTrạng thái: %status%'
+    - '&#7FDBFF&l◦&#7FDBFF %next%'
+    - ''
+  competition-click:
+    - '&8[&#7CFC9AChuột trái để dịch chuyển&8]'
+    - '&8[&#7FDBFFChuột phải để xem trước phần thưởng&8]'
   treasure-lore:
     - ''
     - '&#55FFFFLần tới'
@@ -315,6 +325,28 @@ games:
         elytra: { material: ELYTRA, name: '&bElytra', lore: ['&725%'] }
         souls: { material: NETHER_STAR, name: '&d25 Soul', lore: ['&7100%'] }
         bag: { material: BUNDLE, name: '&cBoss Loot Bag', lore: ['&7100%'] }
+    # Giải Câu Cá (CustomFishing): lịch cau-ca trong schedules.yml. Chuột phải = xem 3 hòm, bấm hòm = quà + tỉ lệ
+    fishing:
+      slot: 32
+      type: competition
+      schedule: cau-ca
+      material: FISHING_ROD
+      name: '&#7FDBFFGiải Câu Cá'
+      warp: 'warp cauca'
+      description:
+        - ''
+        - '&fCâu được nhiều cá nhất trong'
+        - '&#7FDBFF5 phút &fở khu câu cá để thắng.'
+        - '&fKhông cần đăng ký, cầm cần câu'
+        - '&fvà câu ở &#7FDBFF/warp cauca&f.'
+      loot-top:
+        - '&#7FDBFFPhần thưởng'
+      loot-line: '&#7FDBFF&l◦&#7FDBFF &f%line%'
+      loot: ['&fHạng 1: &#FFD166Hòm Câu Cá Vàng', '&fHạng 2: &#D7DEE8Hòm Câu Cá Bạc', '&fHạng 3: &#E0A070Hòm Câu Cá Đồng']
+      loot-preview:
+        gold: { material: CHEST, name: '&#FFD166Hòm Câu Cá Vàng', voucher: hom-cau-ca-vang, lore: ['&7Hạng 1', '&7Mở ra nhận ngẫu nhiên &f5 &7món quà', '', '&8[&#7CFC9AChuột trái để xem trước&8]'] }
+        silver: { material: CHEST, name: '&#D7DEE8Hòm Câu Cá Bạc', voucher: hom-cau-ca-bac, lore: ['&7Hạng 2', '&7Mở ra nhận ngẫu nhiên &f4 &7món quà', '', '&8[&#7CFC9AChuột trái để xem trước&8]'] }
+        bronze: { material: CHEST, name: '&#E0A070Hòm Câu Cá Đồng', voucher: hom-cau-ca-dong, lore: ['&7Hạng 3', '&7Mở ra nhận ngẫu nhiên &f3 &7món quà', '', '&8[&#7CFC9AChuột trái để xem trước&8]'] }
     treasure:
       slot: 50
       type: treasure

@@ -139,6 +139,7 @@ public final class EventsTab implements MenuTab {
                 case "koth", "stronghold", "warzone", "treasure" -> timed(c, type);
                 case "boss" -> boss(c);
                 case "schedule" -> schedule(c);
+                case "competition" -> competition(c);
                 default -> c.list("lore");
             };
             ItemStack base = c.has("texture") && !c.str("texture", "").isBlank()
@@ -267,6 +268,24 @@ public final class EventsTab implements MenuTab {
         List<String> lore = new ArrayList<>(Text.fill(gui().list("games.boss-top"), ph));
         for (String d : c.list("drops")) lore.add(Text.fill(gui().str("games.drop-line", "&#FFD24C&l◦&#FFD24C %line%"), "line", d));
         lore.addAll(Text.fill(gui().list("games.boss-bottom"), ph));
+        return lore;
+    }
+
+    /**
+     * A COMMANDS schedule shown as an event (Giải Câu Cá): {@code schedule} id, running = its running-minutes after
+     * the commands ran. Lore: description, games.competition-lore (%status% %next% %left%), loot, competition-click.
+     */
+    private List<String> competition(Cfg c) {
+        String id = c.str("schedule", "");
+        long left = plugin.events().commandsLeft(id);
+        boolean on = left > 0;
+        Object[] ph = {"status", gui().str(on ? "games.active" : "games.inactive", on ? "&aĐang diễn ra" : "&cChưa diễn ra"),
+                "next", on ? gui().str("games.running-now", "&aĐang diễn ra") : next(plugin.events().untilNextSchedule(id)),
+                "left", on ? WeekClock.duration(left) : "-"};
+        List<String> lore = new ArrayList<>(c.list("description"));
+        lore.addAll(Text.fill(gui().list("games.competition-lore"), ph));
+        lore.addAll(loot(c));
+        lore.addAll(Text.fill(gui().list("games.competition-click"), "name", Text.plain(c.str("name", ""))));
         return lore;
     }
 
