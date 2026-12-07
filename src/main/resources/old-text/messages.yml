@@ -54,3 +54,5 @@ event-start-treasure~3: '&#E8AE31(!) %name% &#E8AE31đã mở, kéo dài &f%minu
 outpost-open: '&fCác &6Cứ Điểm &fđã mở, kéo dài &6%minutes% phút&f!'
 outpost-reminder: '&fCác &6Cứ Điểm &fsẽ mở sau &6%time%&f!'
 outpost-closing: '&fCác &6Cứ Điểm &fsẽ đóng sau &6%time%&f!'
+outpost-need-clan: '&cBạn cần có bang hội để vào khu vực này &c(&e/clan create&c)'
+clanwar-need-clan: '&#FF6B6B✘ Phải có bang hội mới vào được Bang Hội Chiến'

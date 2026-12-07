@@ -30,7 +30,7 @@ koth-title: '&8· &c&lKing Of The Hills &8·'
 koth-subtitle: '&fĐã bắt đầu'
 # Nhắc trước giờ KOTH (config.yml koth-display.reminder). %name% %time%
 koth-reminder: '&fSự kiện &c&lKing Of The Hills &fsẽ bắt đầu sau &c%time%&f!'
-clanwar-need-clan: '&#FF6B6B✘ Phải có bang hội mới vào được Bang Hội Chiến'
+clanwar-need-clan: '&#FF6B6B✘ Phải có bang hội mới vào được Bang Hội Chiến &8(&e/banghoi&8)'
 # %name% %clan% %points%
 event-won: '&#7CFC9A✔ %clan% &#7CFC9Ađã thắng %name% &7(chiếm %time%, +%points% điểm)'
 # KOTH: người chiếm lâu nhất thắng; điểm về bang của người đó (không có bang = không có điểm)
@@ -75,7 +75,7 @@ outpost-claim-progress: '&#FFD166(!) Bang hội %clan% &#FFD166đang chiếm C�
 # Cho chủ cũ, mỗi outposts.alert-seconds giây khi bang khác đang ở trên bệ. %percent% = bang dẫn đầu
 outpost-under-claim: '&#FF6B6B(!) Cứ Điểm &e%name% &#FF6B6Bđang bị %clan% &#FF6B6Bchiếm! &7(tiến độ %percent%%)'
 # Người không có bang đi vào khu outpost
-outpost-need-clan: '&cBạn cần có bang hội để vào khu vực này &c(&e/clan create&c)'
+outpost-need-clan: '&#FF6B6B✘ Cần có bang hội mới vào được Cứ Điểm &8(&e/banghoi&8)'
 # Táo của Cứ Điểm GAPPLE: vào túi Minh Chủ; túi đầy / offline thì vào Kho bang hội. %amount% %item%
 outpost-gapple-leader: '&#7CFC9A✔ Nhận &fx%amount% %item% &#7CFC9Atừ Cứ Điểm &e%name%'
 outpost-gapple-vault: '&#7CFC9A✔ &fx%amount% %item% &#7CFC9Atừ Cứ Điểm &e%name% &#7CFC9Ađã vào Kho bang hội'
