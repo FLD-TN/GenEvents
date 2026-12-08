@@ -195,6 +195,33 @@ public final class PapiHook extends PlaceholderExpansion {
         return clock + com.dex.gencore.util.Text.fill(plugin.gui().str("schedule-placeholders.later", " (%day%)"), "day", day);
     }
 
+    /**
+     * Max health of a boss item: max-health-placeholder, else %mygenmobs_maxhealth_X% when health-placeholder is
+     * %mygenmobs_health_X% (follows the MythicMobs file, owner 08/12/2026), else the max-health number.
+     */
+    public static long maxHealth(com.dex.gencore.config.Cfg c) {
+        String ph = c.str("max-health-placeholder", "");
+        if (ph.isBlank()) {
+            String hp = c.str("health-placeholder", "").trim();
+            if (hp.toLowerCase(java.util.Locale.ROOT).startsWith("%mygenmobs_health_")) {
+                ph = "%mygenmobs_maxhealth_" + hp.substring("%mygenmobs_health_".length());
+            }
+        }
+        long max = number(ph);
+        return max > 0 ? max : c.longValue("max-health", 2000);
+    }
+
+    /** A PlaceholderAPI text read as a whole number, -1 when blank / not a number / PlaceholderAPI missing. */
+    public static long number(String placeholder) {
+        if (placeholder == null || placeholder.isBlank()) return -1;
+        try {
+            String v = me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(null, placeholder).trim();
+            return Math.round(Double.parseDouble(v.replace(",", ".")));
+        } catch (Throwable ignored) {
+            return -1;
+        }
+    }
+
     /** Boss item {@code games.items.<id>} of gui.yml: health from its health-placeholder, countdown from its schedule. */
     private String boss(String id, String field) {
         String none = plugin.gui().str("schedule-placeholders.none", "-");
@@ -206,17 +233,8 @@ public final class PapiHook extends PlaceholderExpansion {
             }
         }
         if (c == null) return none;
-        long health = 0;
-        String hp = c.str("health-placeholder", "");
-        if (!hp.isBlank()) {
-            try {
-                String v = me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(null, hp).trim();
-                health = Math.round(Double.parseDouble(v.replace(",", ".")));
-            } catch (Throwable ignored) {
-                // not a number / PlaceholderAPI gone: counts as not alive
-            }
-        }
-        long max = c.longValue("max-health", 2000);
+        long health = Math.max(0, number(c.str("health-placeholder", "")));
+        long max = maxHealth(c);
         long until = plugin.events().untilNextSchedule(c.str("schedule", ""));
         String healthText = com.dex.gencore.util.Numbers.grouped(health);
         String maxText = com.dex.gencore.util.Numbers.grouped(max);

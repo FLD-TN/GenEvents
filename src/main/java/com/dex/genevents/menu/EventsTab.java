@@ -261,7 +261,8 @@ public final class EventsTab implements MenuTab {
                 // PlaceholderAPI gone
             }
         }
-        Object[] ph = {"health", health, "max", Numbers.grouped(c.longValue("max-health", 2000)),
+        long max = com.dex.genevents.PapiHook.maxHealth(c);
+        Object[] ph = {"health", health, "max", Numbers.grouped(max),
                 "next", next(plugin.events().untilNextSchedule(c.str("schedule", "")), "games.countdown-boss",
                         "&fXuất hiện sau: &e%time%"),
                 "location", c.str("location", "-")};
