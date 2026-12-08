@@ -21,6 +21,8 @@ import java.util.UUID;
  * {@code %genevents_ev_<outpost|stronghold|koth|treasure|warzone>_<at|in|left|state>%} and
  * {@code %genevents_sched_<schedule id>_<at|in|left|state>%}: next start / countdown / time left / one state line
  * (owner 29/11/2026, CommandTimer events board).
+ * {@code %genevents_boss_<games.items id>_<state|health|max|in|at|location>%}: a boss item of the Games & Events tab
+ * (owner 08/12/2026, boss hologram): state = alive line with health while it is up, else the countdown line.
  */
 public final class PapiHook extends PlaceholderExpansion {
 
@@ -193,6 +195,67 @@ public final class PapiHook extends PlaceholderExpansion {
         return clock + com.dex.gencore.util.Text.fill(plugin.gui().str("schedule-placeholders.later", " (%day%)"), "day", day);
     }
 
+    /** Boss item {@code games.items.<id>} of gui.yml: health from its health-placeholder, countdown from its schedule. */
+    private String boss(String id, String field) {
+        String none = plugin.gui().str("schedule-placeholders.none", "-");
+        com.dex.gencore.config.Cfg items = plugin.gui().section("games.items");
+        com.dex.gencore.config.Cfg c = null;
+        if (items != null) {
+            for (String key : items.keys()) {
+                if (key.equalsIgnoreCase(id)) c = items.section(key);
+            }
+        }
+        if (c == null) return none;
+        long health = 0;
+        String hp = c.str("health-placeholder", "");
+        if (!hp.isBlank()) {
+            try {
+                String v = me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(null, hp).trim();
+                health = Math.round(Double.parseDouble(v.replace(",", ".")));
+            } catch (Throwable ignored) {
+                // not a number / PlaceholderAPI gone: counts as not alive
+            }
+        }
+        long max = c.longValue("max-health", 2000);
+        long until = plugin.events().untilNextSchedule(c.str("schedule", ""));
+        String healthText = com.dex.gencore.util.Numbers.grouped(health);
+        String maxText = com.dex.gencore.util.Numbers.grouped(max);
+        switch (field) {
+            case "health" -> {
+                return healthText;
+            }
+            case "max" -> {
+                return maxText;
+            }
+            case "location" -> {
+                return com.dex.gencore.util.Text.legacy(c.str("location", "-"));
+            }
+            case "in" -> {
+                return health > 0 || until < 0 ? none : fullTime(until);
+            }
+            case "at" -> {
+                return health > 0 || until < 0 ? none : clockAt(until);
+            }
+            case "state" -> {
+                String line;
+                if (health > 0) {
+                    line = com.dex.gencore.util.Text.fill(plugin.gui().str("boss-placeholders.alive",
+                            "&aĐang xuất hiện &8- &c%health%&7/&c%max% ❤"), "health", healthText, "max", maxText);
+                } else if (until >= 0) {
+                    line = com.dex.gencore.util.Text.fill(plugin.gui().str("boss-placeholders.waiting",
+                            "&fXuất hiện sau: &e%in_full% &7(lúc %at%)"), "in", windowTime(until), "in_full",
+                            fullTime(until), "at", clockAt(until));
+                } else {
+                    line = plugin.gui().str("schedule-placeholders.unscheduled", "&7Chưa có lịch");
+                }
+                return com.dex.gencore.util.Text.legacy(line);
+            }
+            default -> {
+                return none;
+            }
+        }
+    }
+
     private String next(Zones.Type t) {
         long ms = plugin.events().untilNextOf(t);
         return ms < 0 ? "-" : WeekClock.duration(ms);
@@ -235,6 +298,11 @@ public final class PapiHook extends PlaceholderExpansion {
             String rest = p.substring(p.indexOf('_') + 1);
             int cut = rest.lastIndexOf('_');
             if (cut > 0) return timing(p.startsWith("ev_"), rest.substring(0, cut), rest.substring(cut + 1));
+        }
+        if (p.startsWith("boss_")) {
+            String rest = p.substring(5);
+            int cut = rest.lastIndexOf('_');
+            if (cut > 0) return boss(rest.substring(0, cut), rest.substring(cut + 1));
         }
         if (p.startsWith("koth_") && plugin.kothDisplay() != null) {
             return plugin.kothDisplay().placeholder(player == null ? null : player.getUniqueId(), p.substring(5));
