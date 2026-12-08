@@ -114,8 +114,6 @@ public final class Zones {
             if (w == null) return out;
             for (Player p : w.getPlayers()) {
                 if (p.isDead() || p.getGameMode() == org.bukkit.GameMode.SPECTATOR) continue;
-                // GenBots' bots never hold a KOTH / outpost
-                if (p.hasMetadata("genbots-bot")) continue;
                 if (contains(p.getLocation())) out.add(p);
             }
             return out;
