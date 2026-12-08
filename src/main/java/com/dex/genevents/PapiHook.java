@@ -21,8 +21,9 @@ import java.util.UUID;
  * {@code %genevents_ev_<outpost|stronghold|koth|treasure|warzone>_<at|in|left|state>%} and
  * {@code %genevents_sched_<schedule id>_<at|in|left|state>%}: next start / countdown / time left / one state line
  * (owner 29/11/2026, CommandTimer events board).
- * {@code %genevents_boss_<games.items id>_<state|health|max|in|at|location>%}: a boss item of the Games & Events tab
- * (owner 08/12/2026, boss hologram): state = alive line with health while it is up, else the countdown line.
+ * {@code %genevents_boss_<games.items id>_<state|status|health|max|in|at|location>%}: a boss item of the Games & Events tab
+ * (owner 08/12/2026, boss hologram): state = alive line with health while it is up, else the countdown line;
+ * status = short one for the CommandTimer board ("Đang xuất hiện" / countdown), at / in = "-" while it is up.
  */
 public final class PapiHook extends PlaceholderExpansion {
 
@@ -253,6 +254,19 @@ public final class PapiHook extends PlaceholderExpansion {
             }
             case "at" -> {
                 return health > 0 || until < 0 ? none : clockAt(until);
+            }
+            case "status" -> {
+                // short one for the CommandTimer events board, same look as %genevents_sched_<id>_state%
+                String line;
+                if (health > 0) {
+                    line = plugin.gui().str("boss-placeholders.alive-short", "&aĐang xuất hiện");
+                } else if (until >= 0) {
+                    line = com.dex.gencore.util.Text.fill(plugin.gui().str("schedule-placeholders.waiting",
+                            "&e%in_full%"), "in", windowTime(until), "in_full", fullTime(until), "at", clockAt(until));
+                } else {
+                    line = plugin.gui().str("schedule-placeholders.unscheduled", "&7Chưa có lịch");
+                }
+                return com.dex.gencore.util.Text.legacy(line);
             }
             case "state" -> {
                 String line;
