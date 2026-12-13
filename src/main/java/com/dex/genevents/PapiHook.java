@@ -10,6 +10,7 @@ import java.util.UUID;
 
 /**
  * {@code %genevents_points%} (this payout), {@code %genevents_total%}, {@code %genevents_period%},
+ * {@code %genevents_top_<n>_<name|points|points_formatted|members>%} (clan top of this payout period),
  * {@code %genevents_next_koth%}, {@code %genevents_next_stronghold%}, {@code %genevents_next_treasure%},
  * {@code %genevents_next_outpost%} (time until the next Cứ Điểm window, "Đang diễn ra" while open),
  * {@code %genevents_next_outpost_clock%} (its clock time "12:00", "Đang diễn ra" while open),
@@ -293,6 +294,29 @@ public final class PapiHook extends PlaceholderExpansion {
         return ms < 0 ? "-" : WeekClock.duration(ms);
     }
 
+    /** {@code top_<n>_<field>} of this payout period; an empty place: "-" for the name, 0 for the numbers. */
+    private String top(int period, String rest) {
+        int cut = rest.indexOf('_');
+        if (cut <= 0) return null;
+        int n;
+        try {
+            n = Integer.parseInt(rest.substring(0, cut));
+        } catch (NumberFormatException ex) {
+            return null;
+        }
+        if (n < 1 || n > 100) return null;
+        String field = rest.substring(cut + 1);
+        java.util.List<com.dex.genevents.points.Points.Entry> top = plugin.points().top(period, false, n, plugin::isClan);
+        com.dex.genevents.points.Points.Entry e = top.size() >= n ? top.get(n - 1) : null;
+        return switch (field) {
+            case "name" -> e == null ? "-" : com.dex.gencore.util.Text.legacy(plugin.clanName(e.clan())) + "§r";
+            case "points" -> e == null ? "0" : String.valueOf(e.points());
+            case "points_formatted" -> e == null ? "0" : com.dex.gencore.util.Numbers.grouped(e.points());
+            case "members" -> e == null ? "0" : String.valueOf(plugin.members(e.clan()).size());
+            default -> null;
+        };
+    }
+
     @Override
     public String onRequest(OfflinePlayer player, String params) {
         String p = params.toLowerCase(java.util.Locale.ROOT);
@@ -304,6 +328,9 @@ public final class PapiHook extends PlaceholderExpansion {
         String p = params.toLowerCase();
         int period = plugin.payouts().period(GenMenuApi.week());
         if (p.equals("period")) return String.valueOf(period);
+        // owner 13/12/2026: top_<n>_<name|points|points_formatted|members>, Weekly Top of the running payout period
+        // (back to 0 after every payout), for the clan top hologram
+        if (p.startsWith("top_")) return top(period, p.substring(4));
         if (p.equals("next_koth")) return next(Zones.Type.KOTH);
         if (p.equals("next_stronghold")) return next(Zones.Type.STRONGHOLD);
         if (p.equals("next_treasure")) return next(Zones.Type.TREASURE);
