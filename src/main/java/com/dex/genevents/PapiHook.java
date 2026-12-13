@@ -10,7 +10,7 @@ import java.util.UUID;
 
 /**
  * {@code %genevents_points%} (this payout), {@code %genevents_total%}, {@code %genevents_period%},
- * {@code %genevents_top_<n>_<name|points|points_formatted|members>%} (clan top of this payout period),
+ * {@code %genevents_top_<n>_<name|points|points_formatted|members|leader>%} (clan top of this payout period),
  * {@code %genevents_next_koth%}, {@code %genevents_next_stronghold%}, {@code %genevents_next_treasure%},
  * {@code %genevents_next_outpost%} (time until the next Cứ Điểm window, "Đang diễn ra" while open),
  * {@code %genevents_next_outpost_clock%} (its clock time "12:00", "Đang diễn ra" while open),
@@ -313,6 +313,11 @@ public final class PapiHook extends PlaceholderExpansion {
             case "points" -> e == null ? "0" : String.valueOf(e.points());
             case "points_formatted" -> e == null ? "0" : com.dex.gencore.util.Numbers.grouped(e.points());
             case "members" -> e == null ? "0" : String.valueOf(plugin.members(e.clan()).size());
+            case "leader" -> {
+                String name = e == null ? null : plugin.clan(e.clan())
+                        .map(c -> org.bukkit.Bukkit.getOfflinePlayer(c.leader()).getName()).orElse(null);
+                yield name == null ? "-" : name;
+            }
             default -> null;
         };
     }
@@ -328,7 +333,7 @@ public final class PapiHook extends PlaceholderExpansion {
         String p = params.toLowerCase();
         int period = plugin.payouts().period(GenMenuApi.week());
         if (p.equals("period")) return String.valueOf(period);
-        // owner 13/12/2026: top_<n>_<name|points|points_formatted|members>, Weekly Top of the running payout period
+        // owner 13/12/2026: top_<n>_<name|points|points_formatted|members|leader>, Weekly Top of the running payout period
         // (back to 0 after every payout), for the clan top hologram
         if (p.startsWith("top_")) return top(period, p.substring(4));
         if (p.equals("next_koth")) return next(Zones.Type.KOTH);
