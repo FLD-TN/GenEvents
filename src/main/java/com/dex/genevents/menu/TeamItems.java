@@ -61,6 +61,51 @@ final class TeamItems {
                 "points", Numbers.grouped(plugin.points().of(period, mine))));
     }
 
+    /**
+     * Owner 13/12/2026: slot 50 of Team Top and Team Payouts, the season total (every payout period added up): the
+     * viewer's team (place, total, this period) and the season top. No click.
+     */
+    static ItemStack seasonTotal(GenEventsPlugin plugin, Player viewer, int period) {
+        Cfg gui = plugin.gui();
+        String p = "team-menu.season-total.";
+        List<Points.Entry> season = plugin.points().top(Integer.MAX_VALUE, true, 100000, plugin::isClan);
+        UUID mine = plugin.clanOf(viewer.getUniqueId());
+        Clan c = plugin.clan(mine).orElse(null);
+        List<String> lore = new ArrayList<>();
+        if (c == null) {
+            lore.addAll(gui.list(p + "no-team"));
+        } else {
+            int place = 0;
+            long total = 0;
+            for (int i = 0; i < season.size(); i++) {
+                if (season.get(i).clan().equals(mine)) {
+                    place = i + 1;
+                    total = season.get(i).points();
+                }
+            }
+            lore.addAll(Text.fill(gui.list(p + "lore"), "clan", c.plainName(),
+                    "place", place == 0 ? "-" : Numbers.grouped(place), "points", Numbers.grouped(total),
+                    "points_period", Numbers.grouped(plugin.points().of(period, mine)), "period", period));
+        }
+        int lines = Math.max(0, gui.integer(p + "top-lines", 5));
+        if (lines > 0) {
+            lore.addAll(gui.list(p + "top-title"));
+            if (season.isEmpty()) lore.add(gui.str(p + "top-empty", "&7Chưa có bang hội nào có điểm"));
+            for (int i = 0; i < Math.min(lines, season.size()); i++) {
+                Points.Entry e = season.get(i);
+                lore.add(Text.fill(gui.str(p + "top-line", "&#8FD3FF&l◦&#8FD3FF &f#%place% %clan%: &#FF6EC7%points%"),
+                        "place", i + 1, "clan", plugin.clan(e.clan()).map(Clan::plainName).orElse("?"),
+                        "points", Numbers.grouped(e.points())));
+            }
+        }
+        Material m = Icons.material(gui.str(p + "material", "NETHER_STAR"), Material.NETHER_STAR);
+        return Icons.texture(Icons.of(m, gui.str(p + "name", "&#C9A0FFĐiểm cả mùa"), lore), gui.str(p + "texture", ""));
+    }
+
+    static int seasonTotalSlot(GenEventsPlugin plugin) {
+        return plugin.gui().integer("team-menu.season-total.slot", 50);
+    }
+
     /** Pika "Weekly Point System" / "Point System": the points of every action. */
     static ItemStack points(GenEventsPlugin plugin, String path) {
         Cfg c = plugin.cfg();

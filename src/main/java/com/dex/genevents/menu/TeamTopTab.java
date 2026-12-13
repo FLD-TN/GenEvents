@@ -114,6 +114,7 @@ public final class TeamTopTab implements MenuTab {
         }
         pane.slot(gui().integer("team-menu.top.your-team-slot", 49), TeamItems.yourTeam(plugin, viewer, all, period()),
                 click -> pane.openTab("team-members"));
+        pane.slot(TeamItems.seasonTotalSlot(plugin), TeamItems.seasonTotal(plugin, viewer, period()), null);
         pane.slot(gui().integer("team-menu.top.weekly-points-slot", 51), TeamItems.points(plugin, "team-menu.weekly-points"), null);
     }
 

@@ -503,6 +503,34 @@ team-menu:
       - '&#FADD5D&l◦&#FADD5D &fHạ boss: &#FF6EC7+%boss% điểm'
       - '&#FADD5D&l◦&#FADD5D &fLên Level: &#FF6EC7+%level% điểm'
 
+  # Ô 50 của Top bang hội và Giải thưởng bang hội (13/12/2026): tổng điểm cả mùa (mọi đợt cộng lại).
+  # %clan% %place% %points% (tổng mùa) %points_period% (đợt này) %period%. top-lines: số bang top mùa hiện ra
+  season-total:
+    slot: 50
+    material: NETHER_STAR
+    name: '&#C9A0FFĐiểm cả mùa'
+    lore:
+      - ''
+      - '&fTổng điểm mọi đợt của mùa.'
+      - '&fĐợt cuối mùa xếp top theo số này.'
+      - ''
+      - '&#C9A0FFBang hội của bạn'
+      - '&#C9A0FF&l◦&#C9A0FF &fBang hội: [%clan%]'
+      - '&#C9A0FF&l◦&#C9A0FF &fHạng mùa: &#E04848#%place%'
+      - '&#C9A0FF&l◦&#C9A0FF &fTổng điểm: &#FF6EC7%points%'
+      - '&#C9A0FF&l◦&#C9A0FF &fĐợt %period%: &#FF6EC7%points_period%'
+    no-team:
+      - ''
+      - '&fTổng điểm mọi đợt của mùa.'
+      - '&fĐợt cuối mùa xếp top theo số này.'
+    top-title:
+      - ''
+      - '&#8FD3FFTop mùa'
+    top-lines: 5
+    # %place% %clan% %points%
+    top-line: '&#8FD3FF&l◦&#8FD3FF &f#%place% %clan%: &#FF6EC7%points%'
+    top-empty: '&7Chưa có bang hội nào có điểm'
+
   # Team Payouts: %period% %date% %left%
   payouts:
     date-format: 'dd/MM/yy'
