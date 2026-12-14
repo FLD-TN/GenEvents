@@ -76,9 +76,9 @@ schedules:
     first-minutes: 90
     commands:
       - 'mgm spawner spawn ignevar'
-  venom-boss:
+  # Boss Yukio (14/12/2026, id cũ venom-boss): mỗi tối 21:30, gọi spawner 'yukio' của MyGenMobs (tạo trong game, tắt bộ đếm riêng)
+  yukio:
     type: COMMANDS
-    every-minutes-after-end: 360
-    first-minutes: 270
-    commands: []
-    #  - 'mm mobs spawn VenomBoss 1 genpvp_events,-5,84,-24'
+    times: ['21:30']
+    commands:
+      - 'mgm spawner spawn yukio'

@@ -308,23 +308,26 @@ games:
       loot-preview:
         elytra: { material: ELYTRA, name: '&bElytra', lore: ['&7Tỉ lệ: &f25%'] }
         bag: { material: CHEST, name: '&cTúi Đồ Boss', voucher: tui-do-boss, lore: ['&7Tỉ lệ: &f100%', '&7Mở ra nhận ngẫu nhiên &f4 &7món quà', '', '&8[&#7CFC9AChuột trái để xem trước&8]'] }
-    venom-boss:
+    # Boss Yukio (id cũ venom-boss, đổi thành yukio 14/12/2026). schedule = lịch 'yukio' trong schedules.yml,
+    # gọi spawner 'yukio' của MyGenMobs
+    yukio:
       slot: 34
       type: boss
-      schedule: venom-boss
-      material: WITHER_SKELETON_SKULL
-      name: '&#9E9E9EVenom Boss'
-      health-placeholder: ''
-      max-health: 2000
-      location: '-5, 84, -24 (/warp outpost)'
+      schedule: yukio
+      material: BLUE_ICE
+      name: '&#CFF6FF&lY&#A8E6FF&lU&#80D4FF&lK&#5CC2FF&lI&#3AAFFF&lO'
+      # Máu tối đa tự lấy theo %mygenmobs_maxhealth_yukio% (file MythicMobs); max-health chỉ dùng khi không đọc được
+      health-placeholder: '%mygenmobs_health_yukio%'
+      max-health: 1336
+      # Điền toạ độ spawner 'yukio' của MyGenMobs, ví dụ '120, 70, -300 (/warp bossnoel)'
+      location: '&cChưa đặt vị trí &7(/warp bossnoel)'
       drops:
-        - '&bElytra &f25%'
-        - '&d25 Soul &f100%'
-        - '&cBoss Loot Bag &f100%'
-      preview:
-        elytra: { material: ELYTRA, name: '&bElytra', lore: ['&725%'] }
-        souls: { material: NETHER_STAR, name: '&d25 Soul', lore: ['&7100%'] }
-        bag: { material: BUNDLE, name: '&cBoss Loot Bag', lore: ['&7100%'] }
+        - '&cTúi Đồ Boss Top 1-5 &f100% &7(top 1: 5 món, mỗi hạng sau bớt 1)'
+        - '&#B8F2E6Bông Tuyết &7và &#FFD166Ngôi Sao Giáng Sinh &7(Noel 15/12 - 04/01)'
+      # Chuột trái: xem quà. voucher: <id> = bấm vào món đó mở danh sách quà của phiếu GenVoucher
+      loot-preview:
+        bag: { material: CHEST, name: '&cTúi Đồ Boss Top 1-5', voucher: tui-do-boss, lore: ['&7Tỉ lệ: &f100%', '&7Top 1: &f5 &7món, top 2: &f4&7, top 3: &f3&7,', '&7top 4: &f2&7, top 5: &f1 &7món', '', '&8[&#7CFC9AChuột trái để xem trước&8]'] }
+        noel: { material: SNOWBALL, name: '&#B8F2E6Quà Noel &7(15/12 - 04/01)', lore: ['&eTop 1&7: &#B8F2E68 Bông Tuyết', '&7+ &#FFD166x2 Ngôi Sao Giáng Sinh', '&eTop 2-3&7: &#B8F2E65 Bông Tuyết', '&7+ &#FFD166x1 Ngôi Sao Giáng Sinh', '&eTop 4-10&7: &#B8F2E63 Bông Tuyết', '&eNgười đánh khác&7: &#B8F2E61 Bông Tuyết', '', '&7Cần gây từ 1% máu boss.', '&7Quà Noel: 1 lần / ngày / mạng.'] }
     # Giải Câu Cá (CustomFishing): lịch cau-ca trong schedules.yml. Chuột phải = xem 3 hòm, bấm hòm = quà + tỉ lệ
     fishing:
       slot: 49
