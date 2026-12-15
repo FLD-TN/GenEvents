@@ -63,7 +63,7 @@ points:
   # Lên level: GenLevel chạy 'ge points %player% <số> level'
   # Trần điểm mỗi bang mỗi ngày theo nguồn (chữ đầu của lý do: level, boss, koth...), reset 00:00. 0 = không trần
   daily-cap:
-    level: 400
+    level: 200
 
 # Phần thưởng khi thắng. member-commands chạy cho từng thành viên (%player%), clan-commands chạy 1 lần (%clan%)
 # %event% = tên vùng. Ví dụ Xu: member-commands: ['points give %player% 50']

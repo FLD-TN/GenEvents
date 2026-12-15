@@ -305,9 +305,9 @@ public final class GenEventsPlugin extends JavaPlugin {
         int week = GenMenuApi.week();
         double mult = cfg.num("payout.week-multiplier." + week, 1);
         long pts = Math.round(amount * mult);
-        // daily cap per clan for one source (points.daily-cap.<first word of reason>), owner 15/12/2026: level 400
+        // daily cap per clan for one source (points.daily-cap.<first word of reason>), owner 15/12/2026: level 400, then 200
         String source = reason == null ? "" : reason.trim().split(" ", 2)[0].toLowerCase(java.util.Locale.ROOT);
-        long cap = cfg.integer("points.daily-cap." + source, source.equals("level") ? 400 : 0);
+        long cap = cfg.integer("points.daily-cap." + source, source.equals("level") ? 200 : 0);
         if (cap > 0 && pts > 0) {
             String day = java.time.LocalDate.now(events.zoneId()).toString();
             String key = "daycap:" + day + ":" + source + ":" + clan;
