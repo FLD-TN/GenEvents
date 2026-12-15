@@ -305,6 +305,17 @@ public final class GenEventsPlugin extends JavaPlugin {
         int week = GenMenuApi.week();
         double mult = cfg.num("payout.week-multiplier." + week, 1);
         long pts = Math.round(amount * mult);
+        // daily cap per clan for one source (points.daily-cap.<first word of reason>), owner 15/12/2026: level 400
+        String source = reason == null ? "" : reason.trim().split(" ", 2)[0].toLowerCase(java.util.Locale.ROOT);
+        long cap = cfg.integer("points.daily-cap." + source, source.equals("level") ? 400 : 0);
+        if (cap > 0 && pts > 0) {
+            String day = java.time.LocalDate.now(events.zoneId()).toString();
+            String key = "daycap:" + day + ":" + source + ":" + clan;
+            long got = parseLong(points.kv(key));
+            pts = Math.min(pts, Math.max(0, cap - got));
+            if (pts <= 0) return points.of(payouts.period(week), clan);
+            points.kv(key, String.valueOf(got + pts));
+        }
         long total = points.add(payouts.period(week), clan, pts, reason);
         // GenClans history (Lịch sử > Điểm bang, owner 26/11/2026)
         try {
@@ -313,6 +324,15 @@ public final class GenEventsPlugin extends JavaPlugin {
             // GenClans older than the history API
         }
         return total;
+    }
+
+    private static long parseLong(String s) {
+        if (s == null) return 0;
+        try {
+            return Long.parseLong(s.trim());
+        } catch (NumberFormatException ex) {
+            return 0;
+        }
     }
 
     /**
